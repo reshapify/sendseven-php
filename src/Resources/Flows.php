@@ -97,11 +97,14 @@ final readonly class Flows
      *
      * List flows for the current tenant.
      *
+     * Every item carries flow_type; filter with ?flow_type=.
+     *
      * Scopes: flows:read.
      *
      * @param  FlowStatus|string|null  $status  Filter by status (draft, published, paused, archived).
      * @param  ?string  $name  Case-insensitive substring filter on flow name.
      * @param  ?bool  $manuallyTriggerable  When True, return only flows that operators can manually start from the picker (``flows.manually_triggerable = TRUE``). When omitted/None the flows index page returns all flows without silent filtering.
+     * @param  ?string  $flowType  Only flows of this type: ``messenger``, ``email`` or ``both``. Omitted = all types.
      * @return Page<AppSchemasFlowSchemaFlow>
      *
      * @throws ApiException
@@ -112,6 +115,7 @@ final readonly class Flows
         FlowStatus|string|null $status = null,
         ?string $name = null,
         ?bool $manuallyTriggerable = null,
+        ?string $flowType = null,
         ?int $page = null,
         ?int $pageSize = null,
     ): Page {
@@ -122,12 +126,13 @@ final readonly class Flows
                 'status' => $status,
                 'name' => $name,
                 'manually_triggerable' => $manuallyTriggerable,
+                'flow_type' => $flowType,
                 'page' => $page,
                 'page_size' => $pageSize,
             ]),
         ));
 
-        return Hydrate::page($response->data(), AppSchemasFlowSchemaFlow::fromArray(...), fn (int $page): Page => $this->list(status: $status, name: $name, manuallyTriggerable: $manuallyTriggerable, page: $page, pageSize: $pageSize));
+        return Hydrate::page($response->data(), AppSchemasFlowSchemaFlow::fromArray(...), fn (int $page): Page => $this->list(status: $status, name: $name, manuallyTriggerable: $manuallyTriggerable, flowType: $flowType, page: $page, pageSize: $pageSize));
     }
 
     /**
@@ -142,6 +147,7 @@ final readonly class Flows
      * Scopes: flows:write.
      *
      * @param  array<string, mixed>  $definition  The full flow graph: ``trigger`` + ``nodes[]`` + ``edges[]`` + ``entry_node_id``. See ``fl01_create_flows.py`` migration docstring for the locked JSON shape. Hard-capped at 256 KB JSON-encoded; validated against the structural rules in ``FlowDefinitionValidator``.
+     * @param  ?string  $flowType  What kind of conversations the flow works with. ``messenger`` (default, every flow created before email flows) = chat channels (WhatsApp, Telegram, SMS, Messenger, Instagram, Live Chat, RCS); ``email`` = email conversations (email triggers, no buttons / wait-for-reply / AI nodes); ``both`` = fixed-recipient automations (conversation- and contact-level triggers, internal nodes, send nodes only with ``recipient.mode = contact``). Set on create and IMMUTABLE afterwards (duplicate copies it).
      * @param  ?string  $reEntryPolicy  How to behave when the same contact is triggered again while a run is already in flight. MVP only enforces ``block`` (ignore the new trigger). ``restart`` and ``parallel`` are scaffolded for Phase 3 UX.
      * @param  ?string  $defaultLanguage  Per-flow fallback language used by the runtime when a contact has no resolvable locale. If omitted it defaults to the workspace language, else the creating user's app language, else ``'en'`` (unsupported stored values are skipped). Must be one of the curated ~40 ``SUPPORTED_TRANSLATION_LOCALES``.
      * @param  ?bool  $manuallyTriggerable  When True, the flow appears in the operator's manual-start picker and accepts ``POST /flows/{id}/runs`` requests. Automatically forced True when the trigger kind is ``manual``.
@@ -151,6 +157,7 @@ final readonly class Flows
      * @param  list<array<string, mixed>>|null  $defaultChannelChain  Flow-level channel fallback chain — May 2026 this is the SINGLE source of truth for channel order (per-node ``channel_chain`` has been removed; node configs only carry content). Bare channel-type strings (``["whatsapp", "live_chat"]``) OR ``{channel_type, channel_id?}`` objects pinning a specific Channel row. When omitted / NULL on create, the server seeds from the tenant's active channels in a sensible order. A flow with any send/choice/collect_input node MUST have a non-empty chain to validate.
      * @param  ?bool  $stopOnAgentReply  When True (the default), the flow engine terminates any active run for the contact + conversation the moment a human agent sends an outbound message. Bot replies and flow-Send messages do NOT trip the hook — only operator-authored outbound messages do. Set to False for long-running drips whose cadence should be independent of agent activity.
      * @param  ?string  $agentWhileRunning  What a conversational AI agent does in a conversation while a run of this flow is active there. `inherit` (default) uses the agent's own `flow_running_behavior`; `pause` keeps the agent silent until the run ends; `stop` turns the agent off for that conversation when the run starts; `keep` lets the agent keep answering. The message that started the run is never answered by the agent in any mode. Omitted or null on create = `inherit`.
+     * @param  ?string  $agentReplyToTrigger  Whether a conversational AI agent may answer the inbound message that started a run of this flow. `auto`: the agent replies only if the flow does not handle the message itself before it first waits (no message sent, no reply wait, no Run agent step, no Start flow step); `always`: the agent always replies; `never`: the agent never replies to that message. An `agent_reply_allow` / `agent_reply_silence` node reached before the flow first waits overrides this setting. Flows created before this setting existed read as `never`; new flows default to `auto`. Independent of `agent_while_running`, which governs later messages (a `stop` there still turns the agent off). Omitted or null on create = `auto`.
      * @param  ?bool  $stopOnConversationClosed  When True (the default), the flow engine terminates any active run scoped to the conversation the moment that conversation is closed. Only runs whose recorded ``context.conversation_id`` matches the closed conversation are canceled — flows without a recorded conversation are left untouched. Set to False for long-running re-engagement drips that intentionally outlive the original conversation.
      * @param  ?int  $priority  Trigger-arbitration priority among INBOUND-EVENT-triggered (entry) flows. LOWER = higher priority (evaluated FIRST). When multiple entry flows match the same inbound event they start in ascending-priority order. Default 0. Background flows (manual/api_event/schedule) ignore this field.
      * @param  ?bool  $exclusive  When True, while a run of this entry-triggered flow is actively running on a conversation, NO other entry-triggered flow may start on that conversation (background manual/api/schedule flows are exempt). Default False preserves today's fire-all behaviour.
@@ -167,6 +174,7 @@ final readonly class Flows
     public function create(
         string $name,
         array $definition,
+        ?string $flowType = null,
         ?string $description = null,
         ?string $reEntryPolicy = null,
         ?string $defaultLanguage = null,
@@ -177,6 +185,7 @@ final readonly class Flows
         ?array $defaultChannelChain = null,
         ?bool $stopOnAgentReply = null,
         ?string $agentWhileRunning = null,
+        ?string $agentReplyToTrigger = null,
         ?bool $stopOnConversationClosed = null,
         ?int $priority = null,
         ?bool $exclusive = null,
@@ -192,6 +201,7 @@ final readonly class Flows
             body: Payload::body([
                 'name' => $name,
                 'definition' => $definition,
+                'flow_type' => $flowType,
                 'description' => $description,
                 're_entry_policy' => $reEntryPolicy,
                 'default_language' => $defaultLanguage,
@@ -202,6 +212,7 @@ final readonly class Flows
                 'default_channel_chain' => $defaultChannelChain,
                 'stop_on_agent_reply' => $stopOnAgentReply,
                 'agent_while_running' => $agentWhileRunning,
+                'agent_reply_to_trigger' => $agentReplyToTrigger,
                 'stop_on_conversation_closed' => $stopOnConversationClosed,
                 'priority' => $priority,
                 'exclusive' => $exclusive,
@@ -368,18 +379,21 @@ final readonly class Flows
      * Scopes: flows:read.
      *
      * @param  ?string  $language  ISO 639-1 language code (e.g. 'en', 'de', 'fr'). Currently advisory — copy is EN-only in this phase.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Flows/list_flow_templates_api_v1_flows_templates_get
      */
-    public function listTemplates(?string $language = null): void
+    public function listTemplates(?string $language = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/flows/templates',
             query: Payload::query(['language' => $language]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -390,18 +404,21 @@ final readonly class Flows
      *
      * Scopes: flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Flows/get_flow_template_api_v1_flows_templates__template_id__get
      */
-    public function getTemplate(string $templateId, ?string $language = null): void
+    public function getTemplate(string $templateId, ?string $language = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/flows/templates/'.Payload::segment($templateId),
             query: Payload::query(['language' => $language]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -423,6 +440,7 @@ final readonly class Flows
      * @param  array<string, mixed>  $definition  The flow definition to check (``trigger`` + ``nodes[]`` + ``edges[]`` + ``entry_node_id``). Hard-capped at 256 KB JSON-encoded.
      * @param  list<array<string, mixed>>|null  $defaultChannelChain  Flow-level channel chain, same shape as on ``POST /flows``. Omitted: on a new flow the server default (all non-email channels) is assumed, exactly as create would seed it; with ``flow_id`` the flow's stored chain is used.
      * @param  ?string  $flowId  Validate as an edit of this existing flow (``PATCH`` checks). When the flow is live (published or paused) the full publish checks run too and a failure carries ``reason: live_flow_invalid``, exactly like a live PATCH.
+     * @param  ?string  $flowType  Flow type to validate against (trigger + node gating). Omitted: the stored type of ``flow_id``, else ``messenger``. With ``flow_id`` a value different from the stored type returns 422 ``flow_type_immutable`` (the type cannot change).
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -433,6 +451,7 @@ final readonly class Flows
         array $definition,
         ?array $defaultChannelChain = null,
         ?string $flowId = null,
+        ?string $flowType = null,
         ?string $idempotencyKey = null,
     ): FlowValidate {
         $response = $this->connector->send(new Request(
@@ -442,6 +461,7 @@ final readonly class Flows
                 'definition' => $definition,
                 'default_channel_chain' => $defaultChannelChain,
                 'flow_id' => $flowId,
+                'flow_type' => $flowType,
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
@@ -491,17 +511,20 @@ final readonly class Flows
      *
      * Scopes: flows:write.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Flows/archive_flow_api_v1_flows__flow_id__delete
      */
-    public function archive(string $flowId): void
+    public function archive(string $flowId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/flows/'.Payload::segment($flowId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -544,6 +567,7 @@ final readonly class Flows
      * Scopes: flows:write.
      *
      * @param  array<string, mixed>|null  $definition
+     * @param  ?string  $flowType  Immutable. May be sent (e.g. by clients that echo the whole flow) only when it EQUALS the stored value; a different value returns 422 ``flow_type_immutable``. Never written.
      * @param  ?string  $defaultLanguage  Per-flow fallback language (see ``CreateFlowRequest``). Must be in the curated ~40 ``SUPPORTED_TRANSLATION_LOCALES``.
      * @param  ?bool  $preferOriginatingChannel  When True, outbound nodes attempt to send on the channel the contact originally entered the flow on, falling back to the node's ``channel_chain`` if that channel isn't allowed by the chain or the contact has no method for it. Defaults to True at the DB level.
      * @param  ?bool  $manuallyTriggerable  When True, the flow appears in the operator's manual-start picker and accepts ``POST /flows/{id}/runs`` requests. Automatically forced True when the trigger kind is changed to ``manual``; never auto-cleared when the trigger is changed away from manual (operator preference is preserved).
@@ -553,6 +577,7 @@ final readonly class Flows
      * @param  list<array<string, mixed>>|null  $defaultChannelChain  Flow-level fallback channel chain — see ``CreateFlowRequest``. Omitting this field on PATCH preserves the existing value; send an explicit empty list to clear it back to "no default" (stored as the empty list, not NULL, when explicitly cleared).
      * @param  ?bool  $stopOnAgentReply  When True (the default for new flows), the flow engine terminates any active run for the contact + conversation the moment a human agent sends an outbound message. Omit on PATCH to preserve the current setting.
      * @param  ?string  $agentWhileRunning  What a conversational AI agent does in a conversation while a run of this flow is active there. `inherit` (default) uses the agent's own `flow_running_behavior`; `pause` keeps the agent silent until the run ends; `stop` turns the agent off for that conversation when the run starts; `keep` lets the agent keep answering. The message that started the run is never answered by the agent in any mode. Omit on PATCH to preserve the current setting; `inherit` (or an explicit null) resets it to the agent's setting.
+     * @param  ?string  $agentReplyToTrigger  Whether a conversational AI agent may answer the inbound message that started a run of this flow. `auto`: the agent replies only if the flow does not handle the message itself before it first waits (no message sent, no reply wait, no Run agent step, no Start flow step); `always`: the agent always replies; `never`: the agent never replies to that message. An `agent_reply_allow` / `agent_reply_silence` node reached before the flow first waits overrides this setting. Flows created before this setting existed read as `never`; new flows default to `auto`. Independent of `agent_while_running`, which governs later messages (a `stop` there still turns the agent off). Omit on PATCH to preserve the current setting.
      * @param  ?bool  $stopOnConversationClosed  When True (the default for new flows), the flow engine terminates any active run scoped to the conversation the moment that conversation is closed. Omit on PATCH to preserve the current setting.
      * @param  ?int  $priority  Trigger-arbitration priority among entry flows (LOWER = higher priority, evaluated first). Omit on PATCH to preserve the current value. The bulk reorder endpoint writes this field.
      * @param  ?bool  $exclusive  When True, a running run of this entry flow blocks all OTHER entry flows from starting on the same conversation. Omit on PATCH to preserve the current value.
@@ -571,6 +596,7 @@ final readonly class Flows
         ?string $name = null,
         ?string $description = null,
         ?array $definition = null,
+        ?string $flowType = null,
         ?string $reEntryPolicy = null,
         ?string $defaultLanguage = null,
         ?bool $preferOriginatingChannel = null,
@@ -581,6 +607,7 @@ final readonly class Flows
         ?array $defaultChannelChain = null,
         ?bool $stopOnAgentReply = null,
         ?string $agentWhileRunning = null,
+        ?string $agentReplyToTrigger = null,
         ?bool $stopOnConversationClosed = null,
         ?int $priority = null,
         ?bool $exclusive = null,
@@ -589,6 +616,7 @@ final readonly class Flows
         ?int $version = null,
         ?string $revisionSource = null,
         ?string $revisionSummary = null,
+        ?string $ifMatch = null,
         ?string $idempotencyKey = null,
     ): AppSchemasFlowSchemaFlow {
         $response = $this->connector->send(new Request(
@@ -598,6 +626,7 @@ final readonly class Flows
                 'name' => $name,
                 'description' => $description,
                 'definition' => $definition,
+                'flow_type' => $flowType,
                 're_entry_policy' => $reEntryPolicy,
                 'default_language' => $defaultLanguage,
                 'prefer_originating_channel' => $preferOriginatingChannel,
@@ -608,6 +637,7 @@ final readonly class Flows
                 'default_channel_chain' => $defaultChannelChain,
                 'stop_on_agent_reply' => $stopOnAgentReply,
                 'agent_while_running' => $agentWhileRunning,
+                'agent_reply_to_trigger' => $agentReplyToTrigger,
                 'stop_on_conversation_closed' => $stopOnConversationClosed,
                 'priority' => $priority,
                 'exclusive' => $exclusive,
@@ -617,7 +647,7 @@ final readonly class Flows
                 'revision_source' => $revisionSource,
                 'revision_summary' => $revisionSummary,
             ]),
-            headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
+            headers: array_filter(['If-Match' => $ifMatch, 'Idempotency-Key' => $idempotencyKey], static fn (?string $value): bool => $value !== null),
         ));
 
         return AppSchemasFlowSchemaFlow::fromArray($response->data());
@@ -637,7 +667,7 @@ final readonly class Flows
      *
      * Scopes: flows:write.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  array<string, mixed>|null  $definition  Optional (Nov 2026, "save as copy"): use this definition for the copy instead of the source flow's. Every other setting is copied from the source. Only the draft save checks apply, so a definition that would fail publishing is still saved; node ids are regenerated. Hard-capped at 256 KB JSON-encoded.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -646,13 +676,14 @@ final readonly class Flows
      */
     public function duplicate(
         string $flowId,
-        ?array $body = null,
+        ?string $name = null,
+        ?array $definition = null,
         ?string $idempotencyKey = null,
     ): AppSchemasFlowSchemaFlow {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/flows/'.Payload::segment($flowId).'/duplicate',
-            body: $body,
+            body: Payload::body(['name' => $name, 'definition' => $definition]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -701,18 +732,21 @@ final readonly class Flows
      *
      * Scopes: flows:write.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Flows/release_flow_edit_lease_api_v1_flows__flow_id__edit_lease_delete
      */
-    public function releaseEditLease(string $flowId, string $sessionId): void
+    public function releaseEditLease(string $flowId, string $sessionId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/flows/'.Payload::segment($flowId).'/edit-lease',
             query: Payload::query(['session_id' => $sessionId]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -778,19 +812,22 @@ final readonly class Flows
      * Scopes: flows:write.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Flows/request_flow_edit_lease_api_v1_flows__flow_id__edit_lease_request_post
      */
-    public function requestEditLease(string $flowId, string $sessionId, ?string $idempotencyKey = null): void
+    public function requestEditLease(string $flowId, string $sessionId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/flows/'.Payload::segment($flowId).'/edit-lease/request',
             body: Payload::body(['session_id' => $sessionId]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -826,8 +863,9 @@ final readonly class Flows
      *
      * contact_name is filled only when the caller ALSO holds contacts:read (otherwise null).
      *
-     * A flow is paused for a contact when it started for that contact too many times in a short window
-     * via contact triggers. Newest pause first.
+     * A flow is paused for a contact when it started for that contact (or one of its conversations)
+     * too many times in a short window via a trigger its own steps can fire. blocked_starts /
+     * last_blocked_at count the starts refused since an ACTIVE pause began. Newest pause first.
      *
      * Scopes: flows:read.
      *
@@ -1108,17 +1146,20 @@ final readonly class Flows
      *
      * Scopes: flows:write.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Flows/delete_flow_permanently_api_v1_flows__flow_id__permanent_delete
      */
-    public function deletePermanently(string $flowId): void
+    public function deletePermanently(string $flowId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/flows/'.Payload::segment($flowId).'/permanent',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1128,9 +1169,9 @@ final readonly class Flows
      *
      * Runs the stricter publish-time validation pass:
      *
-     * - Every node reachable from entry_node_id. - No orphan nodes. - Every condition has both
-     * yes_node_id + no_node_id wired. - No infinite cycles in synchronous-only paths
-     * (Delay/Send-bearing cycles are allowed — they're the legitimate "drip every day" pattern).
+     * - Every condition has both yes_node_id + no_node_id wired. - No infinite cycles in
+     * synchronous-only paths (Delay/Send-bearing cycles are allowed — they're the legitimate "drip
+     * every day" pattern).
      *
      * Scopes: flows:publish.
      *
@@ -1164,7 +1205,6 @@ final readonly class Flows
      *
      * Scopes: flows:publish.
      *
-     * @param  array<string, mixed>|null  $body  The request body
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -1173,13 +1213,13 @@ final readonly class Flows
      */
     public function resumeAutoPause(
         string $flowId,
-        ?array $body = null,
+        ?bool $resumeContacts = null,
         ?string $idempotencyKey = null,
     ): AppSchemasFlowSchemaFlow {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/flows/'.Payload::segment($flowId).'/resume-auto-pause',
-            body: $body,
+            body: Payload::body(['resume_contacts' => $resumeContacts]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -1390,7 +1430,7 @@ final readonly class Flows
                 'contact_method_id' => $contactMethodId,
                 'conversation_id' => $conversationId,
             ]),
-            headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
+            headers: $idempotencyKeyIdempotency === null ? [] : ['Idempotency-Key' => $idempotencyKeyIdempotency],
         ));
 
         return FlowRun::fromArray($response->data());
@@ -1588,17 +1628,20 @@ final readonly class Flows
      *
      * Scopes: flows:write.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Flows/end_test_run_api_v1_flows__flow_id__test_run__run_id__delete
      */
-    public function endTestRun(string $flowId, string $runId): void
+    public function endTestRun(string $flowId, string $runId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/flows/'.Payload::segment($flowId).'/test-run/'.Payload::segment($runId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1615,6 +1658,7 @@ final readonly class Flows
      *
      * @param  list<string>|null  $attachmentIds
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -1626,13 +1670,15 @@ final readonly class Flows
         ?string $text = null,
         ?array $attachmentIds = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/flows/'.Payload::segment($flowId).'/test-run/'.Payload::segment($runId).'/inbound',
             body: Payload::body(['text' => $text, 'attachment_ids' => $attachmentIds]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1680,17 +1726,20 @@ final readonly class Flows
      *
      * Scopes: flows:write.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Flows/get_test_run_trace_api_v1_flows__flow_id__test_run__run_id__trace_get
      */
-    public function getTestRunTrace(string $flowId, string $runId): void
+    public function getTestRunTrace(string $flowId, string $runId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/flows/'.Payload::segment($flowId).'/test-run/'.Payload::segment($runId).'/trace',
         ));
+
+        return $response->data();
     }
 
     /**

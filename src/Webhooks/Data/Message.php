@@ -48,6 +48,8 @@ final readonly class Message extends Data
         public ?DateTimeImmutable $deliveredAt,
         public ?DateTimeImmutable $readAt,
         array $raw = [],
+        public ?string $replyToId = null,
+        public ?DateTimeImmutable $failedAt = null,
     ) {
         parent::__construct($raw);
     }
@@ -81,6 +83,8 @@ final readonly class Message extends Data
             deliveredAt: $attributes->nullableDateTime('delivered_at'),
             readAt: $attributes->nullableDateTime('read_at'),
             raw: $data,
+            replyToId: $attributes->nullableString('reply_to_id'),
+            failedAt: $attributes->nullableDateTime('failed_at'),
         );
     }
 
@@ -142,15 +146,67 @@ final readonly class Message extends Data
     /**
      * What the customer typed, or the caption on their media. Null when
      * SendSeven wrote the text itself: it summarises reactions, stickers,
-     * locations and shared contacts into text, which isn't customer input.
+     * locations, shared contacts, flow submissions and unsupported WhatsApp
+     * placeholders into text, which isn't customer input.
      */
     public function typedText(): ?string
     {
-        if (in_array($this->type, ['reaction', 'sticker', 'location', 'contact', 'contacts'], true)) {
+        if (in_array($this->type, ['reaction', 'sticker', 'location', 'contact', 'contacts', 'system'], true)) {
+            return null;
+        }
+
+        if ($this->isUnsupported() || $this->flowResponse() !== null) {
             return null;
         }
 
         return $this->filled($this->text);
+    }
+
+    public function isUnsupported(): bool
+    {
+        return ($this->meta['unsupported'] ?? false) === true;
+    }
+
+    public function unsupportedType(): ?string
+    {
+        return $this->filled($this->meta['unsupported_type'] ?? null);
+    }
+
+    /**
+     * Structured WhatsApp Flow submission data (from meta.flow_response or a
+     * flow_response attachment), when this message is a flow reply.
+     *
+     * @return array<array-key, mixed>|null
+     */
+    public function flowResponse(): ?array
+    {
+        if (is_array($this->meta['flow_response'] ?? null)) {
+            return $this->meta['flow_response'];
+        }
+
+        foreach ($this->attachments as $attachment) {
+            if ($attachment->type === 'flow_response') {
+                return $attachment->raw();
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * AI source citations attached to an outbound bot/agent reply.
+     *
+     * @return list<array<array-key, mixed>>
+     */
+    public function provenance(): array
+    {
+        $provenance = $this->meta['provenance'] ?? null;
+
+        if (! is_array($provenance)) {
+            return [];
+        }
+
+        return array_values(array_filter($provenance, is_array(...)));
     }
 
     /**
@@ -190,12 +246,16 @@ final readonly class Message extends Data
 
             $reply = $attachment->raw();
             $id = $this->filled($reply['button_id'] ?? null)
+                ?? $this->filled($reply['list_id'] ?? null)
                 ?? $this->filled($reply['row_id'] ?? null)
                 ?? $this->filled($reply['payload'] ?? null)
                 ?? $this->filled($reply['id'] ?? null);
 
             if ($id !== null) {
-                $title = $this->filled($reply['button_title'] ?? null) ?? $this->filled($reply['title'] ?? null) ?? (string) $this->text;
+                $title = $this->filled($reply['button_title'] ?? null)
+                    ?? $this->filled($reply['list_title'] ?? null)
+                    ?? $this->filled($reply['title'] ?? null)
+                    ?? (string) $this->text;
 
                 return new ButtonReply($id, $title, $attachment->type === 'list_reply');
             }
@@ -205,21 +265,34 @@ final readonly class Message extends Data
     }
 
     /**
-     * Why a failed message failed: the provider's code, e.g. "131047"
-     * (outside WhatsApp's 24-hour window) or "rcs_not_reachable".
+     * Why a failed message failed: the provider or SendSeven code, e.g.
+     * "131047" (outside WhatsApp's 24-hour window), "insufficient_sms_balance",
+     * or "thread_controlled_by_other_app".
      */
     public function errorCode(): ?string
     {
-        $code = $this->meta['error_code'] ?? null;
+        $raw = $this->raw();
+        $lastFailed = is_array($this->meta['last_failed_error'] ?? null) ? $this->meta['last_failed_error'] : [];
+        $firstError = is_array($lastFailed['errors'] ?? null) && is_array($lastFailed['errors'][0] ?? null) ? $lastFailed['errors'][0] : [];
 
-        return is_scalar($code) ? (string) $code : null;
+        return $this->filled($raw['error_code'] ?? null)
+            ?? $this->filled($this->meta['error_code'] ?? null)
+            ?? $this->filled($firstError['code'] ?? null)
+            ?? $this->filled($this->meta['error_reason'] ?? null);
     }
 
     public function errorMessage(): ?string
     {
-        $message = $this->meta['error'] ?? null;
+        $raw = $this->raw();
+        $lastFailed = is_array($this->meta['last_failed_error'] ?? null) ? $this->meta['last_failed_error'] : [];
+        $firstError = is_array($lastFailed['errors'] ?? null) && is_array($lastFailed['errors'][0] ?? null) ? $lastFailed['errors'][0] : [];
+        $errorData = is_array($firstError['error_data'] ?? null) ? $firstError['error_data'] : [];
 
-        return is_scalar($message) ? (string) $message : null;
+        return $this->filled($this->meta['error'] ?? null)
+            ?? $this->filled($raw['error_message'] ?? null)
+            ?? $this->filled($errorData['details'] ?? null)
+            ?? $this->filled($firstError['message'] ?? null)
+            ?? $this->filled($firstError['title'] ?? null);
     }
 
     /**

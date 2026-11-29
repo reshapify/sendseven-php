@@ -253,17 +253,20 @@ final readonly class CustomInboxes
      *
      * Scopes: conversations:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Custom%20Inboxes/get_inbox_sender_options_api_v1_inboxes__inbox_id__sender_options_get
      */
-    public function getInboxSenderOptions(string $inboxId): void
+    public function getInboxSenderOptions(string $inboxId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/inboxes/'.Payload::segment($inboxId).'/sender-options',
         ));
+
+        return $response->data();
     }
 
     /**

@@ -40,7 +40,7 @@ Resend confirmation email for pending subscription
 If the original token has expired, a new token will be generated. If the original token is still valid, the same confirmation link will be resent.
 
 ```php
-$sendseven->doubleOptIn()->resendConfirmationEmail(email: 'email');
+$result = $sendseven->doubleOptIn()->resendConfirmationEmail(email: 'email');
 ```
 
 - Scopes: `email:update`
@@ -50,7 +50,7 @@ $sendseven->doubleOptIn()->resendConfirmationEmail(email: 'email');
 | `$email` | `string` | yes | Email address to resend confirmation to |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Double%20Opt-In/resend_confirmation_email_api_v1_double_opt_in_resend_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Double%20Opt-In/resend_confirmation_email_api_v1_double_opt_in_resend_post)
 
 ## sendConfirmationEmail
 

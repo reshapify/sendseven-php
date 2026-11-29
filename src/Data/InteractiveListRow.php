@@ -18,8 +18,8 @@ final readonly class InteractiveListRow extends Data
 {
     /**
      * @param  string  $id  Unique row identifier (returned when selected)
-     * @param  string  $title  Row title (max 24 chars)
-     * @param  ?string  $description  Row description (max 72 chars)
+     * @param  string  $title  Row title (max 24 chars; longer only with a {{variable}}, truncated at send)
+     * @param  ?string  $description  Row description (max 72 chars; longer only with a {{variable}}, truncated at send)
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(

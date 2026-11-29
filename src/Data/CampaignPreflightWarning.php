@@ -22,6 +22,7 @@ final readonly class CampaignPreflightWarning extends Data
     public function __construct(
         public string $code,
         public ?string $status,
+        public ?string $message,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -37,6 +38,7 @@ final readonly class CampaignPreflightWarning extends Data
         return new self(
             code: $attributes->string('code'),
             status: $attributes->nullableString('status'),
+            message: $attributes->nullableString('message'),
             raw: $data,
         );
     }

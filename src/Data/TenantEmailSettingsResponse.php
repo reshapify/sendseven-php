@@ -22,6 +22,10 @@ final readonly class TenantEmailSettingsResponse extends Data
      * @param  ?string  $campaignDefaultMailboxId  Default mailbox ID for campaigns
      * @param  ?string  $supportDefaultMailboxId  Default mailbox ID for support
      * @param  ?string  $doiMailboxId  Mailbox ID for double opt-in confirmation emails
+     * @param  ?string  $trackingMode  Email open/click tracking mode: `always`, `consent` (only recipients who gave tracking consent are tracked) or `never`. Null = automatic: `consent` when the workspace country is in the EEA, UK or Switzerland (or unknown), otherwise `always`.
+     * @param  ?string  $effectiveTrackingMode  Mode in effect: `always`, `consent` or `never` (resolves a null `tracking_mode`)
+     * @param  ?bool  $trackingConsentRegion  True when the workspace country is in the EEA, UK or Switzerland, or unknown
+     * @param  ?string  $tenantCountry  Workspace country (ISO 3166-1 alpha-2) used for the automatic mode
      * @param  string  $createdAt  When settings were created
      * @param  string  $updatedAt  When settings were last updated
      * @param  array<array-key, mixed>  $raw
@@ -44,6 +48,10 @@ final readonly class TenantEmailSettingsResponse extends Data
         public ?string $complianceFooterHtml,
         public ?bool $trackOpensDefault,
         public ?bool $trackClicksDefault,
+        public ?string $trackingMode,
+        public ?string $effectiveTrackingMode,
+        public ?bool $trackingConsentRegion,
+        public ?string $tenantCountry,
         public string $createdAt,
         public string $updatedAt,
         array $raw = [],
@@ -76,6 +84,10 @@ final readonly class TenantEmailSettingsResponse extends Data
             complianceFooterHtml: $attributes->nullableString('compliance_footer_html'),
             trackOpensDefault: $attributes->nullableBool('track_opens_default'),
             trackClicksDefault: $attributes->nullableBool('track_clicks_default'),
+            trackingMode: $attributes->nullableString('tracking_mode'),
+            effectiveTrackingMode: $attributes->nullableString('effective_tracking_mode'),
+            trackingConsentRegion: $attributes->nullableBool('tracking_consent_region'),
+            tenantCountry: $attributes->nullableString('tenant_country'),
             createdAt: $attributes->string('created_at'),
             updatedAt: $attributes->string('updated_at'),
             raw: $data,

@@ -86,6 +86,7 @@ $result = $sendseven->emailCampaigns()->create(name: 'name', subjectLine: 'subje
 | `$personalizationEnabled` | `?bool` | no | Enable personalization |
 | `$trackingEnabled` | `?bool` | no | Track email OPENS. Omit to inherit the tenant's track_opens_default (defaults True); when the email content is 'simple', omitting defaults to False. |
 | `$trackClicks` | `?bool` | no | Track link CLICKS. Omit to inherit the tenant's track_clicks_default (defaults True); when the email content is 'simple', omitting defaults to False. |
+| `$trackingModeOverride` | `?string` | no | Tracking consent mode for this campaign: always, consent (only recipients with tracking consent get the open pixel and tracked links) or never. Null = use the workspace setting. Resolved per recipient when the email is sent. |
 | `$scheduledAt` | `DateTimeInterface\|string\|null` | no | Schedule for future send |
 | `$status` | `?string` | no | Campaign status |
 | `$sendRateLimit` | `?int` | no | Send speed in emails per minute (1-60000). Null = default speed. |
@@ -209,6 +210,7 @@ $result = $sendseven->emailCampaigns()->update(campaignId: 'campaign_id');
 | `$personalizationEnabled` | `?bool` | no |  |
 | `$trackingEnabled` | `?bool` | no | Track email OPENS |
 | `$trackClicks` | `?bool` | no | Track link CLICKS |
+| `$trackingModeOverride` | `?string` | no | Tracking consent mode for this campaign: always, consent (only recipients with tracking consent get the open pixel and tracked links) or never. Null = use the workspace setting. Resolved per recipient when the email is sent. Omit to leave unchanged. |
 | `$scheduledAt` | `DateTimeInterface\|string\|null` | no |  |
 | `$sendRateLimit` | `?int` | no | Send speed in emails per minute (1-60000). Null clears it. |
 | `$sendBatchSize` | `?int` | no | Recipients per batch (1-1000000). Null clears it (no further batches). Out of range -> 422 send_batch_size_invalid. |
@@ -222,7 +224,7 @@ Get Campaign Analytics. `GET /email-campaigns/{campaign_id}/analytics`
 
 Get detailed campaign analytics.
 
-Returns overall stats, rates, time-series data, and top performing links. held_count is the number of recipients waiting for a later batch (campaigns sent in batches); they are neither sent nor failed.
+Returns overall stats, rates, time-series data, and top performing links. held_count is the number of recipients waiting for a later batch (campaigns sent in batches); they are neither sent nor failed. tracked_recipients / untracked_recipients split the sent recipients by tracking consent; open rate, click rate and click-to-open are computed over tracked recipients only.
 
 ```php
 $result = $sendseven->emailCampaigns()->getAnalytics(campaignId: 'campaign_id');
@@ -555,7 +557,8 @@ $result = $sendseven->emailCampaigns()->sendNextBatch(campaignId: 'campaign_id')
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$campaignId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$batchSize` | `?int` | no | Send this many recipients in the next batch (1-1,000,000). Also becomes the campaign's saved batch size. Omit to use the saved size. |
+| `$allRemaining` | `?bool` | no | Send every remaining recipient now (ignores batch_size). |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `EmailSendNextBatch`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Email%20Campaigns/send_next_email_batch_api_v1_email_campaigns__campaign_id__send_next_batch_post)

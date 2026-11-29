@@ -42,6 +42,7 @@ final readonly class AuditLog
      * @param  DateTimeInterface|string|null  $endDate  Filter to date (ISO 8601)
      * @param  ?int  $page  Page number
      * @param  ?int  $pageSize  Items per page
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -55,8 +56,8 @@ final readonly class AuditLog
         DateTimeInterface|string|null $endDate = null,
         ?int $page = null,
         ?int $pageSize = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/audit-log',
             query: Payload::query([
@@ -69,5 +70,7 @@ final readonly class AuditLog
                 'page_size' => $pageSize,
             ]),
         ));
+
+        return $response->data();
     }
 }

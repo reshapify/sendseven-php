@@ -8,6 +8,7 @@ namespace Reshapify\SendSeven\Resources;
 // change the generator or openapi/patches, then regenerate.
 
 use Reshapify\SendSeven\Data\AppSchemasSavedInteractiveMessageCategoryList;
+use Reshapify\SendSeven\Data\RenderSavedInteractiveMessage;
 use Reshapify\SendSeven\Data\SavedInteractiveMessage;
 use Reshapify\SendSeven\Data\SendSavedInteractiveMessage;
 use Reshapify\SendSeven\Data\Success;
@@ -20,7 +21,7 @@ use Reshapify\SendSeven\Support\Hydrate;
 use Reshapify\SendSeven\Support\Payload;
 
 /**
- * Saved Interactive Messages: 8 endpoints.
+ * Saved Interactive Messages: 9 endpoints.
  *
  * Reach it with $sendseven->savedInteractiveMessages().
  *
@@ -100,6 +101,7 @@ final readonly class SavedInteractiveMessages
      * @param  list<array<string, mixed>>|null  $sections  Sections for type='list' (max 10)
      * @param  ?string  $buttonText  Menu button text for list type (e.g., 'View Options')
      * @param  ?bool  $isShared  If true, visible to all team members
+     * @param  array<string, mixed>|null  $variableDefaults  Per-variable fallback text used when a variable resolves empty at send time, keyed by variable name (`contact.first_name` or `{{contact.first_name}}`; stored without braces). Max 100 entries, key <= 200 chars, value <= 1000 chars.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -121,6 +123,7 @@ final readonly class SavedInteractiveMessages
         ?array $sections = null,
         ?string $buttonText = null,
         ?bool $isShared = null,
+        ?array $variableDefaults = null,
         ?string $idempotencyKey = null,
     ): SavedInteractiveMessage {
         $response = $this->connector->send(new Request(
@@ -141,6 +144,7 @@ final readonly class SavedInteractiveMessages
                 'sections' => $sections,
                 'button_text' => $buttonText,
                 'is_shared' => $isShared,
+                'variable_defaults' => $variableDefaults,
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
@@ -267,6 +271,7 @@ final readonly class SavedInteractiveMessages
      * @param  list<array<string, mixed>>|null  $sections  Sections for type='list'
      * @param  ?string  $buttonText  Menu button text for list type
      * @param  ?bool  $isShared  If true, visible to all team members
+     * @param  array<string, mixed>|null  $variableDefaults  Per-variable fallback text used when a variable resolves empty at send time, keyed by variable name (`contact.first_name` or `{{contact.first_name}}`; stored without braces). Max 100 entries, key <= 200 chars, value <= 1000 chars. Omit to keep the current map; `null` or `{}` clears it.
      *
      * @throws ApiException
      *
@@ -288,6 +293,7 @@ final readonly class SavedInteractiveMessages
         ?array $sections = null,
         ?string $buttonText = null,
         ?bool $isShared = null,
+        ?array $variableDefaults = null,
     ): SavedInteractiveMessage {
         $response = $this->connector->send(new Request(
             Method::Put,
@@ -307,10 +313,51 @@ final readonly class SavedInteractiveMessages
                 'sections' => $sections,
                 'button_text' => $buttonText,
                 'is_shared' => $isShared,
+                'variable_defaults' => $variableDefaults,
             ]),
         ));
 
         return SavedInteractiveMessage::fromArray($response->data());
+    }
+
+    /**
+     * Render Saved Interactive Message.
+     *
+     * Preview a saved interactive message with its variables resolved.
+     *
+     * Resolves every {{variable}} exactly as POST /{message_id}/send would for the contact of
+     * conversation_id, with that conversation as context and you as the sending agent: same fallbacks
+     * (variable_defaults), same WhatsApp-limit truncation, and optional fields that end empty are null
+     * (header, footer, button text) or dropped (row description, single-section title). Nothing is
+     * sent or stored.
+     *
+     * Unlike send, an empty required field does not fail: it stays "" and is listed in empty_fields
+     * (field + variables). A non-empty empty_fields means the send would return 422
+     * interactive_variable_empty. missing_variables lists every variable in any field that had no
+     * value and no fallback.
+     *
+     * Scopes: messages:create.
+     *
+     * @param  string  $conversationId  Conversation to render against: its contact, its assigned agent, and you as the sending agent. Must be one you can open, else 404.
+     * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     *
+     * @throws ApiException
+     *
+     * @see https://api.sendseven.com/api/v1/docs#/Saved%20Interactive%20Messages/render_saved_interactive_message_api_v1_saved_interactive_messages__message_id__render_post
+     */
+    public function render(
+        string $messageId,
+        string $conversationId,
+        ?string $idempotencyKey = null,
+    ): RenderSavedInteractiveMessage {
+        $response = $this->connector->send(new Request(
+            Method::Post,
+            '/saved-interactive-messages/'.Payload::segment($messageId).'/render',
+            body: Payload::body(['conversation_id' => $conversationId]),
+            headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
+        ));
+
+        return RenderSavedInteractiveMessage::fromArray($response->data());
     }
 
     /**
@@ -327,6 +374,7 @@ final readonly class SavedInteractiveMessages
      *
      * @param  string  $channelId  Channel UUID (must be a WhatsApp channel)
      * @param  string  $contactId  Contact UUID (the recipient)
+     * @param  ?string  $conversationId  Optional conversation whose context (assigned agent, ...) the variables resolve against. Must belong to the recipient contact and be one you can open, else 404. Omitted: the conversation the message is sent into is used.
      * @param  array<string, mixed>|null  $meta  Custom metadata to attach to the message
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
@@ -338,13 +386,19 @@ final readonly class SavedInteractiveMessages
         string $messageId,
         string $channelId,
         string $contactId,
+        ?string $conversationId = null,
         ?array $meta = null,
         ?string $idempotencyKey = null,
     ): SendSavedInteractiveMessage {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/saved-interactive-messages/'.Payload::segment($messageId).'/send',
-            body: Payload::body(['channel_id' => $channelId, 'contact_id' => $contactId, 'meta' => $meta]),
+            body: Payload::body([
+                'channel_id' => $channelId,
+                'contact_id' => $contactId,
+                'conversation_id' => $conversationId,
+                'meta' => $meta,
+            ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 

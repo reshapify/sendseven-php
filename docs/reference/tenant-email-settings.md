@@ -32,7 +32,7 @@ Update Email Settings. `PUT /tenant-email-settings`
 
 Update tenant email settings.
 
-Partial update - only provided fields are changed. Validates from_email fields against sendable domains if provided.
+Partial update - only provided fields are changed. Validates from_email fields against sendable domains if provided. tracking_mode accepts always | consent | never | null (null = automatic by country).
 
 ```php
 $result = $sendseven->tenantEmailSettings()->update();
@@ -57,6 +57,7 @@ $result = $sendseven->tenantEmailSettings()->update();
 | `$complianceFooterHtml` | `?string` | no | HTML compliance footer appended to emails |
 | `$trackOpensDefault` | `?bool` | no | Default OPEN tracking for new campaigns |
 | `$trackClicksDefault` | `?bool` | no | Default CLICK tracking for new campaigns |
+| `$trackingMode` | `?string` | no | Email open/click tracking mode: always, consent (only recipients who gave tracking consent are tracked) or never. Null = automatic: consent when the workspace country is in the EEA, UK or Switzerland (or unknown), otherwise always. |
 
 Returns `TenantEmailSettingsResponse`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Tenant%20Email%20Settings/update_email_settings_api_v1_tenant_email_settings_put)
 

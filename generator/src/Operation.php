@@ -124,7 +124,8 @@ final readonly class Operation
     }
 
     /**
-     * The success response's JSON schema; null when it has no body.
+     * The success response's JSON schema; null when it has no body (e.g. 204).
+     * An empty schema ([]) means FastAPI declared an untyped JSON body.
      *
      * @return array<string, mixed>|null
      */
@@ -132,13 +133,44 @@ final readonly class Operation
     {
         foreach ($this->definition['responses'] ?? [] as $status => $response) {
             if (str_starts_with((string) $status, '2')) {
+                if ((string) $status === '204') {
+                    return null;
+                }
+
                 $schema = $response['content']['application/json']['schema'] ?? null;
 
-                return is_array($schema) && $schema !== [] ? $schema : null;
+                return is_array($schema) ? $schema : null;
             }
         }
 
         return null;
+    }
+
+    /**
+     * Whether this endpoint returns raw bytes (PDF/CSV/file download) rather
+     * than a JSON payload.
+     */
+    public function isBinaryDownload(): bool
+    {
+        if (($this->definition['x-binary-response'] ?? false) === true) {
+            return true;
+        }
+
+        foreach ($this->definition['responses'] ?? [] as $status => $response) {
+            if (! str_starts_with((string) $status, '2')) {
+                continue;
+            }
+
+            $content = is_array($response['content'] ?? null) ? $response['content'] : [];
+
+            if ($content !== [] && ! isset($content['application/json'])) {
+                return true;
+            }
+        }
+
+        return str_ends_with($this->path, '/download')
+            || str_ends_with($this->path, '/import/template')
+            || str_ends_with($this->path, '/reporting/{report}/export');
     }
 
     public function referenceUrl(): string

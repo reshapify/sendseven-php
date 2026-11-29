@@ -225,20 +225,25 @@ final readonly class Notes
      * Only the note's author or a workspace owner/admin may edit it (403 otherwise). 404 when the
      * note's conversation is not visible to the caller.
      *
+     * Optional mentioned_user_ids replaces the note's @mentions (omit or null: unchanged; []:
+     * cleared). Only active members of the workspace are kept, and only users newly added compared
+     * with the stored mentions get a mention notification. Ignored for contact notes.
+     *
      * Scopes: notes:update.
      *
      * @param  string  $content  Updated note content
+     * @param  list<string>|null  $mentionedUserIds  User IDs mentioned with @ in the edited note (max 50). Replaces the stored mentions; omit or null keeps them unchanged, [] clears them. Only newly added users are notified. Unknown, deactivated or other workspaces' user IDs are dropped silently. Ignored for contact notes.
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Notes/update_note_api_v1_notes__note_id__put
      */
-    public function update(string $noteId, string $content): Note
+    public function update(string $noteId, string $content, ?array $mentionedUserIds = null): Note
     {
         $response = $this->connector->send(new Request(
             Method::Put,
             '/notes/'.Payload::segment($noteId),
-            body: Payload::body(['content' => $content]),
+            body: Payload::body(['content' => $content, 'mentioned_user_ids' => $mentionedUserIds]),
         ));
 
         return Note::fromArray($response->data());

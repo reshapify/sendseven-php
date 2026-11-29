@@ -23,6 +23,8 @@ Get Alert Settings. `GET /alert-settings`
 
 All three config layers + every destination visible to this tenant.
 
+can_manage_account = the caller is a billing-account owner/admin and may change account-wide rows (e.g. the account-scope Slack install).
+
 ```php
 $result = $sendseven->alerts()->getSettings();
 ```
@@ -80,27 +82,31 @@ Returns `AlertDestination`. [SendSeven reference](https://api.sendseven.com/api/
 
 Delete Alert Destination. `DELETE /alert-settings/destinations/{destination_id}`
 
+Delete a destination. A LEGACY Slack webhook row (no slack_connection_id) is an app install: it also needs settings:admin (prefer DELETE /integrations/slack/connections/{id}, which also uninstalls the app). Bot-channel rows need only alerts:update.
+
 ```php
-$sendseven->alerts()->deleteDestination(destinationId: 'destination_id');
+$result = $sendseven->alerts()->deleteDestination(destinationId: 'destination_id');
 ```
 
-- Scopes: `alerts:update`
+- Scopes: `alerts:update`, `settings:admin`
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$destinationId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Alerts/delete_alert_destination_api_v1_alert_settings_destinations__destination_id__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Alerts/delete_alert_destination_api_v1_alert_settings_destinations__destination_id__delete)
 
 ## updateDestination
 
 Update Alert Destination. `PUT /alert-settings/destinations/{destination_id}`
 
+Update a destination. Switching a Slack row back ON also needs settings:admin (re-binding Slack is admin-only); switching off never.
+
 ```php
 $result = $sendseven->alerts()->updateDestination(destinationId: 'destination_id');
 ```
 
-- Scopes: `alerts:update`
+- Scopes: `alerts:update`, `settings:admin`
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -119,7 +125,7 @@ Send a one-time code to the destination via ITS OWN channel (SMS / WhatsApp / em
 Abuse limits (#2): per-destination hourly + per-tenant daily send quotas.
 
 ```php
-$sendseven->alerts()->sendDestinationVerification(destinationId: 'destination_id');
+$result = $sendseven->alerts()->sendDestinationVerification(destinationId: 'destination_id');
 ```
 
 - Scopes: `alerts:update`
@@ -129,14 +135,14 @@ $sendseven->alerts()->sendDestinationVerification(destinationId: 'destination_id
 | `$destinationId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Alerts/send_destination_verification_api_v1_alert_settings_destinations__destination_id__send_verification_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Alerts/send_destination_verification_api_v1_alert_settings_destinations__destination_id__send_verification_post)
 
 ## verifyDestination
 
 Verify Destination. `POST /alert-settings/destinations/{destination_id}/verify`
 
 ```php
-$sendseven->alerts()->verifyDestination(destinationId: 'destination_id', code: 'code');
+$result = $sendseven->alerts()->verifyDestination(destinationId: 'destination_id', code: 'code');
 ```
 
 - Scopes: `alerts:update`
@@ -147,7 +153,7 @@ $sendseven->alerts()->verifyDestination(destinationId: 'destination_id', code: '
 | `$code` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Alerts/verify_destination_api_v1_alert_settings_destinations__destination_id__verify_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Alerts/verify_destination_api_v1_alert_settings_destinations__destination_id__verify_post)
 
 ## deleteSettingsOverride
 
@@ -158,12 +164,12 @@ Remove this tenant's override — it reverts to the BA default.
 Tenant-scoped destination rows are kept (inert while no override exists) so re-enabling the override restores them.
 
 ```php
-$sendseven->alerts()->deleteSettingsOverride();
+$result = $sendseven->alerts()->deleteSettingsOverride();
 ```
 
 - Scopes: `alerts:update`
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Alerts/delete_alert_settings_override_api_v1_alert_settings_override_delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Alerts/delete_alert_settings_override_api_v1_alert_settings_override_delete)
 
 ## sendTest
 

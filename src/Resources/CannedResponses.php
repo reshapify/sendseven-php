@@ -9,6 +9,7 @@ namespace Reshapify\SendSeven\Resources;
 
 use Reshapify\SendSeven\Data\AppSchemasCannedResponseSchemaCategoryList;
 use Reshapify\SendSeven\Data\CannedResponse;
+use Reshapify\SendSeven\Data\CannedResponseRender;
 use Reshapify\SendSeven\Data\Success;
 use Reshapify\SendSeven\Exceptions\ApiException;
 use Reshapify\SendSeven\Http\Connector;
@@ -19,7 +20,7 @@ use Reshapify\SendSeven\Support\Hydrate;
 use Reshapify\SendSeven\Support\Payload;
 
 /**
- * Canned Responses: 7 endpoints.
+ * Canned Responses: 8 endpoints.
  *
  * Reach it with $sendseven->cannedResponses().
  *
@@ -84,6 +85,7 @@ final readonly class CannedResponses
      * @param  ?string  $shortcut  Keyboard shortcut (e.g., 'greeting'). Stored lowercase.
      * @param  ?string  $category  Category for organization (e.g., 'Greetings', 'Support')
      * @param  ?bool  $isShared  If true, visible to all team members. If false, only visible to creator.
+     * @param  array<string, mixed>|null  $variableDefaults  Per-variable fallback text used when a variable in `content` resolves empty, keyed by variable name (`contact.first_name` or `{{contact.first_name}}`; stored without braces). Max 100 entries, key <= 200 chars, value <= 1000 chars.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -96,6 +98,7 @@ final readonly class CannedResponses
         ?string $shortcut = null,
         ?string $category = null,
         ?bool $isShared = null,
+        ?array $variableDefaults = null,
         ?string $idempotencyKey = null,
     ): CannedResponse {
         $response = $this->connector->send(new Request(
@@ -107,6 +110,7 @@ final readonly class CannedResponses
                 'shortcut' => $shortcut,
                 'category' => $category,
                 'is_shared' => $isShared,
+                'variable_defaults' => $variableDefaults,
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
@@ -224,6 +228,7 @@ final readonly class CannedResponses
      * @param  ?string  $shortcut  Keyboard shortcut
      * @param  ?string  $category  Category
      * @param  ?bool  $isShared  Visibility setting
+     * @param  array<string, mixed>|null  $variableDefaults  Per-variable fallback text. Omit to keep the current map; `null` or `{}` clears it.
      *
      * @throws ApiException
      *
@@ -236,6 +241,7 @@ final readonly class CannedResponses
         ?string $shortcut = null,
         ?string $category = null,
         ?bool $isShared = null,
+        ?array $variableDefaults = null,
     ): CannedResponse {
         $response = $this->connector->send(new Request(
             Method::Put,
@@ -246,9 +252,51 @@ final readonly class CannedResponses
                 'shortcut' => $shortcut,
                 'category' => $category,
                 'is_shared' => $isShared,
+                'variable_defaults' => $variableDefaults,
             ]),
         ));
 
         return CannedResponse::fromArray($response->data());
+    }
+
+    /**
+     * Render Canned Response.
+     *
+     * Render a canned response with its variables resolved.
+     *
+     * Every {{variable}} in content resolves against the conversation given in conversation_id: its
+     * contact (contact.*, contact.custom.<key>, contact.owner_*), its assigned agent
+     * (conversation.assigned_agent.*), you as the sending agent (agent.*), your company profile
+     * (company.*) and system.* / now. A variable that resolves empty uses the response's
+     * variable_defaults fallback, otherwise it becomes an empty string and is listed in
+     * missing_variables. The response never contains a literal {{...}} placeholder. Without
+     * conversation_id only fallbacks apply to contact and conversation variables.
+     *
+     * The canned response must be visible to you (yours or shared), and the conversation must be one
+     * you can open; otherwise 404. Contact data is resolved only when you also hold conversations:read
+     * or contacts:read.
+     *
+     * Scopes: canned_responses:read.
+     *
+     * @param  ?string  $conversationId  Conversation to resolve variables against (its contact, assigned agent, ...). Omit to render with fallbacks only.
+     * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     *
+     * @throws ApiException
+     *
+     * @see https://api.sendseven.com/api/v1/docs#/Canned%20Responses/render_canned_response_api_v1_canned_responses__canned_response_id__render_post
+     */
+    public function render(
+        string $cannedResponseId,
+        ?string $conversationId = null,
+        ?string $idempotencyKey = null,
+    ): CannedResponseRender {
+        $response = $this->connector->send(new Request(
+            Method::Post,
+            '/canned-responses/'.Payload::segment($cannedResponseId).'/render',
+            body: Payload::body(['conversation_id' => $conversationId]),
+            headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
+        ));
+
+        return CannedResponseRender::fromArray($response->data());
     }
 }

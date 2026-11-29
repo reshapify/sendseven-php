@@ -86,6 +86,10 @@ final readonly class ResourceEmitter
             $imports[] = 'Reshapify\\SendSeven\\Pagination\\Page';
         }
 
+        if ($method->returnKind === 'response') {
+            $imports[] = 'Reshapify\\SendSeven\\Http\\Response';
+        }
+
         if ($method->returnClass !== null) {
             $imports[] = $method->returnClass;
         }
@@ -145,11 +149,23 @@ final readonly class ResourceEmitter
             $imports[] = 'Reshapify\\SendSeven\\Support\\Payload';
             $arguments[] = 'body: Payload::body('.$this->fields($byLocation['body']).')';
         } elseif (isset($byLocation['raw-body'])) {
-            $arguments[] = 'body: $body';
+            $rawParam = $byLocation['raw-body'][0]->name;
+            $arguments[] = "body: \${$rawParam}";
         }
 
-        if (isset($byLocation['idempotency'])) {
-            $arguments[] = "headers: \$idempotencyKey === null ? [] : ['Idempotency-Key' => \$idempotencyKey]";
+        $headerParams = [...($byLocation['header'] ?? []), ...($byLocation['idempotency'] ?? [])];
+
+        if ($headerParams !== []) {
+            if (count($headerParams) === 1 && $headerParams[0]->in === 'idempotency') {
+                $var = $headerParams[0]->name;
+                $arguments[] = "headers: \${$var} === null ? [] : ['Idempotency-Key' => \${$var}]";
+            } else {
+                $pairs = array_map(
+                    static fn (Parameter $parameter): string => Code::string($parameter->in === 'idempotency' ? 'Idempotency-Key' : $parameter->wire).' => $'.$parameter->name,
+                    $headerParams,
+                );
+                $arguments[] = 'headers: array_filter(['.implode(', ', $pairs).'], static fn (?string $value): bool => $value !== null)';
+            }
         }
 
         if (isset($byLocation['multipart'])) {
@@ -163,6 +179,8 @@ final readonly class ResourceEmitter
         switch ($method->returnKind) {
             case 'void':
                 return "        {$send};\n";
+            case 'response':
+                return "        return {$send};\n";
             case 'data':
                 return "        \$response = {$send};\n\n        return {$short}::fromArray(\$response->data());\n";
             case 'list':
@@ -171,17 +189,37 @@ final readonly class ResourceEmitter
                 return "        \$response = {$send};\n\n        return Hydrate::list(\$response->data(), {$short}::fromArray(...));\n";
             case 'page':
                 $imports[] = 'Reshapify\\SendSeven\\Support\\Hydrate';
-                $fetch = 'null';
+                $cursorParam = $method->cursorParameter();
+                $fetchPage = 'null';
+                $fetchCursor = 'null';
 
                 if ($method->hasPageParameter()) {
                     $call = implode(', ', array_map(
-                        static fn (Parameter $parameter): string => $parameter->name.': '.($parameter->in === 'query' && $parameter->wire === 'page' ? '$page' : '$'.$parameter->name),
+                        static fn (Parameter $parameter): string => $parameter->name.': '.match (true) {
+                            $parameter->in === 'query' && $parameter->wire === 'page' => '$page',
+                            $cursorParam instanceof Parameter && $parameter->name === $cursorParam->name => 'null',
+                            default => '$'.$parameter->name,
+                        },
                         $method->parameters,
                     ));
-                    $fetch = "fn (int \$page): Page => \$this->{$method->name}({$call})";
+                    $fetchPage = "fn (int \$page): Page => \$this->{$method->name}({$call})";
                 }
 
-                return "        \$response = {$send};\n\n        return Hydrate::page(\$response->data(), {$short}::fromArray(...), {$fetch});\n";
+                if ($cursorParam instanceof Parameter) {
+                    $call = implode(', ', array_map(
+                        static fn (Parameter $parameter): string => $parameter->name.': '.match (true) {
+                            $parameter->name === $cursorParam->name => '$nextCursor',
+                            $parameter->in === 'query' && $parameter->wire === 'page' => 'null',
+                            default => '$'.$parameter->name,
+                        },
+                        $method->parameters,
+                    ));
+                    $fetchCursor = "fn (string \$nextCursor): Page => \$this->{$method->name}({$call})";
+                }
+
+                return $fetchCursor === 'null'
+                    ? "        \$response = {$send};\n\n        return Hydrate::page(\$response->data(), {$short}::fromArray(...), {$fetchPage});\n"
+                    : "        \$response = {$send};\n\n        return Hydrate::page(\$response->data(), {$short}::fromArray(...), {$fetchPage}, {$fetchCursor});\n";
             case 'array':
                 return "        \$response = {$send};\n\n        return \$response->data();\n";
             default:

@@ -24,7 +24,7 @@ final readonly class Generator
     public function run(): array
     {
         $spec = new Spec($this->root.'/openapi/sendseven.json', glob($this->root.'/openapi/patches/*.json') ?: []);
-        $schemaNames = array_keys($this->allSchemas($this->root.'/openapi/sendseven.json'));
+        $schemaNames = $spec->schemaNames();
         $operationsByTag = $spec->operationsByTag();
         $resourceNames = array_map(Naming::studly(...), array_keys($operationsByTag));
 

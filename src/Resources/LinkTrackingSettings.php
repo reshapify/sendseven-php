@@ -35,16 +35,20 @@ final readonly class LinkTrackingSettings
      *
      * Scopes: settings:admin.
      *
+     * @return array<array-key, mixed>
+     *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Link%20Tracking%20Settings/reset_link_tracking_settings_api_v1_settings_link_tracking_delete
      */
-    public function reset(): void
+    public function reset(): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/settings/link-tracking',
         ));
+
+        return $response->data();
     }
 
     /**

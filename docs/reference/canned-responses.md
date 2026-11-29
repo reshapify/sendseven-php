@@ -2,7 +2,7 @@
 
 # Canned Responses
 
-`$sendseven->cannedResponses()` — 7 endpoints.
+`$sendseven->cannedResponses()` — 8 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
@@ -13,6 +13,7 @@
 | [`delete()`](#delete) | `DELETE /canned-responses/{canned_response_id}` | Delete Canned Response |
 | [`get()`](#get) | `GET /canned-responses/{canned_response_id}` | Get Canned Response |
 | [`update()`](#update) | `PUT /canned-responses/{canned_response_id}` | Update Canned Response |
+| [`render()`](#render) | `POST /canned-responses/{canned_response_id}/render` | Render Canned Response |
 
 ## list
 
@@ -58,6 +59,7 @@ $result = $sendseven->cannedResponses()->create(title: 'title', content: 'conten
 | `$shortcut` | `?string` | no | Keyboard shortcut (e.g., 'greeting'). Stored lowercase. |
 | `$category` | `?string` | no | Category for organization (e.g., 'Greetings', 'Support') |
 | `$isShared` | `?bool` | no | If true, visible to all team members. If false, only visible to creator. |
+| `$variableDefaults` | `array<string, mixed>\|null` | no | Per-variable fallback text used when a variable in content resolves empty, keyed by variable name (contact.first_name or {{contact.first_name}}; stored without braces). Max 100 entries, key <= 200 chars, value <= 1000 chars. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `CannedResponse`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Canned%20Responses/create_canned_response_api_v1_canned_responses_post)
@@ -158,5 +160,28 @@ $result = $sendseven->cannedResponses()->update(cannedResponseId: 'canned_respon
 | `$shortcut` | `?string` | no | Keyboard shortcut |
 | `$category` | `?string` | no | Category |
 | `$isShared` | `?bool` | no | Visibility setting |
+| `$variableDefaults` | `array<string, mixed>\|null` | no | Per-variable fallback text. Omit to keep the current map; null or {} clears it. |
 
 Returns `CannedResponse`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Canned%20Responses/update_canned_response_api_v1_canned_responses__canned_response_id__put)
+
+## render
+
+Render Canned Response. `POST /canned-responses/{canned_response_id}/render`
+
+Render a canned response with its variables resolved.
+
+Every {{variable}} in content resolves against the conversation given in conversation_id: its contact (contact.*, contact.custom.<key>, contact.owner_*), its assigned agent (conversation.assigned_agent.*), you as the sending agent (agent.*), your company profile (company.*) and system.* / now. A variable that resolves empty uses the response's variable_defaults fallback, otherwise it becomes an empty string and is listed in missing_variables. The response never contains a literal {{...}} placeholder. Without conversation_id only fallbacks apply to contact and conversation variables.
+
+```php
+$result = $sendseven->cannedResponses()->render(cannedResponseId: 'canned_response_id');
+```
+
+- Scopes: `canned_responses:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$cannedResponseId` | `string` | yes |  |
+| `$conversationId` | `?string` | no | Conversation to resolve variables against (its contact, assigned agent, ...). Omit to render with fallbacks only. |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `CannedResponseRender`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Canned%20Responses/render_canned_response_api_v1_canned_responses__canned_response_id__render_post)

@@ -21,6 +21,7 @@ final readonly class Widget extends Data
 {
     /**
      * @param  array<array-key, mixed>  $config
+     * @param  array<array-key, mixed>  $resolvedTrackingConsentField  Newsletter email-tracking consent checkbox as it applies: {enabled, label?}. When config has no trackingConsentField, enabled follows the workspace country (on in the EEA, UK and Switzerland or when unknown).
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -35,6 +36,7 @@ final readonly class Widget extends Data
         public bool $isActive,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
+        public array $resolvedTrackingConsentField,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -59,6 +61,7 @@ final readonly class Widget extends Data
             isActive: $attributes->bool('is_active'),
             createdAt: $attributes->dateTime('created_at'),
             updatedAt: $attributes->dateTime('updated_at'),
+            resolvedTrackingConsentField: $attributes->array('resolved_tracking_consent_field'),
             raw: $data,
         );
     }

@@ -224,7 +224,7 @@ Upload media for WhatsApp template header
 Uploads an image, video, or document to Meta's servers and returns a handle that can be used when creating a template with a media header.
 
 ```php
-$result = $sendseven->whatsAppTemplates()->uploadMedia(channelId: 'channel_id', mediaType: 'media_type', file: FilePart::fromPath('/path/to/file.pdf'));
+$result = $sendseven->whatsAppTemplates()->uploadMedia(channelId: 'channel_id', mediaType: 'media_type');
 ```
 
 - Scopes: `channels:admin`
@@ -233,7 +233,8 @@ $result = $sendseven->whatsAppTemplates()->uploadMedia(channelId: 'channel_id', 
 |---|---|---|---|
 | `$channelId` | `string` | yes |  |
 | `$mediaType` | `string` | yes |  |
-| `$file` | `FilePart` | yes |  |
+| `$file` | `?FilePart` | no |  |
+| `$attachmentId` | `?string` | no | Use a file already stored in this workspace (e.g. picked from the Media Gallery) instead of uploading one. Send either file or attachment_id, not both. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `MediaUpload`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Templates/upload_template_media_api_v1_whatsapp_templates_upload_media_post)
@@ -260,7 +261,7 @@ Send Template. `POST /whatsapp-templates/{template_id_or_name}/send`
 
 Send a template message to a contact
 
-Returns 409 CHANNEL_DISCONNECTED (the number must be reconnected) or CHANNEL_UNAVAILABLE (Meta blocked the account; fix it in Meta Business Suite) when the sending number cannot send; nothing is sent.
+Returns 409 CHANNEL_DISCONNECTED (the number must be reconnected), CHANNEL_UNAVAILABLE (Meta banned or restricted the account; fix it in Meta Business Suite) or CHANNEL_TEMPLATES_BLOCKED (error_code channel_payment_issue: Meta reports a payment / billing problem on the WhatsApp account, so template messages are refused; fix it at action_url) when the sending number cannot send templates; nothing is sent.
 
 ```php
 $result = $sendseven->whatsAppTemplates()->send(templateIdOrName: 'template_id_or_name');

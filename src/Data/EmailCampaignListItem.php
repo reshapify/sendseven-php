@@ -22,6 +22,7 @@ final readonly class EmailCampaignListItem extends Data
     /**
      * @param  ?int  $bouncedCount  Recipients whose email bounced (each recipient counted once)
      * @param  ?int  $recipientCount  Estimated recipients (draft/scheduled) or actual sent count
+     * @param  ?string  $trackingModeOverride  Tracking consent mode for this campaign: `always`, `consent` (only recipients with tracking consent get the open pixel and tracked links) or `never`. Null = use the workspace setting. Resolved per recipient when the email is sent.
      * @param  ?string  $thumbnailUrl  Short-lived signed URL (about 60 minutes) of a 240x320 WebP preview of the email's top. Null when there is no preview yet or none can be rendered.
      * @param  ?bool  $thumbnailPending  True while a preview for the current version of the email is being rendered. Re-fetch the list later to get thumbnail_url.
      * @param  array<array-key, mixed>  $raw
@@ -43,6 +44,7 @@ final readonly class EmailCampaignListItem extends Data
         public ?string $campaignStatus,
         public ?DateTimeImmutable $scheduledAt,
         public ?string $timezone,
+        public ?string $trackingModeOverride,
         public DateTimeImmutable $createdAt,
         public ?string $thumbnailUrl,
         public ?bool $thumbnailPending,
@@ -75,6 +77,7 @@ final readonly class EmailCampaignListItem extends Data
             campaignStatus: $attributes->nullableString('campaign_status'),
             scheduledAt: $attributes->nullableDateTime('scheduled_at'),
             timezone: $attributes->nullableString('timezone'),
+            trackingModeOverride: $attributes->nullableString('tracking_mode_override'),
             createdAt: $attributes->dateTime('created_at'),
             thumbnailUrl: $attributes->nullableString('thumbnail_url'),
             thumbnailPending: $attributes->nullableBool('thumbnail_pending'),

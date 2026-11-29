@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Reshapify\SendSeven\Exceptions;
 
+use Reshapify\SendSeven\Http\RetryPolicy;
+
 /**
  * 429: the token used up its request budget (100 standard requests a minute)
  * and the retries ran out.
@@ -15,9 +17,9 @@ final class RateLimited extends ApiException
      */
     public function retryAfter(): ?int
     {
-        $value = $this->response->header('retry-after');
+        $seconds = RetryPolicy::parseRetryAfterSeconds($this->response->header('retry-after'));
 
-        return $value !== null && is_numeric($value) ? (int) ceil((float) $value) : null;
+        return $seconds === null ? null : (int) ceil($seconds);
     }
 
     public function hint(): string

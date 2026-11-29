@@ -7,6 +7,7 @@ namespace Reshapify\SendSeven\Webhooks\Events;
 use DateTimeImmutable;
 use Reshapify\SendSeven\Support\Attributes;
 use Reshapify\SendSeven\Webhooks\Data\Contact;
+use Reshapify\SendSeven\Webhooks\Data\ContactMethod;
 use Reshapify\SendSeven\Webhooks\Data\Conversation;
 use Reshapify\SendSeven\Webhooks\Data\Message;
 use Reshapify\SendSeven\Webhooks\EventType;
@@ -31,6 +32,8 @@ final readonly class MessageStatusUpdated extends Event
         public ?Conversation $conversation,
         public ?Contact $contact,
         array $raw = [],
+        public ?ContactMethod $contactMethod = null,
+        public ?string $error = null,
     ) {
         parent::__construct($id, $type, $eventId, $createdAt, $tenantId, $data, $raw);
     }
@@ -54,6 +57,8 @@ final readonly class MessageStatusUpdated extends Event
             conversation: $attributes->nullableObject('conversation', Conversation::fromArray(...)),
             contact: $attributes->nullableObject('contact', Contact::fromArray(...)),
             raw: $payload,
+            contactMethod: $attributes->nullableObject('contact_method', ContactMethod::fromArray(...)),
+            error: $attributes->nullableString('error'),
         );
     }
 
@@ -68,5 +73,15 @@ final readonly class MessageStatusUpdated extends Event
     public function failed(): bool
     {
         return $this->type === EventType::MessageFailed;
+    }
+
+    public function errorCode(): ?string
+    {
+        return $this->message->errorCode();
+    }
+
+    public function errorMessage(): ?string
+    {
+        return $this->error ?? $this->message->errorMessage();
     }
 }

@@ -79,6 +79,7 @@ $result = $sendseven->emailIntegrations()->create(name: 'name', emailAddress: 'e
 | `$integrationType` | `CreatableEmailIntegrationType\|string` | yes | Type of integration (gmail, smtp_imap, sendgrid, proxy). Mailgun is a BYOK email provider configured via the email-providers flow, not an integration type. |
 | `$smtpConfig` | `array<string, mixed>\|null` | no |  |
 | `$imapConfig` | `array<string, mixed>\|null` | no |  |
+| `$adoptChannelId` | `?string` | no |  |
 | `$proxyForwardTo` | `?string` | no | Email to forward proxy emails to |
 | `$outboundMailboxId` | `?string` | no | ID of the EmailMailbox used to send proxy replies (must belong to the tenant and have can_send_support=True). This is the user-facing outbound selector for proxies. |
 | `$outboundProviderId` | `?string` | no | DEPRECATED: dormant/backward-compat only. Use outbound_mailbox_id for proxy outbound. No longer used to drive proxy sending. |
@@ -637,7 +638,7 @@ Remove a verified Gmail send-as alias.
 Deactivates the corresponding mailbox (preserves history).
 
 ```php
-$sendseven->emailIntegrations()->removeGmailAlias(integrationId: 'integration_id', aliasEmail: 'alias_email');
+$result = $sendseven->emailIntegrations()->removeGmailAlias(integrationId: 'integration_id', aliasEmail: 'alias_email');
 ```
 
 - Scopes: `email_integrations:update`
@@ -647,7 +648,7 @@ $sendseven->emailIntegrations()->removeGmailAlias(integrationId: 'integration_id
 | `$integrationId` | `string` | yes |  |
 | `$aliasEmail` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Email%20Integrations/remove_gmail_alias_api_v1_email_integrations__integration_id__aliases__alias_email__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Email%20Integrations/remove_gmail_alias_api_v1_email_integrations__integration_id__aliases__alias_email__delete)
 
 ## syncGmail
 

@@ -2,7 +2,7 @@
 
 # API reference
 
-Every SendSeven endpoint (927), generated from SendSeven's OpenAPI spec (version 20261113.1448) with our verified corrections in `openapi/patches`.
+Every SendSeven endpoint (956), generated from SendSeven's OpenAPI spec (version 20261129.1545) with our verified corrections in `openapi/patches`.
 
 | Resource | Accessor | Endpoints |
 |---|---|---|
@@ -12,13 +12,14 @@ Every SendSeven endpoint (927), generated from SendSeven's OpenAPI spec (version
 | [API Tokens](api-tokens.md) | `$sendseven->apiTokens()` | 7 |
 | [Agent Suggestions](agent-suggestions.md) | `$sendseven->agentSuggestions()` | 4 |
 | [Alerts](alerts.md) | `$sendseven->alerts()` | 10 |
-| [Analytics](analytics.md) | `$sendseven->analytics()` | 15 |
+| [Analytics](analytics.md) | `$sendseven->analytics()` | 16 |
 | [Attachments](attachments.md) | `$sendseven->attachments()` | 8 |
 | [Audit Log](audit-log.md) | `$sendseven->auditLog()` | 1 |
 | [Automation](automation.md) | `$sendseven->automation()` | 33 |
+| [Billing](billing.md) | `$sendseven->billing()` | 4 |
 | [Bounce Handling](bounce-handling.md) | `$sendseven->bounceHandling()` | 4 |
 | [Campaigns](campaigns.md) | `$sendseven->campaigns()` | 29 |
-| [Canned Responses](canned-responses.md) | `$sendseven->cannedResponses()` | 7 |
+| [Canned Responses](canned-responses.md) | `$sendseven->cannedResponses()` | 8 |
 | [Channel Connect](channel-connect.md) | `$sendseven->channelConnect()` | 6 |
 | [Channels](channels.md) | `$sendseven->channels()` | 27 |
 | [Chat Translation](chat-translation.md) | `$sendseven->chatTranslation()` | 3 |
@@ -45,7 +46,7 @@ Every SendSeven endpoint (927), generated from SendSeven's OpenAPI spec (version
 | [Email Settings](email-settings.md) | `$sendseven->emailSettings()` | 4 |
 | [Email Signatures](email-signatures.md) | `$sendseven->emailSignatures()` | 8 |
 | [Email Templates](email-templates.md) | `$sendseven->emailTemplates()` | 7 |
-| [FAQ Management](faq-management.md) | `$sendseven->faqManagement()` | 17 |
+| [FAQ Management](faq-management.md) | `$sendseven->faqManagement()` | 23 |
 | [FAQ Migration](faq-migration.md) | `$sendseven->faqMigration()` | 3 |
 | [Flows](flows.md) | `$sendseven->flows()` | 52 |
 | [HubSpot Integration](hubspot-integration.md) | `$sendseven->hubSpotIntegration()` | 15 |
@@ -60,23 +61,25 @@ Every SendSeven endpoint (927), generated from SendSeven's OpenAPI spec (version
 | [Link Tracking Settings](link-tracking-settings.md) | `$sendseven->linkTrackingSettings()` | 4 |
 | [Lists](lists.md) | `$sendseven->lists()` | 14 |
 | [Live Chat](live-chat.md) | `$sendseven->liveChat()` | 5 |
-| [Media Gallery](media-gallery.md) | `$sendseven->mediaGallery()` | 7 |
+| [Media Gallery](media-gallery.md) | `$sendseven->mediaGallery()` | 8 |
 | [Messages](messages.md) | `$sendseven->messages()` | 13 |
 | [Notes](notes.md) | `$sendseven->notes()` | 7 |
 | [OAuth2 Apps](oauth2-apps.md) | `$sendseven->oAuth2Apps()` | 8 |
 | [RCS Wallet](rcs-wallet.md) | `$sendseven->rcsWallet()` | 2 |
+| [Reporting](reporting.md) | `$sendseven->reporting()` | 13 |
 | [Roles & Permissions](roles-permissions.md) | `$sendseven->rolesPermissions()` | 17 |
-| [SMS](sms.md) | `$sendseven->sms()` | 10 |
-| [Saved Interactive Messages](saved-interactive-messages.md) | `$sendseven->savedInteractiveMessages()` | 8 |
+| [SMS](sms.md) | `$sendseven->sms()` | 7 |
+| [Saved Interactive Messages](saved-interactive-messages.md) | `$sendseven->savedInteractiveMessages()` | 9 |
 | [Scheduler](scheduler.md) | `$sendseven->scheduler()` | 14 |
 | [Social Posts](social-posts.md) | `$sendseven->socialPosts()` | 8 |
-| [Subscriptions](subscriptions.md) | `$sendseven->subscriptions()` | 7 |
+| [Subscriptions](subscriptions.md) | `$sendseven->subscriptions()` | 9 |
 | [Tags](tags.md) | `$sendseven->tags()` | 9 |
+| [Team Chat](team-chat.md) | `$sendseven->teamChat()` | 2 |
 | [Tenant Email Settings](tenant-email-settings.md) | `$sendseven->tenantEmailSettings()` | 3 |
 | [Tenants](tenants.md) | `$sendseven->tenants()` | 16 |
 | [Unsubscribe](unsubscribe.md) | `$sendseven->unsubscribe()` | 2 |
 | [User Inbox Access](user-inbox-access.md) | `$sendseven->userInboxAccess()` | 5 |
-| [Users](users.md) | `$sendseven->users()` | 33 |
+| [Users](users.md) | `$sendseven->users()` | 34 |
 | [Webhooks](webhooks.md) | `$sendseven->webhooks()` | 11 |
 | [WhatsApp](whatsapp.md) | `$sendseven->whatsApp()` | 12 |
 | [WhatsApp Catalogue](whatsapp-catalogue.md) | `$sendseven->whatsAppCatalogue()` | 7 |

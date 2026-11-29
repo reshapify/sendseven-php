@@ -12,14 +12,19 @@ use Reshapify\SendSeven\Exceptions\UnexpectedResponse;
  */
 final readonly class Response
 {
+    /** @var array<string, string> */
+    public array $headers;
+
     /**
-     * @param  array<string, string>  $headers  lower-cased names
+     * @param  array<string, string>  $headers  normalised to lower-case names
      */
     public function __construct(
         public int $status,
         public string $body = '',
-        public array $headers = [],
-    ) {}
+        array $headers = [],
+    ) {
+        $this->headers = array_change_key_case($headers);
+    }
 
     /**
      * @param  array<array-key, mixed>  $data

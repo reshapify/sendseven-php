@@ -15,12 +15,6 @@ final class TypeMapper
 
     public const string DATA_NAMESPACE = 'Reshapify\\SendSeven\\Data';
 
-    /** @var array<string, string> schema name → enum class */
-    private array $enums = [];
-
-    /** @var array<string, string> schema name → data class */
-    private array $dataClasses = [];
-
     public function __construct(private readonly Spec $spec, private readonly Registry $registry) {}
 
     /**
@@ -152,7 +146,7 @@ final class TypeMapper
         return match ($resolved['type'] ?? null) {
             'string' => ($resolved['format'] ?? null) === 'date-time'
                 ? new PhpType('DateTimeImmutable', 'DateTimeImmutable', ['DateTimeImmutable'])
-                : new PhpType('string', isset($resolved['enum']) ? 'string' : 'string'),
+                : new PhpType('string', 'string'),
             'integer' => new PhpType('int', 'int'),
             'number' => new PhpType('float', 'float'),
             'boolean' => new PhpType('bool', 'bool'),
@@ -260,7 +254,7 @@ final class TypeMapper
     private function isFile(array $schema): bool
     {
         return ($schema['type'] ?? null) === 'string'
-            && (($schema['format'] ?? null) === 'binary' || ($schema['contentMediaType'] ?? null) === 'application/octet-stream');
+            && (($schema['format'] ?? null) === 'binary' || (is_string($schema['contentMediaType'] ?? null) && $schema['contentMediaType'] !== ''));
     }
 
     /**

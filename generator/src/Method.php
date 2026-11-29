@@ -27,6 +27,7 @@ final readonly class Method
     {
         return match ($this->returnKind) {
             'void' => 'void',
+            'response' => 'Response',
             'data' => TypeMapper::short((string) $this->returnClass),
             'page' => 'Page',
             'list', 'array' => 'array',
@@ -40,6 +41,7 @@ final readonly class Method
 
         return match ($this->returnKind) {
             'void' => 'void',
+            'response' => 'Response',
             'data' => $short,
             'page' => "Page<{$short}>",
             'list' => "list<{$short}>",
@@ -57,6 +59,17 @@ final readonly class Method
         }
 
         return false;
+    }
+
+    public function cursorParameter(): ?Parameter
+    {
+        foreach ($this->parameters as $parameter) {
+            if ($parameter->in === 'query' && in_array($parameter->wire, ['cursor', 'after'], true)) {
+                return $parameter;
+            }
+        }
+
+        return null;
     }
 
     public function writes(): bool

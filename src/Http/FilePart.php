@@ -22,15 +22,18 @@ final readonly class FilePart
 
     public static function fromPath(string $path, ?string $filename = null, ?string $contentType = null): self
     {
-        $contents = is_readable($path) ? file_get_contents($path) : false;
+        $contents = is_file($path) && is_readable($path) ? file_get_contents($path) : false;
 
         if ($contents === false) {
             throw new InvalidArgumentException("Cannot read the file at {$path}.");
         }
 
-        $detected = function_exists('mime_content_type') ? mime_content_type($path) : false;
+        if ($contentType === null) {
+            $detected = function_exists('mime_content_type') ? mime_content_type($path) : false;
+            $contentType = $detected === false ? 'application/octet-stream' : $detected;
+        }
 
-        return new self($contents, $filename ?? basename($path), $contentType ?? ($detected === false ? 'application/octet-stream' : $detected));
+        return new self($contents, $filename ?? basename($path), $contentType);
     }
 
     public static function fromContents(string $contents, string $filename, string $contentType = 'application/octet-stream'): self

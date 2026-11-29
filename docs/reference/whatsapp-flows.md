@@ -51,7 +51,7 @@ Import Wa Flow From Meta. `POST /channels/{channel_id}/whatsapp-flows/import`
 Import a flow built in Meta's Flow Builder (read-only, JSON-only).
 
 ```php
-$sendseven->whatsAppFlows()->importWaFromMeta(channelId: 'channel_id', metaFlowId: 'meta_flow_id');
+$result = $sendseven->whatsAppFlows()->importWaFromMeta(channelId: 'channel_id', metaFlowId: 'meta_flow_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -62,7 +62,7 @@ $sendseven->whatsAppFlows()->importWaFromMeta(channelId: 'channel_id', metaFlowI
 | `$metaFlowId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/import_wa_flow_from_meta_api_v1_channels__channel_id__whatsapp_flows_import_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/import_wa_flow_from_meta_api_v1_channels__channel_id__whatsapp_flows_import_post)
 
 ## listWaDataSources
 
@@ -71,7 +71,7 @@ List Wa Flow Data Sources. `GET /whatsapp-flow-data-sources`
 List data sources for dynamic WhatsApp Flows (secrets are never returned).
 
 ```php
-$sendseven->whatsAppFlows()->listWaDataSources();
+$result = $sendseven->whatsAppFlows()->listWaDataSources();
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -81,7 +81,7 @@ $sendseven->whatsAppFlows()->listWaDataSources();
 | `$page` | `?int` | no |  |
 | `$pageSize` | `?int` | no |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_data_sources_api_v1_whatsapp_flow_data_sources_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_data_sources_api_v1_whatsapp_flow_data_sources_get)
 
 ## createWaDataSource
 
@@ -92,7 +92,7 @@ Create a data source. webhook needs the Scale plan; its URL is SSRF-checked.
 Without a secret a signing secret is generated and returned ONCE as signing_secret (it is never shown again).
 
 ```php
-$sendseven->whatsAppFlows()->createWaDataSource(name: 'name');
+$result = $sendseven->whatsAppFlows()->createWaDataSource(name: 'name');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -109,7 +109,7 @@ $sendseven->whatsAppFlows()->createWaDataSource(name: 'name');
 | `$isActive` | `?bool` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/create_wa_flow_data_source_api_v1_whatsapp_flow_data_sources_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/create_wa_flow_data_source_api_v1_whatsapp_flow_data_sources_post)
 
 ## deleteWaDataSource
 
@@ -118,7 +118,7 @@ Delete Wa Flow Data Source. `DELETE /whatsapp-flow-data-sources/{data_source_id}
 Delete a data source. Flows bound to it fall back to their static data.
 
 ```php
-$sendseven->whatsAppFlows()->deleteWaDataSource(dataSourceId: 'data_source_id');
+$result = $sendseven->whatsAppFlows()->deleteWaDataSource(dataSourceId: 'data_source_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -127,7 +127,7 @@ $sendseven->whatsAppFlows()->deleteWaDataSource(dataSourceId: 'data_source_id');
 |---|---|---|---|
 | `$dataSourceId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/delete_wa_flow_data_source_api_v1_whatsapp_flow_data_sources__data_source_id__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/delete_wa_flow_data_source_api_v1_whatsapp_flow_data_sources__data_source_id__delete)
 
 ## getWaDataSource
 
@@ -136,7 +136,7 @@ Get Wa Flow Data Source. `GET /whatsapp-flow-data-sources/{data_source_id}`
 One data source (secret and header values are never returned).
 
 ```php
-$sendseven->whatsAppFlows()->getWaDataSource(dataSourceId: 'data_source_id');
+$result = $sendseven->whatsAppFlows()->getWaDataSource(dataSourceId: 'data_source_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -145,7 +145,7 @@ $sendseven->whatsAppFlows()->getWaDataSource(dataSourceId: 'data_source_id');
 |---|---|---|---|
 | `$dataSourceId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_data_source_api_v1_whatsapp_flow_data_sources__data_source_id__get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_data_source_api_v1_whatsapp_flow_data_sources__data_source_id__get)
 
 ## updateWaDataSource
 
@@ -154,7 +154,7 @@ Update Wa Flow Data Source. `PATCH /whatsapp-flow-data-sources/{data_source_id}`
 Update a data source. secret is write-only; a header value of •••• keeps the stored one.
 
 ```php
-$sendseven->whatsAppFlows()->updateWaDataSource(dataSourceId: 'data_source_id');
+$result = $sendseven->whatsAppFlows()->updateWaDataSource(dataSourceId: 'data_source_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -171,7 +171,7 @@ $sendseven->whatsAppFlows()->updateWaDataSource(dataSourceId: 'data_source_id');
 | `$isActive` | `?bool` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/update_wa_flow_data_source_api_v1_whatsapp_flow_data_sources__data_source_id__patch)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/update_wa_flow_data_source_api_v1_whatsapp_flow_data_sources__data_source_id__patch)
 
 ## rotateWaDataSourceSecret
 
@@ -182,7 +182,7 @@ Generate a new signing secret; returned ONCE as signing_secret.
 The replaced secret stays valid for 24h (previous_secret_expires_at): until then each request carries two v1 signatures (new + old) so the receiver can switch over without dropped requests. Rotating again inside the window retires the older secret immediately.
 
 ```php
-$sendseven->whatsAppFlows()->rotateWaDataSourceSecret(dataSourceId: 'data_source_id');
+$result = $sendseven->whatsAppFlows()->rotateWaDataSourceSecret(dataSourceId: 'data_source_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -192,7 +192,7 @@ $sendseven->whatsAppFlows()->rotateWaDataSourceSecret(dataSourceId: 'data_source
 | `$dataSourceId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/rotate_wa_flow_data_source_secret_api_v1_whatsapp_flow_data_sources__data_source_id__rotate_secret_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/rotate_wa_flow_data_source_secret_api_v1_whatsapp_flow_data_sources__data_source_id__rotate_secret_post)
 
 ## listWa
 
@@ -203,7 +203,7 @@ List the workspace's WhatsApp Flows.
 Archived flows are hidden unless status=archived (only archived), status=all or include_archived=true.
 
 ```php
-$sendseven->whatsAppFlows()->listWa();
+$result = $sendseven->whatsAppFlows()->listWa();
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -217,7 +217,7 @@ $sendseven->whatsAppFlows()->listWa();
 | `$kind` | `?string` | no | static \| dynamic |
 | `$includeArchived` | `?bool` | no | Also return archived flows (default: hidden) |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flows_api_v1_whatsapp_flows_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flows_api_v1_whatsapp_flows_get)
 
 ## createWa
 
@@ -226,7 +226,7 @@ Create Wa Flow. `POST /whatsapp-flows`
 Create a flow: blank, from a SendSeven template, or from a builder doc (AI / import).
 
 ```php
-$sendseven->whatsAppFlows()->createWa(name: 'name');
+$result = $sendseven->whatsAppFlows()->createWa(name: 'name');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -244,7 +244,7 @@ $sendseven->whatsAppFlows()->createWa(name: 'name');
 | `$description` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/create_wa_flow_api_v1_whatsapp_flows_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/create_wa_flow_api_v1_whatsapp_flows_post)
 
 ## estimateAiGeneration
 
@@ -366,7 +366,7 @@ WhatsApp Flows that reference a contact custom field.
 Scans the latest version and the published version builder doc of every non-archived flow for options_source / mapping / prefill references to custom_field_id. published = the PUBLISHED version uses it. Used by the custom-field editor to warn before values change.
 
 ```php
-$sendseven->whatsAppFlows()->getCustomFieldUsage(customFieldId: 'custom_field_id');
+$result = $sendseven->whatsAppFlows()->getCustomFieldUsage(customFieldId: 'custom_field_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -375,7 +375,7 @@ $sendseven->whatsAppFlows()->getCustomFieldUsage(customFieldId: 'custom_field_id
 |---|---|---|---|
 | `$customFieldId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_custom_field_usage_api_v1_whatsapp_flows_custom_field_usage__custom_field_id__get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_custom_field_usage_api_v1_whatsapp_flows_custom_field_usage__custom_field_id__get)
 
 ## deprecatePublication
 
@@ -384,7 +384,7 @@ Deprecate Publication. `POST /whatsapp-flows/publications/{publication_id}/depre
 Deprecate the published Meta flow (it can no longer be sent).
 
 ```php
-$sendseven->whatsAppFlows()->deprecatePublication(publicationId: 'publication_id');
+$result = $sendseven->whatsAppFlows()->deprecatePublication(publicationId: 'publication_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -394,7 +394,7 @@ $sendseven->whatsAppFlows()->deprecatePublication(publicationId: 'publication_id
 | `$publicationId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/deprecate_publication_api_v1_whatsapp_flows_publications__publication_id__deprecate_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/deprecate_publication_api_v1_whatsapp_flows_publications__publication_id__deprecate_post)
 
 ## publishPublication
 
@@ -405,7 +405,7 @@ Publish the pushed Meta DRAFT (irreversible on Meta).
 The pushed version is recompiled first; if the Flow JSON changed it is uploaded to the draft before publishing (422 version_recompile_invalid if it no longer validates, 409 meta_validation_errors if Meta rejects the new JSON).
 
 ```php
-$sendseven->whatsAppFlows()->publishPublication(publicationId: 'publication_id');
+$result = $sendseven->whatsAppFlows()->publishPublication(publicationId: 'publication_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -415,7 +415,7 @@ $sendseven->whatsAppFlows()->publishPublication(publicationId: 'publication_id')
 | `$publicationId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/publish_publication_api_v1_whatsapp_flows_publications__publication_id__publish_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/publish_publication_api_v1_whatsapp_flows_publications__publication_id__publish_post)
 
 ## refreshPublicationPreview
 
@@ -424,7 +424,7 @@ Refresh Publication Preview. `POST /whatsapp-flows/publications/{publication_id}
 Fetch a fresh Meta web preview link (valid ~30 days).
 
 ```php
-$sendseven->whatsAppFlows()->refreshPublicationPreview(publicationId: 'publication_id');
+$result = $sendseven->whatsAppFlows()->refreshPublicationPreview(publicationId: 'publication_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -434,7 +434,7 @@ $sendseven->whatsAppFlows()->refreshPublicationPreview(publicationId: 'publicati
 | `$publicationId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/refresh_publication_preview_api_v1_whatsapp_flows_publications__publication_id__refresh_preview_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/refresh_publication_preview_api_v1_whatsapp_flows_publications__publication_id__refresh_preview_post)
 
 ## listPublishTargets
 
@@ -445,12 +445,12 @@ Active WhatsApp Cloud API numbers of the workspace with their WABA.
 supports_dynamic = plan allows dynamic flows AND the number is not a WhatsApp Business App (Coexistence) number.
 
 ```php
-$sendseven->whatsAppFlows()->listPublishTargets();
+$result = $sendseven->whatsAppFlows()->listPublishTargets();
 ```
 
 - Scopes: `whatsapp_flows:read`
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_publish_targets_api_v1_whatsapp_flows_publish_targets_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_publish_targets_api_v1_whatsapp_flows_publish_targets_get)
 
 ## listWaTemplates
 
@@ -459,7 +459,7 @@ List Wa Flow Templates. `GET /whatsapp-flows/templates`
 List SendSeven starter flow templates (envelopes without builder_doc).
 
 ```php
-$sendseven->whatsAppFlows()->listWaTemplates();
+$result = $sendseven->whatsAppFlows()->listWaTemplates();
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -468,7 +468,7 @@ $sendseven->whatsAppFlows()->listWaTemplates();
 |---|---|---|---|
 | `$lang` | `?string` | no | de \| en (default: de) |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_templates_api_v1_whatsapp_flows_templates_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_templates_api_v1_whatsapp_flows_templates_get)
 
 ## getWaTemplate
 
@@ -477,7 +477,7 @@ Get Wa Flow Template. `GET /whatsapp-flows/templates/{key}`
 Full template envelope incl. builder_doc and placeholders.
 
 ```php
-$sendseven->whatsAppFlows()->getWaTemplate(key: 'key');
+$result = $sendseven->whatsAppFlows()->getWaTemplate(key: 'key');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -487,7 +487,7 @@ $sendseven->whatsAppFlows()->getWaTemplate(key: 'key');
 | `$key` | `string` | yes |  |
 | `$lang` | `?string` | no |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_template_api_v1_whatsapp_flows_templates__key__get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_template_api_v1_whatsapp_flows_templates__key__get)
 
 ## archiveWa
 
@@ -498,7 +498,7 @@ Archive (soft delete; same as PATCH {status: "archived"}).
 SendSeven-side only: Meta flows are not touched. Archived flows are hidden from pickers but existing references (automation nodes, template FLOW buttons, API sends by id) keep working.
 
 ```php
-$sendseven->whatsAppFlows()->archiveWa(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->archiveWa(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -507,7 +507,7 @@ $sendseven->whatsAppFlows()->archiveWa(definitionId: 'definition_id');
 |---|---|---|---|
 | `$definitionId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/archive_wa_flow_api_v1_whatsapp_flows__definition_id__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/archive_wa_flow_api_v1_whatsapp_flows__definition_id__delete)
 
 ## getWa
 
@@ -516,7 +516,7 @@ Get Wa Flow. `GET /whatsapp-flows/{definition_id}`
 Flow detail incl. the current draft version (with builder_doc).
 
 ```php
-$sendseven->whatsAppFlows()->getWa(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->getWa(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -525,7 +525,7 @@ $sendseven->whatsAppFlows()->getWa(definitionId: 'definition_id');
 |---|---|---|---|
 | `$definitionId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_api_v1_whatsapp_flows__definition_id__get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_api_v1_whatsapp_flows__definition_id__get)
 
 ## updateWa
 
@@ -536,7 +536,7 @@ Update metadata (name, description, categories) or archive / restore.
 The builder doc is saved via POST /{id}/versions.
 
 ```php
-$sendseven->whatsAppFlows()->updateWa(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->updateWa(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -550,7 +550,7 @@ $sendseven->whatsAppFlows()->updateWa(definitionId: 'definition_id');
 | `$status` | `?string` | no | 'archived' archives; 'active' restores |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/update_wa_flow_api_v1_whatsapp_flows__definition_id__patch)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/update_wa_flow_api_v1_whatsapp_flows__definition_id__patch)
 
 ## waAnalytics
 
@@ -561,7 +561,7 @@ Funnel (sent → delivered → read → opened → completed / expired) and per-
 Counts are distinct sessions per event type in the range.
 
 ```php
-$sendseven->whatsAppFlows()->waAnalytics(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->waAnalytics(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -572,7 +572,7 @@ $sendseven->whatsAppFlows()->waAnalytics(definitionId: 'definition_id');
 | `$dateFrom` | `?string` | no | ISO date/datetime (default: 30 days ago) |
 | `$dateTo` | `?string` | no | ISO date/datetime, inclusive day (default: now) |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/wa_flow_analytics_api_v1_whatsapp_flows__definition_id__analytics_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/wa_flow_analytics_api_v1_whatsapp_flows__definition_id__analytics_get)
 
 ## cloneWa
 
@@ -583,7 +583,7 @@ Copy the current version into a new flow (same or sibling workspace).
 Cross-workspace copies are limited to the same billing account and need whatsapp_flows:write in the target workspace (checked by the service). API keys may only copy into another workspace when the key itself holds tenants:manage; OAuth apps may only copy within the current workspace.
 
 ```php
-$sendseven->whatsAppFlows()->cloneWa(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->cloneWa(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -591,10 +591,12 @@ $sendseven->whatsAppFlows()->cloneWa(definitionId: 'definition_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$definitionId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$name` | `?string` | no |  |
+| `$targetTenantId` | `?string` | no | Workspace of the same billing account (default: this one) |
+| `$targetChannelIds` | `list<string>\|null` | no | Push a draft to these numbers after copying |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/clone_wa_flow_api_v1_whatsapp_flows__definition_id__clone_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/clone_wa_flow_api_v1_whatsapp_flows__definition_id__clone_post)
 
 ## compileWa
 
@@ -603,7 +605,7 @@ Compile Wa Flow. `POST /whatsapp-flows/{definition_id}/compile`
 Compile an unsaved doc (or a stored version) to Meta Flow JSON (nothing is saved).
 
 ```php
-$sendseven->whatsAppFlows()->compileWa(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->compileWa(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -615,7 +617,7 @@ $sendseven->whatsAppFlows()->compileWa(definitionId: 'definition_id');
 | `$versionId` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/compile_wa_flow_api_v1_whatsapp_flows__definition_id__compile_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/compile_wa_flow_api_v1_whatsapp_flows__definition_id__compile_post)
 
 ## previewWaData
 
@@ -626,7 +628,7 @@ Entry-screen data a send would carry, per key with its source (nothing is sent).
 Same resolve + merge as a real send: initial_data (override) > saved channel defaults > send-time bindings incl. default prefill > __example__. Without contact_id no contact data is resolved (examples only). Values coming from the contact are returned verbatim, never template-rendered.
 
 ```php
-$sendseven->whatsAppFlows()->previewWaData(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->previewWaData(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:read`, `contacts:read`
@@ -639,7 +641,7 @@ $sendseven->whatsAppFlows()->previewWaData(definitionId: 'definition_id');
 | `$initialData` | `array<string, mixed>\|null` | no | Per-send overrides (any data key, e.g. __prefill_<name>); win over everything. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/preview_wa_flow_data_api_v1_whatsapp_flows__definition_id__preview_data_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/preview_wa_flow_data_api_v1_whatsapp_flows__definition_id__preview_data_post)
 
 ## listWaPublications
 
@@ -648,7 +650,7 @@ List Wa Flow Publications. `GET /whatsapp-flows/{definition_id}/publications`
 One publication per WhatsApp Business Account the flow was pushed to.
 
 ```php
-$sendseven->whatsAppFlows()->listWaPublications(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->listWaPublications(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -657,7 +659,7 @@ $sendseven->whatsAppFlows()->listWaPublications(definitionId: 'definition_id');
 |---|---|---|---|
 | `$definitionId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_publications_api_v1_whatsapp_flows__definition_id__publications_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_publications_api_v1_whatsapp_flows__definition_id__publications_get)
 
 ## pushWa
 
@@ -668,7 +670,7 @@ Push a version to Meta as a DRAFT, one Meta flow per WhatsApp Business Account.
 channel_ids are grouped by WABA. Per-WABA failures are returned in errors when at least one WABA succeeded; otherwise the error is raised.
 
 ```php
-$sendseven->whatsAppFlows()->pushWa(definitionId: 'definition_id', channelIds: []);
+$result = $sendseven->whatsAppFlows()->pushWa(definitionId: 'definition_id', channelIds: []);
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -680,7 +682,7 @@ $sendseven->whatsAppFlows()->pushWa(definitionId: 'definition_id', channelIds: [
 | `$versionId` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/push_wa_flow_api_v1_whatsapp_flows__definition_id__publications_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/push_wa_flow_api_v1_whatsapp_flows__definition_id__publications_post)
 
 ## getWaReferences
 
@@ -691,7 +693,7 @@ Where this WhatsApp Flow is used (archive / publish-changes dialogs).
 * automations -- Send WhatsApp Flow nodes (and form-completed triggers, node_id: "trigger") of this workspace's automations that reference it. * templates -- WhatsApp templates whose FLOW button opens one of its Meta flows (current, still-live and superseded ids), ANY status (the retirement check only counts APPROVED/PENDING -- template_refs_for_meta_flows). * scheduled_sends_count -- scheduled sends never reference a flow definition directly (they go through templates), so this is 0.
 
 ```php
-$sendseven->whatsAppFlows()->getWaReferences(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->getWaReferences(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -700,7 +702,7 @@ $sendseven->whatsAppFlows()->getWaReferences(definitionId: 'definition_id');
 |---|---|---|---|
 | `$definitionId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_references_api_v1_whatsapp_flows__definition_id__references_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_references_api_v1_whatsapp_flows__definition_id__references_get)
 
 ## sendWa
 
@@ -711,7 +713,7 @@ Send a published flow to a contact (interactive inside 24h, or via an approved t
 initial_data string values may use contact variables ({{contact.first_name}}, {{contact.email}}, {{contact.custom.<key>}}, ...); they are rendered for the recipient before sending. Draft flows cannot be sent (draft_send_not_supported).
 
 ```php
-$sendseven->whatsAppFlows()->sendWa(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->sendWa(definitionId: 'definition_id');
 ```
 
 - Scopes: `messages:create`, `whatsapp_flows:read`
@@ -735,7 +737,7 @@ $sendseven->whatsAppFlows()->sendWa(definitionId: 'definition_id');
 | `$flowAction` | `?string` | no | 'navigate' \| 'data_exchange' \| omitted = auto |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/send_wa_flow_api_v1_whatsapp_flows__definition_id__send_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/send_wa_flow_api_v1_whatsapp_flows__definition_id__send_post)
 
 ## listWaSessions
 
@@ -746,7 +748,7 @@ Sessions (sends) of this flow with their answers, newest first.
 Inputs marked sensitive in the flow are masked as ••••.
 
 ```php
-$sendseven->whatsAppFlows()->listWaSessions(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->listWaSessions(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -759,7 +761,7 @@ $sendseven->whatsAppFlows()->listWaSessions(definitionId: 'definition_id');
 | `$status` | `?string` | no |  |
 | `$contactId` | `?string` | no |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_sessions_api_v1_whatsapp_flows__definition_id__sessions_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_sessions_api_v1_whatsapp_flows__definition_id__sessions_get)
 
 ## validateWa
 
@@ -768,7 +770,7 @@ Validate Wa Flow. `POST /whatsapp-flows/{definition_id}/validate`
 Validate a builder doc against the workspace (nothing is saved).
 
 ```php
-$sendseven->whatsAppFlows()->validateWa(definitionId: 'definition_id', builderDoc: []);
+$result = $sendseven->whatsAppFlows()->validateWa(definitionId: 'definition_id', builderDoc: []);
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -779,7 +781,7 @@ $sendseven->whatsAppFlows()->validateWa(definitionId: 'definition_id', builderDo
 | `$builderDoc` | `array<string, mixed>` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/validate_wa_flow_api_v1_whatsapp_flows__definition_id__validate_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/validate_wa_flow_api_v1_whatsapp_flows__definition_id__validate_post)
 
 ## listWaVersions
 
@@ -788,7 +790,7 @@ List Wa Flow Versions. `GET /whatsapp-flows/{definition_id}/versions`
 Version history, newest first.
 
 ```php
-$sendseven->whatsAppFlows()->listWaVersions(definitionId: 'definition_id');
+$result = $sendseven->whatsAppFlows()->listWaVersions(definitionId: 'definition_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -799,7 +801,7 @@ $sendseven->whatsAppFlows()->listWaVersions(definitionId: 'definition_id');
 | `$page` | `?int` | no |  |
 | `$pageSize` | `?int` | no |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_versions_api_v1_whatsapp_flows__definition_id__versions_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_versions_api_v1_whatsapp_flows__definition_id__versions_get)
 
 ## createWaVersion
 
@@ -810,7 +812,7 @@ Save the draft as a new immutable version (validated + compiled).
 Invalid docs are still saved (is_valid=false); identical content returns the current version with 200. Dynamic docs need the Scale plan.
 
 ```php
-$sendseven->whatsAppFlows()->createWaVersion(definitionId: 'definition_id', builderDoc: []);
+$result = $sendseven->whatsAppFlows()->createWaVersion(definitionId: 'definition_id', builderDoc: []);
 ```
 
 - Scopes: `whatsapp_flows:write`
@@ -823,7 +825,7 @@ $sendseven->whatsAppFlows()->createWaVersion(definitionId: 'definition_id', buil
 | `$restoredFromVersionId` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/create_wa_flow_version_api_v1_whatsapp_flows__definition_id__versions_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/create_wa_flow_version_api_v1_whatsapp_flows__definition_id__versions_post)
 
 ## getWaVersion
 
@@ -832,7 +834,7 @@ Get Wa Flow Version. `GET /whatsapp-flows/{definition_id}/versions/{version_id}`
 One immutable version incl. builder_doc and compiled Flow JSON.
 
 ```php
-$sendseven->whatsAppFlows()->getWaVersion(definitionId: 'definition_id', versionId: 'version_id');
+$result = $sendseven->whatsAppFlows()->getWaVersion(definitionId: 'definition_id', versionId: 'version_id');
 ```
 
 - Scopes: `whatsapp_flows:read`
@@ -842,4 +844,4 @@ $sendseven->whatsAppFlows()->getWaVersion(definitionId: 'definition_id', version
 | `$definitionId` | `string` | yes |  |
 | `$versionId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_version_api_v1_whatsapp_flows__definition_id__versions__version_id__get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_version_api_v1_whatsapp_flows__definition_id__versions__version_id__get)

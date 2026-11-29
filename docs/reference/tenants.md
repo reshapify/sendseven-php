@@ -30,12 +30,12 @@ Delete Business Hours. `DELETE /settings/business-hours`
 Remove the workspace business hours (back to "not configured").
 
 ```php
-$sendseven->tenants()->deleteBusinessHours();
+$result = $sendseven->tenants()->deleteBusinessHours();
 ```
 
 - Scopes: `settings:update`
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Tenants/delete_business_hours_api_v1_settings_business_hours_delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Tenants/delete_business_hours_api_v1_settings_business_hours_delete)
 
 ## getBusinessHours
 

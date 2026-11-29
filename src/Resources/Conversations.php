@@ -26,6 +26,7 @@ use Reshapify\SendSeven\Data\ThreadControlState;
 use Reshapify\SendSeven\Data\TranscriptExportJob;
 use Reshapify\SendSeven\Enums\ConversationStatus;
 use Reshapify\SendSeven\Enums\InitiateMessageType;
+use Reshapify\SendSeven\Enums\ThreadControlTargetRole;
 use Reshapify\SendSeven\Exceptions\ApiException;
 use Reshapify\SendSeven\Http\Connector;
 use Reshapify\SendSeven\Http\Method;
@@ -161,18 +162,21 @@ final readonly class Conversations
      * Scopes: conversations:read.
      *
      * @param  ?int  $limit  Number of recent closed conversations to analyze
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Conversations/get_trending_tags_api_v1_conversations_analytics_trending_tags_get
      */
-    public function getTrendingTags(?int $limit = null): void
+    public function getTrendingTags(?int $limit = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/conversations/analytics/trending-tags',
             query: Payload::query(['limit' => $limit]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -182,9 +186,10 @@ final readonly class Conversations
      *
      * user_id is the workspace member to assign the conversations to; send null to unassign them. Each
      * conversation is changed exactly like PATCH /conversations/{conversation_id} with
-     * assigned_user_id: the new assignee is notified (not when you assign yourself) and the
-     * conversation.assigned webhook fires. Conversations already assigned to that member (or already
-     * unassigned) count as successful and are left unchanged.
+     * assigned_user_id: the new assignee is notified (not when you assign yourself), the
+     * conversation.assigned webhook fires (assign only) and one conversation.updated webhook fires per
+     * changed conversation (change assigned or unassigned, origin bulk). Conversations already
+     * assigned to that member (or already unassigned) count as successful and are left unchanged.
      *
      * Returns 400 when user_id is not an active member of this workspace. When members may not act on
      * each other's conversations, only admins and owners can reassign or unassign a conversation
@@ -332,7 +337,9 @@ final readonly class Conversations
      *
      * Adds every tag in tag_ids (1 to 20) to every conversation. These are conversation tags, the same
      * as POST /conversations/{conversation_id}/tags/{tag_id} (not contact tags). Tags already on a
-     * conversation stay as they are; nothing is removed.
+     * conversation stay as they are; nothing is removed. Each conversation that gained at least one
+     * tag fires one conversation.updated webhook (change tag_added, all its new tags in tags_added,
+     * origin bulk).
      *
      * Returns 422 when a tag_ids entry is not a tag of this workspace. Conversations that do not exist
      * in this workspace or that you cannot access are returned in failed_ids.
@@ -691,18 +698,21 @@ final readonly class Conversations
      * Scopes: conversations:update.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Conversations/turn_off_conversation_automation_api_v1_conversations__conversation_id__automation_turn_off_post
      */
-    public function turnOffAutomation(string $conversationId, ?string $idempotencyKey = null): void
+    public function turnOffAutomation(string $conversationId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/conversations/'.Payload::segment($conversationId).'/automation/turn-off',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -716,17 +726,20 @@ final readonly class Conversations
      *
      * Scopes: conversations:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Conversations/get_available_bots_api_v1_conversations__conversation_id__available_bots_get
      */
-    public function getAvailableBots(string $conversationId): void
+    public function getAvailableBots(string $conversationId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/conversations/'.Payload::segment($conversationId).'/available-bots',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -754,17 +767,20 @@ final readonly class Conversations
      *
      * Scopes: conversations:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Conversations/get_bot_session_status_api_v1_conversations__conversation_id__bot_session_get
      */
-    public function getBotSessionStatus(string $conversationId): void
+    public function getBotSessionStatus(string $conversationId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/conversations/'.Payload::segment($conversationId).'/bot-session',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -778,19 +794,22 @@ final readonly class Conversations
      *
      * @param  array<string, mixed>  $body  The request body
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Conversations/patch_bot_session_mode_api_v1_conversations__conversation_id__bot_session_patch
      */
-    public function patchBotSessionMode(string $conversationId, array $body, ?string $idempotencyKey = null): void
+    public function patchBotSessionMode(string $conversationId, array $body, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Patch,
             '/conversations/'.Payload::segment($conversationId).'/bot-session',
             body: $body,
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -806,18 +825,21 @@ final readonly class Conversations
      * Scopes: conversations:update.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Conversations/disable_bot_session_api_v1_conversations__conversation_id__bot_session_disable_post
      */
-    public function disableBotSession(string $conversationId, ?string $idempotencyKey = null): void
+    public function disableBotSession(string $conversationId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/conversations/'.Payload::segment($conversationId).'/bot-session/disable',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -834,6 +856,7 @@ final readonly class Conversations
      * Scopes: conversations:update.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -844,13 +867,15 @@ final readonly class Conversations
         ?string $botId = null,
         ?string $mode = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/conversations/'.Payload::segment($conversationId).'/bot-session/enable',
             query: Payload::query(['bot_id' => $botId, 'mode' => $mode]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -902,17 +927,20 @@ final readonly class Conversations
      *
      * Scopes: conversations:read, contacts:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Conversations/get_conversation_contact_context_api_v1_conversations__conversation_id__contact_context_get
      */
-    public function getContactContext(string $conversationId): void
+    public function getContactContext(string $conversationId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/conversations/'.Payload::segment($conversationId).'/contact-context',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1178,18 +1206,21 @@ final readonly class Conversations
      * Scopes: conversations:update, ai_features.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Conversations/summarize_conversation_api_v1_conversations__conversation_id__summarize_post
      */
-    public function summarize(string $conversationId, ?string $idempotencyKey = null): void
+    public function summarize(string $conversationId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/conversations/'.Payload::segment($conversationId).'/summarize',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1365,7 +1396,8 @@ final readonly class Conversations
      *
      * Scopes: messages:create.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $state  `on` shows the typing indicator, `off` clears it.
+     * @param  ?string  $messageId  Optional ID of an inbound message in this conversation to attach the indicator to. Only used by channels that tie typing to a received message (WhatsApp); defaults to the latest inbound message.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -1374,13 +1406,14 @@ final readonly class Conversations
      */
     public function sendTypingIndicator(
         string $conversationId,
-        ?array $body = null,
+        ?string $state = null,
+        ?string $messageId = null,
         ?string $idempotencyKey = null,
     ): SenderAction {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/conversations/'.Payload::segment($conversationId).'/typing',
-            body: $body,
+            body: Payload::body(['state' => $state, 'message_id' => $messageId]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -1402,7 +1435,9 @@ final readonly class Conversations
      *
      * Scopes: conversations:update.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $mode  `pass` hands the conversation to another app (by `target_role`). `release` makes it idle so your normal routing decides the next owner.
+     * @param  ThreadControlTargetRole|string|null  $targetRole  Role of the app that receives the conversation when `mode` is `pass`. Defaults to `customer_service`. Ignored for `release`.
+     * @param  ?string  $metadata  Optional free text passed to WhatsApp with the request (max 2000 characters).
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -1411,13 +1446,15 @@ final readonly class Conversations
      */
     public function handBackWhatsApp(
         string $conversationId,
-        ?array $body = null,
+        ?string $mode = null,
+        ThreadControlTargetRole|string|null $targetRole = null,
+        ?string $metadata = null,
         ?string $idempotencyKey = null,
     ): ThreadControlState {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/conversations/'.Payload::segment($conversationId).'/whatsapp/hand-back',
-            body: $body,
+            body: Payload::body(['mode' => $mode, 'target_role' => $targetRole, 'metadata' => $metadata]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -1439,7 +1476,7 @@ final readonly class Conversations
      *
      * Scopes: conversations:update, messages:create.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $metadata  Optional free text passed to WhatsApp with the request (max 2000 characters).
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -1448,13 +1485,13 @@ final readonly class Conversations
      */
     public function takeOverWhatsApp(
         string $conversationId,
-        ?array $body = null,
+        ?string $metadata = null,
         ?string $idempotencyKey = null,
     ): ThreadControlState {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/conversations/'.Payload::segment($conversationId).'/whatsapp/take-over',
-            body: $body,
+            body: Payload::body(['metadata' => $metadata]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 

@@ -40,6 +40,7 @@ final readonly class CommentRules
      *
      * @param  ?string  $channelId  Filter by channel
      * @param  ?bool  $enabled  Filter by enabled state
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -50,8 +51,8 @@ final readonly class CommentRules
         ?bool $enabled = null,
         ?int $page = null,
         ?int $pageSize = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/social-comment-rules',
             query: Payload::query([
@@ -61,6 +62,8 @@ final readonly class CommentRules
                 'page_size' => $pageSize,
             ]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -85,6 +88,7 @@ final readonly class CommentRules
      * @param  list<array<string, mixed>>|null  $replyButtons  Up to 3 buttons attached to the private reply. Supported on both Facebook Messenger and Instagram. A control the rule's channel cannot carry is rejected when the rule is saved, not silently stripped when it fires. Only meaningful when action is send_private_reply.
      * @param  list<array<string, mixed>>|null  $replyQuickReplies  DEPRECATED / IGNORED. Comment private replies are buttons-only since 2026-08-13. This field is still accepted for backwards compatibility so older clients do not get a 422, but it is never validated, stored, or sent — use reply_buttons instead.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -106,8 +110,8 @@ final readonly class CommentRules
         ?array $replyButtons = null,
         ?array $replyQuickReplies = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/social-comment-rules',
             body: Payload::body([
@@ -128,6 +132,8 @@ final readonly class CommentRules
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -162,17 +168,20 @@ final readonly class CommentRules
      *
      * Scopes: flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Comment%20Rules/get_social_comment_rule_api_v1_social_comment_rules__rule_id__get
      */
-    public function getSocial(string $ruleId): void
+    public function getSocial(string $ruleId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/social-comment-rules/'.Payload::segment($ruleId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -194,6 +203,7 @@ final readonly class CommentRules
      * @param  list<array<string, mixed>>|null  $replyButtons
      * @param  list<array<string, mixed>>|null  $replyQuickReplies
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -215,8 +225,8 @@ final readonly class CommentRules
         ?array $replyButtons = null,
         ?array $replyQuickReplies = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Patch,
             '/social-comment-rules/'.Payload::segment($ruleId),
             body: Payload::body([
@@ -236,5 +246,7 @@ final readonly class CommentRules
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 }

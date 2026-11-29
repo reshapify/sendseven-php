@@ -8,7 +8,7 @@ namespace Reshapify\SendSeven\Exceptions;
  * 403: the account's plan doesn't include the feature this endpoint needs,
  * e.g. "multi_tenant" for creating sub-accounts.
  */
-final class FeatureDisabled extends ApiException
+final class FeatureDisabled extends PermissionDenied
 {
     /**
      * Plans that include each feature, from sendseven.com/en/pricing.

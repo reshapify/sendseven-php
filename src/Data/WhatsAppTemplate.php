@@ -37,6 +37,11 @@ final readonly class WhatsAppTemplate extends Data
      * @param  ?string  $defaultHeaderMediaUrl  Default header media URL for IMAGE/VIDEO/DOCUMENT templates. Used as a fallback when callers do not supply `header_media_url` on send. Set at template creation time and editable via the template editor. `null` when there is no usable default (see `default_header_media_status`).
      * @param  ?string  $defaultHeaderMediaStatus  State of the default header media for IMAGE/VIDEO/DOCUMENT templates (`null` for TEXT/NONE headers). `ok`: a default is stored and used when a send omits `header_media_url`. `missing`: no default; every send must pass `header_media_url`. `expired`: the template only had WhatsApp's temporary sample link, which is not kept; it is treated as no default, so upload a header media (PATCH `default_header_media_url`) or pass `header_media_url`.
      * @param  ?string  $defaultHeaderDocumentFilename  Default filename presented to the recipient for DOCUMENT-type headers. Used as a fallback when callers do not supply `header_document_filename` on send. Only meaningful for DOCUMENT header templates.
+     * @param  ?string  $defaultHeaderAttachmentId  ID of the workspace's own stored file (attachment) behind the default header media, when the default is a SendSeven copy. Pass it as the header media of a send or campaign to use the template's example header. `null` when there is no default, the default is an external URL, or the stored file no longer exists.
+     * @param  ?string  $defaultHeaderMediaPreviewUrl  Short-lived URL (a few hours) that renders the default header media directly in a browser, for previews. Never store it; read the template again for a fresh one. `null` when `default_header_attachment_id` is `null`.
+     * @param  ?int  $defaultHeaderMediaFileSize  Size in bytes of the default header media file, when known.
+     * @param  ?string  $defaultHeaderMediaContentType  MIME type of the default header media file, e.g. `image/jpeg`.
+     * @param  ?string  $defaultHeaderMediaAssetId  ID of the Media Gallery asset that holds the default header media (template samples are saved to the gallery automatically). `null` when no gallery asset exists yet.
      * @param  list<QuickReplyButton>  $quickReplyButtons  Derived, read-only QUICK_REPLY buttons for the Flow Builder ``send_template`` node. Filtered to QUICK_REPLY type only, capped at 3, ``index`` = position among QUICK_REPLY buttons. Computed from ``buttons``; the FE editor + flow validator both consume this so branch wiring (``tplbtn_{index}``) stays consistent.
      * @param  list<mixed>  $carouselCards  For CAROUSEL templates: the ordered list of cards, each a `{"components": [...]}` object mirroring a mini-template (one IMAGE/VIDEO HEADER, one BODY, optional BUTTONS). `null` for non-carousel templates. Round-trips through sync unchanged, so a carousel created in WhatsApp Manager appears here identically.
      * @param  ?bool  $hasCallPermissionRequest  True when the template includes a call permission request (asks the customer for permission to call them). Meta only delivers these from a number with WhatsApp Calling turned on. False for templates not re-synced since this field was introduced.
@@ -66,6 +71,11 @@ final readonly class WhatsAppTemplate extends Data
         public ?string $defaultHeaderMediaUrl,
         public ?string $defaultHeaderMediaStatus,
         public ?string $defaultHeaderDocumentFilename,
+        public ?string $defaultHeaderAttachmentId,
+        public ?string $defaultHeaderMediaPreviewUrl,
+        public ?int $defaultHeaderMediaFileSize,
+        public ?string $defaultHeaderMediaContentType,
+        public ?string $defaultHeaderMediaAssetId,
         public array $quickReplyButtons,
         public array $carouselCards,
         public ?bool $hasCallPermissionRequest,
@@ -108,6 +118,11 @@ final readonly class WhatsAppTemplate extends Data
             defaultHeaderMediaUrl: $attributes->nullableString('default_header_media_url'),
             defaultHeaderMediaStatus: $attributes->nullableString('default_header_media_status'),
             defaultHeaderDocumentFilename: $attributes->nullableString('default_header_document_filename'),
+            defaultHeaderAttachmentId: $attributes->nullableString('default_header_attachment_id'),
+            defaultHeaderMediaPreviewUrl: $attributes->nullableString('default_header_media_preview_url'),
+            defaultHeaderMediaFileSize: $attributes->nullableInt('default_header_media_file_size'),
+            defaultHeaderMediaContentType: $attributes->nullableString('default_header_media_content_type'),
+            defaultHeaderMediaAssetId: $attributes->nullableString('default_header_media_asset_id'),
             quickReplyButtons: $attributes->list('quick_reply_buttons', QuickReplyButton::fromArray(...)),
             carouselCards: array_values($attributes->array('carousel_cards')),
             hasCallPermissionRequest: $attributes->nullableBool('has_call_permission_request'),

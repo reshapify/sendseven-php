@@ -14,8 +14,9 @@ use Reshapify\SendSeven\Support\Attributes;
  *
  * path is a best-effort dotted/bracketed locator (e.g. "nodes[sales_bot].bot_id" or
  * "trigger.recurrence_rule") so the Flows editor can highlight the offending node / trigger inline
- * without re-running save-then-fail. Graph-level errors (orphan node, unreachable from entry,
- * cycle) carry path="" and the human-readable message stays in message.
+ * without re-running save-then-fail. Graph-level errors (e.g. a cycle) carry path="" and the
+ * human-readable message stays in message. Unreachable / unconnected steps are WARNINGS
+ * (node_unreachable / node_orphan, path nodes[<id>]), not errors (Nov 2026).
  *
  * @see https://api.sendseven.com/api/v1/docs (schema FlowValidationError)
  */

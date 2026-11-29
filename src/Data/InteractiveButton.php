@@ -12,13 +12,13 @@ use Reshapify\SendSeven\Support\Attributes;
 /**
  * Button for interactive reply buttons message
  *
- * @see https://api.sendseven.com/api/v1/docs (schema InteractiveButton)
+ * @see https://api.sendseven.com/api/v1/docs (schema InteractiveButton-Output)
  */
 final readonly class InteractiveButton extends Data
 {
     /**
      * @param  string  $id  Unique button identifier (returned in reply)
-     * @param  string  $title  Button display text (max 20 chars)
+     * @param  string  $title  Button display text (max 20 chars; a title containing a {{variable}} may be longer and is truncated to 20 after substitution at send time)
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(

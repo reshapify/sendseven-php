@@ -17,7 +17,7 @@ List API audit log entries for the current tenant.
 Returns paginated, sanitized records of API calls made against this tenant. Sorted by most recent first.
 
 ```php
-$sendseven->auditLog()->list();
+$result = $sendseven->auditLog()->list();
 ```
 
 - Scopes: `settings:admin`
@@ -32,4 +32,4 @@ $sendseven->auditLog()->list();
 | `$page` | `?int` | no | Page number |
 | `$pageSize` | `?int` | no | Items per page |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Audit%20Log/list_audit_log_api_v1_audit_log_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Audit%20Log/list_audit_log_api_v1_audit_log_get)

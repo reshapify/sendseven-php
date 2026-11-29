@@ -28,7 +28,7 @@ Get WhatsApp Business Account status including billing/payment info.
 This endpoint helps diagnose issues like "Business eligibility payment issue" by checking the WABA configuration and phone number status.
 
 ```php
-$sendseven->whatsApp()->getAccountStatus(channelId: 'channel_id');
+$result = $sendseven->whatsApp()->getAccountStatus(channelId: 'channel_id');
 ```
 
 - Scopes: `channels:read`
@@ -37,7 +37,7 @@ $sendseven->whatsApp()->getAccountStatus(channelId: 'channel_id');
 |---|---|---|---|
 | `$channelId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp/get_whatsapp_account_status_api_v1_whatsapp_channels__channel_id__account_status_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp/get_whatsapp_account_status_api_v1_whatsapp_channels__channel_id__account_status_get)
 
 ## getCoexistenceStatus
 
@@ -68,7 +68,7 @@ WhatsApp Conversation Routing status of a channel.
 When the number is shared with other providers (Conversation Routing in Meta Business Suite), this shows which routing roles SendSeven holds (e.g. customer_service, escalation) and whether it receives messages in standby. Returns the stored value; refresh=true checks live with WhatsApp at most once per minute per channel and otherwise returns the stored value.
 
 ```php
-$sendseven->whatsApp()->getConversationRouting(channelId: 'channel_id');
+$result = $sendseven->whatsApp()->getConversationRouting(channelId: 'channel_id');
 ```
 
 - Scopes: `channels:read`
@@ -78,7 +78,7 @@ $sendseven->whatsApp()->getConversationRouting(channelId: 'channel_id');
 | `$channelId` | `string` | yes |  |
 | `$refresh` | `?bool` | no | Check live with WhatsApp (at most once per minute per channel) |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp/get_whatsapp_conversation_routing_api_v1_whatsapp_channels__channel_id__conversation_routing_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/WhatsApp/get_whatsapp_conversation_routing_api_v1_whatsapp_channels__channel_id__conversation_routing_get)
 
 ## listFlows
 

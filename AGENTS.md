@@ -31,7 +31,7 @@ Read `docs/known-quirks.md` before trusting SendSeven's own spec on webhooks, me
   - Rector;
   - PHPStan at max level with strict rules, with no ignores and no baseline;
   - 100% type coverage;
-  - Pest, including the contract test that calls all 712 endpoints and the test that every call in the docs exists.
+  - Pest, including the contract test that calls all 956 endpoints and the test that every call in the docs exists.
 - **Style:**
   - `declare(strict_types=1)`, `final` classes, `readonly` value objects, named constructors;
   - no static state outside `SendSeven`;

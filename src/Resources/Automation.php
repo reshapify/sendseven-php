@@ -591,17 +591,20 @@ final readonly class Automation
      *
      * Scopes: automation:update.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Automation/delete_bot_avatar_api_v1_automation_bots__bot_id__avatar_delete
      */
-    public function deleteBotAvatar(string $botId): void
+    public function deleteBotAvatar(string $botId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/automation/bots/'.Payload::segment($botId).'/avatar',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -680,19 +683,18 @@ final readonly class Automation
      *
      * Scopes: automation:create.
      *
-     * @param  array<string, mixed>|null  $body  The request body
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Automation/duplicate_bot_api_v1_automation_bots__bot_id__duplicate_post
      */
-    public function duplicateBot(string $botId, ?array $body = null, ?string $idempotencyKey = null): AutomationBot
+    public function duplicateBot(string $botId, ?string $name = null, ?string $idempotencyKey = null): AutomationBot
     {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/automation/bots/'.Payload::segment($botId).'/duplicate',
-            body: $body,
+            body: Payload::body(['name' => $name]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -824,19 +826,22 @@ final readonly class Automation
      * Scopes: automation:update.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Automation/upload_keyword_trigger_media_api_v1_automation_bots__bot_id__keyword_triggers_upload_post
      */
-    public function uploadKeywordTriggerMedia(string $botId, FilePart $file, ?string $idempotencyKey = null): void
+    public function uploadKeywordTriggerMedia(string $botId, FilePart $file, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/automation/bots/'.Payload::segment($botId).'/keyword-triggers/upload',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
             multipart: Payload::multipart(['file' => $file]),
         ));
+
+        return $response->data();
     }
 
     /**

@@ -179,7 +179,7 @@ final readonly class HubSpotIntegration
             query: Payload::query(['after' => $after, 'search' => $search]),
         ));
 
-        return Hydrate::page($response->data(), HubSpotListItem::fromArray(...), null);
+        return Hydrate::page($response->data(), HubSpotListItem::fromArray(...), null, fn (string $nextCursor): Page => $this->listLists(after: $nextCursor, search: $search));
     }
 
     /**
@@ -191,21 +191,27 @@ final readonly class HubSpotIntegration
      *
      * Scopes: lists:create, contacts:create.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $listName  Name for the new SendSeven list (default: HubSpot list name)
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_migrate_list_api_v1_integrations_hubspot_lists_migrate_post
      */
-    public function migrateList(?array $body = null, ?string $idempotencyKey = null): void
-    {
-        $this->connector->send(new Request(
+    public function migrateList(
+        ?string $hubSpotListId = null,
+        ?string $listName = null,
+        ?string $idempotencyKey = null,
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/integrations/hubspot/lists/migrate',
-            body: $body,
+            body: Payload::body(['hubspot_list_id' => $hubSpotListId, 'list_name' => $listName]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -223,16 +229,20 @@ final readonly class HubSpotIntegration
      *
      * Scopes: settings:read.
      *
+     * @return array<array-key, mixed>
+     *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_list_properties_api_v1_integrations_hubspot_properties_get
      */
-    public function listProperties(): void
+    public function listProperties(): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/integrations/hubspot/properties',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -252,6 +262,7 @@ final readonly class HubSpotIntegration
      * @param  ?string  $fieldType  HubSpot field widget type, e.g. text/select
      * @param  ?string  $groupName  HubSpot property group the new property belongs to
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -264,8 +275,8 @@ final readonly class HubSpotIntegration
         ?string $fieldType = null,
         ?string $groupName = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/integrations/hubspot/properties',
             body: Payload::body([
@@ -277,6 +288,8 @@ final readonly class HubSpotIntegration
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -475,21 +488,24 @@ final readonly class HubSpotIntegration
      *
      * Scopes: contacts:read.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  list<string>|null  $contactIds  Specific SendSeven contact ids (default: all)
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_export_api_v1_integrations_hubspot_sync_export_post
      */
-    public function export(?array $body = null, ?string $idempotencyKey = null): void
+    public function export(?array $contactIds = null, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/integrations/hubspot/sync/export',
-            body: $body,
+            body: Payload::body(['contact_ids' => $contactIds]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -499,20 +515,23 @@ final readonly class HubSpotIntegration
      *
      * Scopes: contacts:create, contacts:update.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $listId  HubSpot list id — imports only that list's members
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_import_api_v1_integrations_hubspot_sync_import_post
      */
-    public function import(?array $body = null, ?string $idempotencyKey = null): void
+    public function import(?string $listId = null, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/integrations/hubspot/sync/import',
-            body: $body,
+            body: Payload::body(['list_id' => $listId]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 }

@@ -65,19 +65,27 @@ final readonly class AgentSuggestions
      *
      * Scopes: conversations:read.
      *
-     * @param  array<string, mixed>|null  $body  The request body
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Agent%20Suggestions/get_agent_suggestions_api_v1_conversations__conversation_id__suggest_post
      */
-    public function get(string $conversationId, ?array $body = null, ?string $idempotencyKey = null): AgentSuggestion
-    {
+    public function get(
+        string $conversationId,
+        ?bool $kbOnly = null,
+        ?bool $detailedResponse = null,
+        ?bool $useFullConversation = null,
+        ?string $idempotencyKey = null,
+    ): AgentSuggestion {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/conversations/'.Payload::segment($conversationId).'/suggest',
-            body: $body,
+            body: Payload::body([
+                'kb_only' => $kbOnly,
+                'detailed_response' => $detailedResponse,
+                'use_full_conversation' => $useFullConversation,
+            ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 

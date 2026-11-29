@@ -2,12 +2,13 @@
 
 # Media Gallery
 
-`$sendseven->mediaGallery()` — 7 endpoints.
+`$sendseven->mediaGallery()` — 8 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
 | [`listAssets()`](#listassets) | `GET /media-gallery` | List Media Assets |
 | [`createAsset()`](#createasset) | `POST /media-gallery` | Create Media Asset |
+| [`uploadAsset()`](#uploadasset) | `POST /media-gallery/upload` | Upload Media Asset |
 | [`deleteAsset()`](#deleteasset) | `DELETE /media-gallery/{asset_id}` | Delete Media Asset |
 | [`updateAsset()`](#updateasset) | `PATCH /media-gallery/{asset_id}` | Update Media Asset |
 | [`unfavoriteAsset()`](#unfavoriteasset) | `DELETE /media-gallery/{asset_id}/favorite` | Unfavorite Media Asset |
@@ -23,7 +24,7 @@ List gallery assets (excludes archived by default).
 Returns the unified {items, pagination} shape. Each item carries BOTH the durable attachment_id and a fresh url. Every filter — archived, favorites_only, media_type, tag and query search — composes with AND and with pagination (e.g. ?archived=only&favorites_only=true = archived favorites).
 
 ```php
-$sendseven->mediaGallery()->listAssets();
+$result = $sendseven->mediaGallery()->listAssets();
 ```
 
 - Scopes: `media_gallery:read`
@@ -38,7 +39,7 @@ $sendseven->mediaGallery()->listAssets();
 | `$page` | `?int` | no |  |
 | `$pageSize` | `?int` | no |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Media%20Gallery/list_media_assets_api_v1_media_gallery_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Media%20Gallery/list_media_assets_api_v1_media_gallery_get)
 
 ## createAsset
 
@@ -63,6 +64,29 @@ $result = $sendseven->mediaGallery()->createAsset(attachmentId: 'attachment_id',
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `MediaGalleryAsset`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Media%20Gallery/create_media_asset_api_v1_media_gallery_post)
+
+## uploadAsset
+
+Upload Media Asset. `POST /media-gallery/upload`
+
+Upload a file straight into the gallery, deduplicated by content.
+
+multipart/form-data with file (required), display_name and tags (optional). The server hashes the bytes; if this workspace already has a gallery asset with the same content, that asset is returned with deduplicated: true and status 200 (nothing new is stored, an archived match is un-archived). Otherwise the file is validated (type, size, content signature), stored, and the new asset is returned with status 201.
+
+```php
+$result = $sendseven->mediaGallery()->uploadAsset(file: FilePart::fromPath('/path/to/file.pdf'));
+```
+
+- Scopes: `media_gallery:create`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$file` | `FilePart` | yes | The image, video or PDF to add |
+| `$displayName` | `?string` | no | Asset name. Defaults to the filename without its extension. |
+| `$tags` | `list<string>\|null` | no | Tags. Repeat the field and/or comma-separate values (tags=logo&tags=2024,summer). Normalized to lowercase. |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `MediaGalleryAsset`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Media%20Gallery/upload_media_asset_api_v1_media_gallery_upload_post)
 
 ## deleteAsset
 

@@ -50,7 +50,9 @@ $result = $sendseven->agentSuggestions()->get(conversationId: 'conversation_id')
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$conversationId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$kbOnly` | `?bool` | no |  |
+| `$detailedResponse` | `?bool` | no |  |
+| `$useFullConversation` | `?bool` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `AgentSuggestion`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Agent%20Suggestions/get_agent_suggestions_api_v1_conversations__conversation_id__suggest_post)

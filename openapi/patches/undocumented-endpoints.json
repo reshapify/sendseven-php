@@ -69,6 +69,108 @@
                 "x-source": "docs.sendseven.com/guides/billing/rcs-wallet (1 Oct 2026)",
                 "responses": {"200": {"description": "The wallet", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}}
             }
+        },
+        "/api/v1/billing/subscription": {
+            "get": {
+                "operationId": "get_billing_subscription_api_v1_billing_subscription_get",
+                "summary": "Get billing subscription and per-unit rates",
+                "description": "Plan, account status, fee_type, base fee, per-unit rates, included message pool size and current month usage.\n\n**Required Scopes:** `billing:read`",
+                "tags": ["Billing"],
+                "x-source": "docs.sendseven.com/guides/billing/overview (29 Nov 2026)",
+                "responses": {"200": {"description": "Subscription and rates", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}}
+            }
+        },
+        "/api/v1/billing/upcoming-charges": {
+            "get": {
+                "operationId": "get_billing_upcoming_charges_api_v1_billing_upcoming_charges_get",
+                "summary": "Get projected current-month charges",
+                "description": "Projected invoice for the current month: per-category quantities, included units, billable units, base fee and total_eur.\n\n**Required Scopes:** `billing:read`",
+                "tags": ["Billing"],
+                "x-source": "docs.sendseven.com/guides/billing/overview (29 Nov 2026)",
+                "responses": {"200": {"description": "Projected charges", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}}
+            }
+        },
+        "/api/v1/billing/tenant-usage": {
+            "get": {
+                "operationId": "get_billing_tenant_usage_api_v1_billing_tenant_usage_get",
+                "summary": "Get usage and cost per workspace",
+                "description": "Usage and gross/net EUR cost per workspace, per channel and per day across the billing account.\n\n**Required Scopes:** `billing:read`, `account:billing_read`",
+                "tags": ["Billing"],
+                "x-requires-role": "billing_account_owner",
+                "x-source": "docs.sendseven.com/guides/billing/multi-tenant-usage (29 Nov 2026)",
+                "parameters": [
+                    {"name": "scope", "in": "query", "required": false, "description": "account (default) or tenant", "schema": {"type": "string"}},
+                    {"name": "period", "in": "query", "required": false, "description": "0 (current month), 1 (last closed month) or 2 (month before)", "schema": {"type": "integer"}}
+                ],
+                "responses": {"200": {"description": "Per-workspace usage and cost", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}}
+            }
+        },
+        "/api/v1/billing/ai-usage": {
+            "get": {
+                "operationId": "get_billing_ai_usage_api_v1_billing_ai_usage_get",
+                "summary": "Get AI credit usage per feature group",
+                "description": "AI credit consumption broken down by feature group across the billing account.\n\n**Required Scopes:** `billing:read`, `account:billing_read`",
+                "tags": ["Billing"],
+                "x-requires-role": "billing_account_owner",
+                "x-source": "docs.sendseven.com/guides/billing/overview (29 Nov 2026)",
+                "parameters": [
+                    {"name": "period", "in": "query", "required": false, "description": "0 (current month), 1 (last closed month) or 2 (month before)", "schema": {"type": "integer"}}
+                ],
+                "responses": {"200": {"description": "AI credit usage", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}}
+            }
+        },
+        "/api/v1/team-chat/bot/channels/{channel_ref}/messages": {
+            "post": {
+                "operationId": "post_team_chat_channel_message_api_v1_team_chat_bot_channels__channel_ref__messages_post",
+                "summary": "Post to a Team Chat channel as a bot",
+                "description": "Post a bot message into a Team Chat channel by UUID or name (with or without leading #).\n\n**Required Scopes:** `teamchat:write`",
+                "tags": ["Team Chat"],
+                "x-source": "docs.sendseven.com/guides/teamchat/bots (29 Nov 2026)",
+                "parameters": [
+                    {"name": "channel_ref", "in": "path", "required": true, "description": "Channel UUID or name (e.g. general or #general)", "schema": {"type": "string"}},
+                    {"name": "source_tenant_id", "in": "query", "required": false, "description": "Target tenant ID for cross-workspace external channels", "schema": {"type": "string"}}
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {"application/json": {"schema": {
+                        "type": "object",
+                        "required": ["text"],
+                        "properties": {
+                            "text": {"type": "string", "description": "Message text (1-40,000 characters)"},
+                            "bot_name": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "Display name for the bot (max 50 characters)"},
+                            "attachment_ids": {"anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "null"}]},
+                            "attachments": {"anyOf": [{"type": "array", "items": {"type": "object", "additionalProperties": true}}, {"type": "null"}]}
+                        }
+                    }}}
+                },
+                "responses": {"201": {"description": "Created Team Chat bot message", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}}
+            }
+        },
+        "/api/v1/team-chat/bot/users/{user_id}/messages": {
+            "post": {
+                "operationId": "send_team_chat_direct_message_api_v1_team_chat_bot_users__user_id__messages_post",
+                "summary": "Send a Team Chat direct message as a bot",
+                "description": "Send a direct message from a bot to a user in your workspace.\n\n**Required Scopes:** `teamchat:write`",
+                "tags": ["Team Chat"],
+                "x-source": "docs.sendseven.com/guides/teamchat/bots (29 Nov 2026)",
+                "parameters": [
+                    {"name": "user_id", "in": "path", "required": true, "description": "Recipient workspace user UUID", "schema": {"type": "string"}}
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {"application/json": {"schema": {
+                        "type": "object",
+                        "required": ["text"],
+                        "properties": {
+                            "text": {"type": "string", "description": "Message text (1-40,000 characters)"},
+                            "bot_name": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "Display name for the bot (max 50 characters)"},
+                            "attachment_ids": {"anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "null"}]},
+                            "attachments": {"anyOf": [{"type": "array", "items": {"type": "object", "additionalProperties": true}}, {"type": "null"}]}
+                        }
+                    }}}
+                },
+                "responses": {"201": {"description": "Created Team Chat bot direct message", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}}
+            }
         }
     },
     "schemas": {

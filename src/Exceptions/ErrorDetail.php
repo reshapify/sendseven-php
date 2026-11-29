@@ -28,12 +28,14 @@ final readonly class ErrorDetail
     {
         $decoded = json_decode($response->body, true);
         $detail = is_array($decoded) ? ($decoded['detail'] ?? $decoded['message'] ?? $decoded['error'] ?? null) : null;
+        $topCode = is_array($decoded) ? ($decoded['code'] ?? $decoded['error_code'] ?? null) : null;
+        $topCode = is_string($topCode) && $topCode !== '' ? $topCode : null;
 
         if (is_string($detail)) {
-            return new self($detail);
+            return new self($detail, $topCode);
         }
 
-        if (is_array($detail) && array_is_list($detail)) {
+        if (is_array($detail) && $detail !== [] && array_is_list($detail)) {
             $errors = array_values(array_filter(array_map(FieldError::fromArray(...), $detail)));
 
             return new self(
@@ -44,14 +46,16 @@ final readonly class ErrorDetail
         }
 
         if (is_array($detail)) {
-            $code = isset($detail['code']) && is_string($detail['code']) ? $detail['code'] : null;
+            $code = isset($detail['code']) && is_string($detail['code'])
+                ? $detail['code']
+                : (isset($detail['error_code']) && is_string($detail['error_code']) ? $detail['error_code'] : $topCode);
             $message = isset($detail['message']) && is_string($detail['message']) ? $detail['message'] : ($code ?? self::fallback($response));
-            unset($detail['code'], $detail['message']);
+            unset($detail['code'], $detail['error_code'], $detail['message']);
 
             return new self($message, $code, extra: $detail);
         }
 
-        return new self(self::fallback($response));
+        return new self(self::fallback($response), $topCode);
     }
 
     private static function fallback(Response $response): string

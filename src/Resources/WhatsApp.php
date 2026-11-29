@@ -47,17 +47,20 @@ final readonly class WhatsApp
      *
      * Scopes: channels:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp/get_whatsapp_account_status_api_v1_whatsapp_channels__channel_id__account_status_get
      */
-    public function getAccountStatus(string $channelId): void
+    public function getAccountStatus(string $channelId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp/channels/'.Payload::segment($channelId).'/account-status',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -105,18 +108,21 @@ final readonly class WhatsApp
      * Scopes: channels:read.
      *
      * @param  ?bool  $refresh  Check live with WhatsApp (at most once per minute per channel)
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp/get_whatsapp_conversation_routing_api_v1_whatsapp_channels__channel_id__conversation_routing_get
      */
-    public function getConversationRouting(string $channelId, ?bool $refresh = null): void
+    public function getConversationRouting(string $channelId, ?bool $refresh = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp/channels/'.Payload::segment($channelId).'/conversation-routing',
             query: Payload::query(['refresh' => $refresh]),
         ));
+
+        return $response->data();
     }
 
     /**

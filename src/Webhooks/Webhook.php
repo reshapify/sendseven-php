@@ -6,14 +6,24 @@ namespace Reshapify\SendSeven\Webhooks;
 
 use JsonException;
 use Psr\Http\Message\RequestInterface;
+use Reshapify\SendSeven\Webhooks\Events\AgentGoalCompleted;
+use Reshapify\SendSeven\Webhooks\Events\AttachmentSummarized;
+use Reshapify\SendSeven\Webhooks\Events\CampaignEvent;
 use Reshapify\SendSeven\Webhooks\Events\ChannelEvent;
+use Reshapify\SendSeven\Webhooks\Events\CommentEvent;
 use Reshapify\SendSeven\Webhooks\Events\ContactEvent;
 use Reshapify\SendSeven\Webhooks\Events\ConversationEvent;
+use Reshapify\SendSeven\Webhooks\Events\EmailEvent;
 use Reshapify\SendSeven\Webhooks\Events\Event;
+use Reshapify\SendSeven\Webhooks\Events\LinkClicked;
 use Reshapify\SendSeven\Webhooks\Events\MessageReactionChanged;
 use Reshapify\SendSeven\Webhooks\Events\MessageReceived;
 use Reshapify\SendSeven\Webhooks\Events\MessageStatusUpdated;
+use Reshapify\SendSeven\Webhooks\Events\PostEvent;
+use Reshapify\SendSeven\Webhooks\Events\TagChanged;
+use Reshapify\SendSeven\Webhooks\Events\TeamChatMessageCreated;
 use Reshapify\SendSeven\Webhooks\Events\UnknownEvent;
+use Reshapify\SendSeven\Webhooks\Events\WhatsAppFlowEvent;
 use SensitiveParameter;
 
 /**
@@ -125,10 +135,24 @@ final class Webhook
             EventType::MessageReceived => MessageReceived::fromPayload($payload, $type),
             EventType::MessageSent, EventType::MessageDelivered, EventType::MessageRead, EventType::MessageFailed => MessageStatusUpdated::fromPayload($payload, $type),
             EventType::MessageReaction => MessageReactionChanged::fromPayload($payload, $type),
+            EventType::AttachmentSummarized => AttachmentSummarized::fromPayload($payload, $type),
             EventType::ChannelCreated, EventType::ChannelUpdated, EventType::ChannelDeleted => ChannelEvent::fromPayload($payload, $type),
             EventType::ContactCreated, EventType::ContactUpdated, EventType::ContactDeleted => ContactEvent::fromPayload($payload, $type),
             EventType::ConversationCreated, EventType::ConversationClosed, EventType::ConversationAssigned,
             EventType::ConversationReopened, EventType::ConversationUpdated => ConversationEvent::fromPayload($payload, $type),
+            EventType::ConversationTagAdded, EventType::ConversationTagRemoved,
+            EventType::ContactTagAdded, EventType::ContactTagRemoved => TagChanged::fromPayload($payload, $type),
+            EventType::WhatsAppFlowCompleted, EventType::WhatsAppFlowStatusChanged,
+            EventType::WhatsAppFlowHealthChanged => WhatsAppFlowEvent::fromPayload($payload, $type),
+            EventType::EmailReceived, EventType::EmailSent, EventType::EmailDelivered,
+            EventType::EmailBounced, EventType::EmailOpened, EventType::EmailComplained => EmailEvent::fromPayload($payload, $type),
+            EventType::CampaignMessageSent, EventType::CampaignMessageDelivered, EventType::CampaignMessageRead, EventType::CampaignMessageFailed,
+            EventType::CampaignEmailSent, EventType::CampaignEmailDelivered, EventType::CampaignEmailBounced, EventType::CampaignEmailOpened, EventType::CampaignEmailComplained => CampaignEvent::fromPayload($payload, $type),
+            EventType::CommentReceived, EventType::CommentUpdated, EventType::CommentDeleted => CommentEvent::fromPayload($payload, $type),
+            EventType::PostCreated, EventType::PostUpdated, EventType::PostDeleted => PostEvent::fromPayload($payload, $type),
+            EventType::LinkClicked => LinkClicked::fromPayload($payload, $type),
+            EventType::TeamChatMessageCreated => TeamChatMessageCreated::fromPayload($payload, $type),
+            EventType::AgentGoalCompleted => AgentGoalCompleted::fromPayload($payload, $type),
             default => UnknownEvent::fromPayload($payload, $type),
         };
     }

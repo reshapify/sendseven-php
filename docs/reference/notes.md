@@ -162,5 +162,6 @@ $result = $sendseven->notes()->update(noteId: 'note_id', content: 'content');
 |---|---|---|---|
 | `$noteId` | `string` | yes |  |
 | `$content` | `string` | yes | Updated note content |
+| `$mentionedUserIds` | `list<string>\|null` | no | User IDs mentioned with @ in the edited note (max 50). Replaces the stored mentions; omit or null keeps them unchanged, [] clears them. Only newly added users are notified. Unknown, deactivated or other workspaces' user IDs are dropped silently. Ignored for contact notes. |
 
 Returns `Note`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Notes/update_note_api_v1_notes__note_id__put)

@@ -34,19 +34,22 @@ final readonly class WhatsAppFlows
      * Scopes: whatsapp_flows:write.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/import_wa_flow_from_meta_api_v1_channels__channel_id__whatsapp_flows_import_post
      */
-    public function importWaFromMeta(string $channelId, string $metaFlowId, ?string $idempotencyKey = null): void
+    public function importWaFromMeta(string $channelId, string $metaFlowId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/channels/'.Payload::segment($channelId).'/whatsapp-flows/import',
             body: Payload::body(['meta_flow_id' => $metaFlowId]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -56,18 +59,21 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_data_sources_api_v1_whatsapp_flow_data_sources_get
      */
-    public function listWaDataSources(?int $page = null, ?int $pageSize = null): void
+    public function listWaDataSources(?int $page = null, ?int $pageSize = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flow-data-sources',
             query: Payload::query(['page' => $page, 'page_size' => $pageSize]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -82,6 +88,7 @@ final readonly class WhatsAppFlows
      *
      * @param  ?string  $sourceType  'webhook' or 'internal'
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -97,8 +104,8 @@ final readonly class WhatsAppFlows
         ?int $timeoutMs = null,
         ?bool $isActive = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flow-data-sources',
             body: Payload::body([
@@ -113,6 +120,8 @@ final readonly class WhatsAppFlows
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -122,17 +131,20 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:write.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/delete_wa_flow_data_source_api_v1_whatsapp_flow_data_sources__data_source_id__delete
      */
-    public function deleteWaDataSource(string $dataSourceId): void
+    public function deleteWaDataSource(string $dataSourceId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/whatsapp-flow-data-sources/'.Payload::segment($dataSourceId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -142,17 +154,20 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_data_source_api_v1_whatsapp_flow_data_sources__data_source_id__get
      */
-    public function getWaDataSource(string $dataSourceId): void
+    public function getWaDataSource(string $dataSourceId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flow-data-sources/'.Payload::segment($dataSourceId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -163,6 +178,7 @@ final readonly class WhatsAppFlows
      * Scopes: whatsapp_flows:write.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -178,8 +194,8 @@ final readonly class WhatsAppFlows
         ?int $timeoutMs = null,
         ?bool $isActive = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Patch,
             '/whatsapp-flow-data-sources/'.Payload::segment($dataSourceId),
             body: Payload::body([
@@ -193,6 +209,8 @@ final readonly class WhatsAppFlows
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -207,18 +225,21 @@ final readonly class WhatsAppFlows
      * Scopes: whatsapp_flows:write.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/rotate_wa_flow_data_source_secret_api_v1_whatsapp_flow_data_sources__data_source_id__rotate_secret_post
      */
-    public function rotateWaDataSourceSecret(string $dataSourceId, ?string $idempotencyKey = null): void
+    public function rotateWaDataSourceSecret(string $dataSourceId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flow-data-sources/'.Payload::segment($dataSourceId).'/rotate-secret',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -234,6 +255,7 @@ final readonly class WhatsAppFlows
      * @param  ?string  $status  draft | published | deprecated | archived | active | all (default: not archived)
      * @param  ?string  $kind  static | dynamic
      * @param  ?bool  $includeArchived  Also return archived flows (default: hidden)
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -246,8 +268,8 @@ final readonly class WhatsAppFlows
         ?string $status = null,
         ?string $kind = null,
         ?bool $includeArchived = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows',
             query: Payload::query([
@@ -259,6 +281,8 @@ final readonly class WhatsAppFlows
                 'include_archived' => $includeArchived,
             ]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -273,6 +297,7 @@ final readonly class WhatsAppFlows
      * @param  array<string, mixed>|null  $placeholderMapping
      * @param  ?string  $origin  Only 'ai' (with builder_doc) is accepted
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -289,8 +314,8 @@ final readonly class WhatsAppFlows
         ?string $aiGenerationId = null,
         ?string $description = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows',
             body: Payload::body([
@@ -306,6 +331,8 @@ final readonly class WhatsAppFlows
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -492,17 +519,20 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_custom_field_usage_api_v1_whatsapp_flows_custom_field_usage__custom_field_id__get
      */
-    public function getCustomFieldUsage(string $customFieldId): void
+    public function getCustomFieldUsage(string $customFieldId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/custom-field-usage/'.Payload::segment($customFieldId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -513,18 +543,21 @@ final readonly class WhatsAppFlows
      * Scopes: whatsapp_flows:write.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/deprecate_publication_api_v1_whatsapp_flows_publications__publication_id__deprecate_post
      */
-    public function deprecatePublication(string $publicationId, ?string $idempotencyKey = null): void
+    public function deprecatePublication(string $publicationId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/publications/'.Payload::segment($publicationId).'/deprecate',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -539,18 +572,21 @@ final readonly class WhatsAppFlows
      * Scopes: whatsapp_flows:write.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/publish_publication_api_v1_whatsapp_flows_publications__publication_id__publish_post
      */
-    public function publishPublication(string $publicationId, ?string $idempotencyKey = null): void
+    public function publishPublication(string $publicationId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/publications/'.Payload::segment($publicationId).'/publish',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -561,18 +597,21 @@ final readonly class WhatsAppFlows
      * Scopes: whatsapp_flows:write.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/refresh_publication_preview_api_v1_whatsapp_flows_publications__publication_id__refresh_preview_post
      */
-    public function refreshPublicationPreview(string $publicationId, ?string $idempotencyKey = null): void
+    public function refreshPublicationPreview(string $publicationId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/publications/'.Payload::segment($publicationId).'/refresh-preview',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -585,16 +624,20 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
+     *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_publish_targets_api_v1_whatsapp_flows_publish_targets_get
      */
-    public function listPublishTargets(): void
+    public function listPublishTargets(): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/publish-targets',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -605,18 +648,21 @@ final readonly class WhatsAppFlows
      * Scopes: whatsapp_flows:read.
      *
      * @param  ?string  $lang  de | en (default: de)
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_templates_api_v1_whatsapp_flows_templates_get
      */
-    public function listWaTemplates(?string $lang = null): void
+    public function listWaTemplates(?string $lang = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/templates',
             query: Payload::query(['lang' => $lang]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -626,18 +672,21 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_template_api_v1_whatsapp_flows_templates__key__get
      */
-    public function getWaTemplate(string $key, ?string $lang = null): void
+    public function getWaTemplate(string $key, ?string $lang = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/templates/'.Payload::segment($key),
             query: Payload::query(['lang' => $lang]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -650,17 +699,20 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:write.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/archive_wa_flow_api_v1_whatsapp_flows__definition_id__delete
      */
-    public function archiveWa(string $definitionId): void
+    public function archiveWa(string $definitionId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/whatsapp-flows/'.Payload::segment($definitionId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -670,17 +722,20 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_api_v1_whatsapp_flows__definition_id__get
      */
-    public function getWa(string $definitionId): void
+    public function getWa(string $definitionId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/'.Payload::segment($definitionId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -695,6 +750,7 @@ final readonly class WhatsAppFlows
      * @param  list<string>|null  $categories
      * @param  ?string  $status  'archived' archives; 'active' restores
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -707,8 +763,8 @@ final readonly class WhatsAppFlows
         ?array $categories = null,
         ?string $status = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Patch,
             '/whatsapp-flows/'.Payload::segment($definitionId),
             body: Payload::body([
@@ -719,6 +775,8 @@ final readonly class WhatsAppFlows
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -732,18 +790,21 @@ final readonly class WhatsAppFlows
      *
      * @param  ?string  $dateFrom  ISO date/datetime (default: 30 days ago)
      * @param  ?string  $dateTo  ISO date/datetime, inclusive day (default: now)
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/wa_flow_analytics_api_v1_whatsapp_flows__definition_id__analytics_get
      */
-    public function waAnalytics(string $definitionId, ?string $dateFrom = null, ?string $dateTo = null): void
+    public function waAnalytics(string $definitionId, ?string $dateFrom = null, ?string $dateTo = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/analytics',
             query: Payload::query(['date_from' => $dateFrom, 'date_to' => $dateTo]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -757,21 +818,34 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:write.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $targetTenantId  Workspace of the same billing account (default: this one)
+     * @param  list<string>|null  $targetChannelIds  Push a draft to these numbers after copying
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/clone_wa_flow_api_v1_whatsapp_flows__definition_id__clone_post
      */
-    public function cloneWa(string $definitionId, ?array $body = null, ?string $idempotencyKey = null): void
-    {
-        $this->connector->send(new Request(
+    public function cloneWa(
+        string $definitionId,
+        ?string $name = null,
+        ?string $targetTenantId = null,
+        ?array $targetChannelIds = null,
+        ?string $idempotencyKey = null,
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/clone',
-            body: $body,
+            body: Payload::body([
+                'name' => $name,
+                'target_tenant_id' => $targetTenantId,
+                'target_channel_ids' => $targetChannelIds,
+            ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -783,6 +857,7 @@ final readonly class WhatsAppFlows
      *
      * @param  array<string, mixed>|null  $builderDoc
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -793,13 +868,15 @@ final readonly class WhatsAppFlows
         ?array $builderDoc = null,
         ?string $versionId = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/compile',
             body: Payload::body(['builder_doc' => $builderDoc, 'version_id' => $versionId]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -819,6 +896,7 @@ final readonly class WhatsAppFlows
      *
      * @param  array<string, mixed>|null  $initialData  Per-send overrides (any data key, e.g. __prefill_<name>); win over everything.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -830,8 +908,8 @@ final readonly class WhatsAppFlows
         ?string $channelId = null,
         ?array $initialData = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/preview-data',
             body: Payload::body([
@@ -841,6 +919,8 @@ final readonly class WhatsAppFlows
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -850,17 +930,20 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_publications_api_v1_whatsapp_flows__definition_id__publications_get
      */
-    public function listWaPublications(string $definitionId): void
+    public function listWaPublications(string $definitionId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/publications',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -879,6 +962,7 @@ final readonly class WhatsAppFlows
      *
      * @param  list<string>  $channelIds
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -889,13 +973,15 @@ final readonly class WhatsAppFlows
         array $channelIds,
         ?string $versionId = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/publications',
             body: Payload::body(['channel_ids' => $channelIds, 'version_id' => $versionId]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -914,17 +1000,20 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_references_api_v1_whatsapp_flows__definition_id__references_get
      */
-    public function getWaReferences(string $definitionId): void
+    public function getWaReferences(string $definitionId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/references',
         ));
+
+        return $response->data();
     }
 
     /**
@@ -946,6 +1035,7 @@ final readonly class WhatsAppFlows
      * @param  array<string, mixed>|null  $initialData  Entry-screen data. String values may contain contact variables such as {{contact.first_name}} or {{contact.custom.<key>}}, rendered per recipient.
      * @param  ?string  $flowAction  'navigate' | 'data_exchange' | omitted = auto
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -968,8 +1058,8 @@ final readonly class WhatsAppFlows
         ?bool $draft = null,
         ?string $flowAction = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/send',
             body: Payload::body([
@@ -990,6 +1080,8 @@ final readonly class WhatsAppFlows
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1001,6 +1093,7 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -1012,8 +1105,8 @@ final readonly class WhatsAppFlows
         ?int $pageSize = null,
         ?string $status = null,
         ?string $contactId = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/sessions',
             query: Payload::query([
@@ -1023,6 +1116,8 @@ final readonly class WhatsAppFlows
                 'contact_id' => $contactId,
             ]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1034,19 +1129,22 @@ final readonly class WhatsAppFlows
      *
      * @param  array<string, mixed>  $builderDoc
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/validate_wa_flow_api_v1_whatsapp_flows__definition_id__validate_post
      */
-    public function validateWa(string $definitionId, array $builderDoc, ?string $idempotencyKey = null): void
+    public function validateWa(string $definitionId, array $builderDoc, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/validate',
             body: Payload::body(['builder_doc' => $builderDoc]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1056,18 +1154,21 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/list_wa_flow_versions_api_v1_whatsapp_flows__definition_id__versions_get
      */
-    public function listWaVersions(string $definitionId, ?int $page = null, ?int $pageSize = null): void
+    public function listWaVersions(string $definitionId, ?int $page = null, ?int $pageSize = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/versions',
             query: Payload::query(['page' => $page, 'page_size' => $pageSize]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1082,6 +1183,7 @@ final readonly class WhatsAppFlows
      *
      * @param  array<string, mixed>  $builderDoc
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -1093,8 +1195,8 @@ final readonly class WhatsAppFlows
         ?string $changeNote = null,
         ?string $restoredFromVersionId = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/versions',
             body: Payload::body([
@@ -1104,6 +1206,8 @@ final readonly class WhatsAppFlows
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1113,16 +1217,19 @@ final readonly class WhatsAppFlows
      *
      * Scopes: whatsapp_flows:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/WhatsApp%20Flows/get_wa_flow_version_api_v1_whatsapp_flows__definition_id__versions__version_id__get
      */
-    public function getWaVersion(string $definitionId, string $versionId): void
+    public function getWaVersion(string $definitionId, string $versionId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/whatsapp-flows/'.Payload::segment($definitionId).'/versions/'.Payload::segment($versionId),
         ));
+
+        return $response->data();
     }
 }

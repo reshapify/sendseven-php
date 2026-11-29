@@ -21,7 +21,7 @@ List this tenant's contact bulk action runs, newest first (audit history).
 Returns the standard {"items": [...], "pagination": {...}} envelope; each item has the same shape as GET /contacts/bulk-actions/{id}.
 
 ```php
-$sendseven->contactBulkActions()->list();
+$result = $sendseven->contactBulkActions()->list();
 ```
 
 - Scopes: `contacts:update`
@@ -31,7 +31,7 @@ $sendseven->contactBulkActions()->list();
 | `$page` | `?int` | no | Page number (1-indexed) |
 | `$pageSize` | `?int` | no | Items per page (max 100) |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contact%20Bulk%20Actions/list_bulk_actions_api_v1_contacts_bulk_actions_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contact%20Bulk%20Actions/list_bulk_actions_api_v1_contacts_bulk_actions_get)
 
 ## execute
 

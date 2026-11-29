@@ -38,8 +38,9 @@ final readonly class Lists
      *
      * List all lists for the tenant with pagination.
      *
-     * Returns paginated list of all static, dynamic, and newsletter lists. Each list includes its
-     * computed contact count (for email subscriptions).
+     * Returns paginated list of all static, dynamic, and newsletter lists. Optional search filters by
+     * list name (case-insensitive substring, %/_ matched literally); pagination.total counts only
+     * matches. Each list includes its computed contact count (for email subscriptions).
      *
      * Any authenticated team member can list contact lists (used for app initialization).
      * segment_conditions (dynamic-list rules, which can name custom fields and values) is returned
@@ -48,21 +49,22 @@ final readonly class Lists
      *
      * @param  ?int  $page  Page number (1-indexed)
      * @param  ?int  $pageSize  Items per page
+     * @param  ?string  $search  Case-insensitive substring match on the list name. Empty or whitespace-only means no filter.
      * @return Page<ListResponse>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Lists/list_lists_api_v1_lists_get
      */
-    public function listLists(?int $page = null, ?int $pageSize = null): Page
+    public function listLists(?int $page = null, ?int $pageSize = null, ?string $search = null): Page
     {
         $response = $this->connector->send(new Request(
             Method::Get,
             '/lists',
-            query: Payload::query(['page' => $page, 'page_size' => $pageSize]),
+            query: Payload::query(['page' => $page, 'page_size' => $pageSize, 'search' => $search]),
         ));
 
-        return Hydrate::page($response->data(), ListResponse::fromArray(...), fn (int $page): Page => $this->listLists(page: $page, pageSize: $pageSize));
+        return Hydrate::page($response->data(), ListResponse::fromArray(...), fn (int $page): Page => $this->listLists(page: $page, pageSize: $pageSize, search: $search));
     }
 
     /**
@@ -151,6 +153,7 @@ final readonly class Lists
      * @param  list<array<string, mixed>>|null  $conditions  Flat list of conditions (legacy format)
      * @param  list<array<string, mixed>>|null  $groups  Nested condition groups for complex queries
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -161,13 +164,15 @@ final readonly class Lists
         ?array $conditions = null,
         ?array $groups = null,
         ?string $idempotencyKey = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/lists/evaluate-count',
             body: Payload::body(['operator' => $operator, 'conditions' => $conditions, 'groups' => $groups]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -342,18 +347,21 @@ final readonly class Lists
      * Scopes: lists:read.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Lists/count_dynamic_list_api_v1_lists__list_id__count_post
      */
-    public function countDynamic(string $listId, ?string $idempotencyKey = null): void
+    public function countDynamic(string $listId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/lists/'.Payload::segment($listId).'/count',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -411,6 +419,8 @@ final readonly class Lists
      * @param  string  $contactId  ID of the contact to add
      * @param  ?string  $channelType  Required for newsletter subscriptions (email, telegram, messenger, instagram, ...). DEPRECATED fallback: if omitted for a newsletter list it defaults to email, but this fallback will be removed in a future release — always pass channel_type.
      * @param  ?string  $channelId  Channel ID (which bot/page). Required only for scoped newsletter channels: telegram, messenger, instagram.
+     * @param  ?string  $trackingConsent  Email open/click tracking consent of the contact's email address (one consent covers both). Omitted: unchanged.
+     * @param  ?string  $trackingConsentText  The consent text the contact agreed to (proof)
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -422,6 +432,8 @@ final readonly class Lists
         string $contactId,
         ?string $channelType = null,
         ?string $channelId = null,
+        ?string $trackingConsent = null,
+        ?string $trackingConsentText = null,
         ?string $idempotencyKey = null,
     ): AddMember {
         $response = $this->connector->send(new Request(
@@ -431,6 +443,8 @@ final readonly class Lists
                 'contact_id' => $contactId,
                 'channel_type' => $channelType,
                 'channel_id' => $channelId,
+                'tracking_consent' => $trackingConsent,
+                'tracking_consent_text' => $trackingConsentText,
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));

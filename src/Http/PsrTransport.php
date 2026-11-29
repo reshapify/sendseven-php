@@ -52,16 +52,24 @@ final readonly class PsrTransport implements Transport
             $psrRequest = $psrRequest
                 ->withHeader('Content-Type', 'multipart/form-data; boundary='.$boundary)
                 ->withBody($this->streamFactory->createStream($this->multipartBody($request->multipart, $boundary)));
+        } elseif ($request->form !== null) {
+            $fields = array_filter($request->form, static fn (mixed $value): bool => $value !== null);
+            $psrRequest = $psrRequest
+                ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
+                ->withBody($this->streamFactory->createStream(http_build_query($fields, '', '&', PHP_QUERY_RFC3986)));
         } elseif ($request->body !== null) {
+            $encoded = $request->body === []
+                ? '{}'
+                : json_encode($request->body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             $psrRequest = $psrRequest
                 ->withHeader('Content-Type', 'application/json')
-                ->withBody($this->streamFactory->createStream(json_encode($request->body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
+                ->withBody($this->streamFactory->createStream($encoded));
         }
 
         try {
             $psrResponse = $this->client->sendRequest($psrRequest);
         } catch (ClientExceptionInterface $clientException) {
-            throw TransportFailed::for($request, $clientException);
+            throw TransportFailed::for($request->withoutHeader('Authorization'), $clientException);
         }
 
         $headers = [];
@@ -87,16 +95,28 @@ final readonly class PsrTransport implements Transport
                 }
 
                 $body .= "--{$boundary}\r\n";
+                $safeName = $this->escapeHeaderParam($name);
 
                 if ($item instanceof FilePart) {
-                    $filename = addcslashes($item->filename, '"\\');
-                    $body .= "Content-Disposition: form-data; name=\"{$name}\"; filename=\"{$filename}\"\r\nContent-Type: {$item->contentType}\r\n\r\n{$item->contents}\r\n";
+                    $filename = $this->escapeHeaderParam($item->filename);
+                    $contentType = $this->sanitiseHeaderValue($item->contentType);
+                    $body .= "Content-Disposition: form-data; name=\"{$safeName}\"; filename=\"{$filename}\"\r\nContent-Type: {$contentType}\r\n\r\n{$item->contents}\r\n";
                 } else {
-                    $body .= "Content-Disposition: form-data; name=\"{$name}\"\r\n\r\n".(is_bool($item) ? ($item ? 'true' : 'false') : (string) $item)."\r\n";
+                    $body .= "Content-Disposition: form-data; name=\"{$safeName}\"\r\n\r\n".(is_bool($item) ? ($item ? 'true' : 'false') : (string) $item)."\r\n";
                 }
             }
         }
 
         return $body."--{$boundary}--\r\n";
+    }
+
+    private function escapeHeaderParam(string $value): string
+    {
+        return addcslashes(str_replace(["\r", "\n"], '', $value), '"\\');
+    }
+
+    private function sanitiseHeaderValue(string $value): string
+    {
+        return str_replace(["\r", "\n"], '', $value);
     }
 }

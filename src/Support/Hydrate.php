@@ -42,13 +42,14 @@ final class Hydrate
      * @param  array<array-key, mixed>  $data
      * @param  Closure(array<array-key, mixed>, string): T  $make
      * @param  (Closure(int): Page<T>)|null  $fetchPage
+     * @param  (Closure(string): Page<T>)|null  $fetchCursor
      * @return Page<T>
      */
-    public static function page(array $data, Closure $make, ?Closure $fetchPage = null): Page
+    public static function page(array $data, Closure $make, ?Closure $fetchPage = null, ?Closure $fetchCursor = null): Page
     {
         $items = is_array($data['items'] ?? null) ? $data['items'] : throw UnexpectedResponse::because('response.items is missing');
         $pagination = is_array($data['pagination'] ?? null) ? $data['pagination'] : throw UnexpectedResponse::because('response.pagination is missing');
 
-        return new Page(self::list($items, $make, 'response.items'), Pagination::fromArray($pagination), $fetchPage);
+        return new Page(self::list($items, $make, 'response.items'), Pagination::fromArray($pagination), $fetchPage, $fetchCursor);
     }
 }

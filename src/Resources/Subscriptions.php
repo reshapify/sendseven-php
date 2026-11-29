@@ -9,6 +9,8 @@ namespace Reshapify\SendSeven\Resources;
 
 use Reshapify\SendSeven\Data\ConfirmOptIn;
 use Reshapify\SendSeven\Data\ContactSubscriptions;
+use Reshapify\SendSeven\Data\EmailTrackingConsentItem;
+use Reshapify\SendSeven\Data\EmailTrackingConsentList;
 use Reshapify\SendSeven\Data\ListSubscribers;
 use Reshapify\SendSeven\Data\Subscription;
 use Reshapify\SendSeven\Data\SubscriptionStats;
@@ -16,6 +18,7 @@ use Reshapify\SendSeven\Data\UnsubscribeResponse;
 use Reshapify\SendSeven\Enums\OptInMethod;
 use Reshapify\SendSeven\Enums\SubscriptionChannelType;
 use Reshapify\SendSeven\Enums\SubscriptionStatus;
+use Reshapify\SendSeven\Enums\UnsubscribeMethod;
 use Reshapify\SendSeven\Exceptions\ApiException;
 use Reshapify\SendSeven\Http\Connector;
 use Reshapify\SendSeven\Http\Method;
@@ -23,7 +26,7 @@ use Reshapify\SendSeven\Http\Request;
 use Reshapify\SendSeven\Support\Payload;
 
 /**
- * Subscriptions: 7 endpoints.
+ * Subscriptions: 9 endpoints.
  *
  * Reach it with $sendseven->subscriptions().
  *
@@ -32,6 +35,55 @@ use Reshapify\SendSeven\Support\Payload;
 final readonly class Subscriptions
 {
     public function __construct(private Connector $connector) {}
+
+    /**
+     * Get email tracking consent.
+     *
+     * Open/click tracking consent for each email address of the contact
+     *
+     * Scopes: contacts:read.
+     *
+     *
+     * @throws ApiException
+     *
+     * @see https://api.sendseven.com/api/v1/docs#/Subscriptions/get_email_tracking_consent_api_v1_contacts__contact_id__email_tracking_consent_get
+     */
+    public function getEmailTrackingConsent(string $contactId): EmailTrackingConsentList
+    {
+        $response = $this->connector->send(new Request(
+            Method::Get,
+            '/contacts/'.Payload::segment($contactId).'/email-tracking-consent',
+        ));
+
+        return EmailTrackingConsentList::fromArray($response->data());
+    }
+
+    /**
+     * Set email tracking consent.
+     *
+     * Set the open/click tracking consent of one email address of the contact
+     *
+     * Scopes: contacts:update.
+     *
+     *
+     * @throws ApiException
+     *
+     * @see https://api.sendseven.com/api/v1/docs#/Subscriptions/put_email_tracking_consent_api_v1_contacts__contact_id__email_tracking_consent_put
+     */
+    public function putEmailTrackingConsent(
+        string $contactId,
+        string $email,
+        string $status,
+        ?string $consentText = null,
+    ): EmailTrackingConsentItem {
+        $response = $this->connector->send(new Request(
+            Method::Put,
+            '/contacts/'.Payload::segment($contactId).'/email-tracking-consent',
+            body: Payload::body(['email' => $email, 'status' => $status, 'consent_text' => $consentText]),
+        ));
+
+        return EmailTrackingConsentItem::fromArray($response->data());
+    }
 
     /**
      * Get contact subscriptions.
@@ -72,6 +124,8 @@ final readonly class Subscriptions
      * @param  ?string  $optInWidgetId  Widget ID if subscribed via widget
      * @param  ?bool  $sendDoubleOptIn  Send double opt-in confirmation
      * @param  array<string, mixed>|null  $channelMetadata  Channel-specific metadata
+     * @param  ?string  $trackingConsent  Email open/click tracking consent of the contact's email address (one consent covers both). Omitted: unchanged.
+     * @param  ?string  $trackingConsentText  The consent text the contact agreed to (proof)
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -90,6 +144,8 @@ final readonly class Subscriptions
         ?string $optInWidgetId = null,
         ?bool $sendDoubleOptIn = null,
         ?array $channelMetadata = null,
+        ?string $trackingConsent = null,
+        ?string $trackingConsentText = null,
         ?string $idempotencyKey = null,
     ): Subscription {
         $response = $this->connector->send(new Request(
@@ -106,6 +162,8 @@ final readonly class Subscriptions
                 'opt_in_widget_id' => $optInWidgetId,
                 'send_double_opt_in' => $sendDoubleOptIn,
                 'channel_metadata' => $channelMetadata,
+                'tracking_consent' => $trackingConsent,
+                'tracking_consent_text' => $trackingConsentText,
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
@@ -120,7 +178,8 @@ final readonly class Subscriptions
      *
      * Scopes: contacts:update.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $reason  Reason for unsubscribing
+     * @param  UnsubscribeMethod|string|null  $method  Method of unsubscription
      *
      * @throws ApiException
      *
@@ -129,12 +188,13 @@ final readonly class Subscriptions
     public function unsubscribeContact(
         string $contactId,
         string $subscriptionId,
-        ?array $body = null,
+        ?string $reason = null,
+        UnsubscribeMethod|string|null $method = null,
     ): UnsubscribeResponse {
         $response = $this->connector->send(new Request(
             Method::Delete,
             '/contacts/'.Payload::segment($contactId).'/subscriptions/'.Payload::segment($subscriptionId),
-            body: $body,
+            body: Payload::body(['reason' => $reason, 'method' => $method]),
         ));
 
         return UnsubscribeResponse::fromArray($response->data());

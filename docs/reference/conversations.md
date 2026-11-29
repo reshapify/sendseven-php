@@ -111,7 +111,7 @@ Get trending AI tags from recently closed conversations.
 Analyzes the most recent closed conversations with AI summaries and returns the most common tags/categories.
 
 ```php
-$sendseven->conversations()->getTrendingTags();
+$result = $sendseven->conversations()->getTrendingTags();
 ```
 
 - Scopes: `conversations:read`
@@ -120,7 +120,7 @@ $sendseven->conversations()->getTrendingTags();
 |---|---|---|---|
 | `$limit` | `?int` | no | Number of recent closed conversations to analyze |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/get_trending_tags_api_v1_conversations_analytics_trending_tags_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/get_trending_tags_api_v1_conversations_analytics_trending_tags_get)
 
 ## bulkAssign
 
@@ -128,7 +128,7 @@ Bulk Assign Conversations. `POST /conversations/bulk-assign`
 
 Assign or unassign up to 100 conversations at once
 
-user_id is the workspace member to assign the conversations to; send null to unassign them. Each conversation is changed exactly like PATCH /conversations/{conversation_id} with assigned_user_id: the new assignee is notified (not when you assign yourself) and the conversation.assigned webhook fires. Conversations already assigned to that member (or already unassigned) count as successful and are left unchanged.
+user_id is the workspace member to assign the conversations to; send null to unassign them. Each conversation is changed exactly like PATCH /conversations/{conversation_id} with assigned_user_id: the new assignee is notified (not when you assign yourself), the conversation.assigned webhook fires (assign only) and one conversation.updated webhook fires per changed conversation (change assigned or unassigned, origin bulk). Conversations already assigned to that member (or already unassigned) count as successful and are left unchanged.
 
 ```php
 $result = $sendseven->conversations()->bulkAssign(conversationIds: [], userId: 'user_id');
@@ -215,7 +215,7 @@ Bulk Tag Conversations. `POST /conversations/bulk-tag`
 
 Add tags to up to 100 conversations at once
 
-Adds every tag in tag_ids (1 to 20) to every conversation. These are conversation tags, the same as POST /conversations/{conversation_id}/tags/{tag_id} (not contact tags). Tags already on a conversation stay as they are; nothing is removed.
+Adds every tag in tag_ids (1 to 20) to every conversation. These are conversation tags, the same as POST /conversations/{conversation_id}/tags/{tag_id} (not contact tags). Tags already on a conversation stay as they are; nothing is removed. Each conversation that gained at least one tag fires one conversation.updated webhook (change tag_added, all its new tags in tags_added, origin bulk).
 
 ```php
 $result = $sendseven->conversations()->bulkTag(conversationIds: [], tagIds: []);
@@ -438,7 +438,7 @@ Turn off all automation on this conversation (full human handover).
 Ends the active bot session (Auto or Assist) with reason AGENT_DISABLED (on email conversations the persistent email mode is set to off) and cancels every active flow run on the conversation, whatever its trigger. Idempotent: with nothing active it returns 200 with zero counts.
 
 ```php
-$sendseven->conversations()->turnOffAutomation(conversationId: 'conversation_id');
+$result = $sendseven->conversations()->turnOffAutomation(conversationId: 'conversation_id');
 ```
 
 - Scopes: `conversations:update`
@@ -448,7 +448,7 @@ $sendseven->conversations()->turnOffAutomation(conversationId: 'conversation_id'
 | `$conversationId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/turn_off_conversation_automation_api_v1_conversations__conversation_id__automation_turn_off_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/turn_off_conversation_automation_api_v1_conversations__conversation_id__automation_turn_off_post)
 
 ## getAvailableBots
 
@@ -459,7 +459,7 @@ Get list of available bots that can handle this conversation.
 Returns all active bots for the tenant that could be enabled on this conversation.
 
 ```php
-$sendseven->conversations()->getAvailableBots(conversationId: 'conversation_id');
+$result = $sendseven->conversations()->getAvailableBots(conversationId: 'conversation_id');
 ```
 
 - Scopes: `conversations:read`
@@ -468,7 +468,7 @@ $sendseven->conversations()->getAvailableBots(conversationId: 'conversation_id')
 |---|---|---|---|
 | `$conversationId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/get_available_bots_api_v1_conversations__conversation_id__available_bots_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/get_available_bots_api_v1_conversations__conversation_id__available_bots_get)
 
 ## getBotSessionStatus
 
@@ -479,7 +479,7 @@ Get current bot session status for a conversation.
 Returns: - bot_active: Whether a bot is currently handling this conversation - bot_session_id: The ID of the active bot session (if any) - bot_name: The name of the bot handling the conversation (if any) - bot_id: The ID of the bot (if any) - mode: "auto" | "assist" (null when no active session) - bot_type: the bot's type (e.g. "agent") - assist_available: whether Assist mode can be selected - channel_type: the conversation's channel type - email_mode: email conversations only: "off" | "assist" | "auto" (effective; default "auto"), null otherwise - email_mode_explicit: whether someone chose the email mode - email_mode_options: ["off", "assist", "auto"] on email, else null - email_agent: {bot_id, bot_name, reply_mode, confidence_threshold} of the Conversational Agent handling this email conversation, or null - email_behavior: "off" | "draft_only" | "send_above_threshold" (what the effective mode does with the agent's settings), or null - status: "auto" | "assist_auto_draft" (Assist, nobody active: drafts new customer messages) | "assist_on_request" (Assist, a teammate is active: drafts only on request) | "paused_by_human" (the last session ended because a teammate replied) | "off" - paused: {bot_id, bot_name, previous_mode, by_user_id, by_user_name, at} when status is "paused_by_human", else null - assist_idle_minutes: the workspace's Assist idle window (minutes) - human_active_until: while "assist_on_request", when the conversation counts as inactive again (ISO 8601), else null
 
 ```php
-$sendseven->conversations()->getBotSessionStatus(conversationId: 'conversation_id');
+$result = $sendseven->conversations()->getBotSessionStatus(conversationId: 'conversation_id');
 ```
 
 - Scopes: `conversations:read`
@@ -488,7 +488,7 @@ $sendseven->conversations()->getBotSessionStatus(conversationId: 'conversation_i
 |---|---|---|---|
 | `$conversationId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/get_bot_session_status_api_v1_conversations__conversation_id__bot_session_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/get_bot_session_status_api_v1_conversations__conversation_id__bot_session_get)
 
 ## patchBotSessionMode
 
@@ -499,7 +499,7 @@ Switch the active bot session between Auto and Assist without restarting it.
 Body {"mode": "auto"|"assist"}. Returns the GET /bot-session shape.
 
 ```php
-$sendseven->conversations()->patchBotSessionMode(conversationId: 'conversation_id', body: []);
+$result = $sendseven->conversations()->patchBotSessionMode(conversationId: 'conversation_id', body: []);
 ```
 
 - Scopes: `conversations:update`
@@ -510,7 +510,7 @@ $sendseven->conversations()->patchBotSessionMode(conversationId: 'conversation_i
 | `$body` | `array<string, mixed>` | yes | The request body |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/patch_bot_session_mode_api_v1_conversations__conversation_id__bot_session_patch)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/patch_bot_session_mode_api_v1_conversations__conversation_id__bot_session_patch)
 
 ## disableBotSession
 
@@ -521,7 +521,7 @@ Manually disable bot for this conversation.
 Ends the active bot session with reason AGENT_DISABLED. Use this when an agent wants to take over the conversation manually without sending a message first.
 
 ```php
-$sendseven->conversations()->disableBotSession(conversationId: 'conversation_id');
+$result = $sendseven->conversations()->disableBotSession(conversationId: 'conversation_id');
 ```
 
 - Scopes: `conversations:update`
@@ -531,7 +531,7 @@ $sendseven->conversations()->disableBotSession(conversationId: 'conversation_id'
 | `$conversationId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/disable_bot_session_api_v1_conversations__conversation_id__bot_session_disable_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/disable_bot_session_api_v1_conversations__conversation_id__bot_session_disable_post)
 
 ## enableBotSession
 
@@ -542,7 +542,7 @@ Enable a bot for this conversation.
 If bot_id is provided, enables that specific bot. If bot_id is not provided, finds the best matching bot based on activation rules.
 
 ```php
-$sendseven->conversations()->enableBotSession(conversationId: 'conversation_id');
+$result = $sendseven->conversations()->enableBotSession(conversationId: 'conversation_id');
 ```
 
 - Scopes: `conversations:update`
@@ -554,7 +554,7 @@ $sendseven->conversations()->enableBotSession(conversationId: 'conversation_id')
 | `$mode` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/enable_bot_session_api_v1_conversations__conversation_id__bot_session_enable_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/enable_bot_session_api_v1_conversations__conversation_id__bot_session_enable_post)
 
 ## close
 
@@ -588,7 +588,7 @@ Get the contact context an AI agent sees for this conversation
 Returns assurance, the active contact-token grant (or null), fields (key, name, value, source, verified), methods (type, value, verified), tags (name, verified; ALL of the contact's tags, always verified: false) and subscriptions (list, channel_type, status, opt_in_method, verified). tags / subscriptions are [] when unavailable.
 
 ```php
-$sendseven->conversations()->getContactContext(conversationId: 'conversation_id');
+$result = $sendseven->conversations()->getContactContext(conversationId: 'conversation_id');
 ```
 
 - Scopes: `conversations:read`, `contacts:read`
@@ -597,7 +597,7 @@ $sendseven->conversations()->getContactContext(conversationId: 'conversation_id'
 |---|---|---|---|
 | `$conversationId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/get_conversation_contact_context_api_v1_conversations__conversation_id__contact_context_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/get_conversation_contact_context_api_v1_conversations__conversation_id__contact_context_get)
 
 ## emailTranscript
 
@@ -759,7 +759,7 @@ Manually trigger AI summary generation for a conversation.
 Costs 1 AI credit per successful summary. Free trials that used their AI credits get 403 trial_ai_credits_exhausted.
 
 ```php
-$sendseven->conversations()->summarize(conversationId: 'conversation_id');
+$result = $sendseven->conversations()->summarize(conversationId: 'conversation_id');
 ```
 
 - Scopes: `conversations:update`, `ai_features`
@@ -769,7 +769,7 @@ $sendseven->conversations()->summarize(conversationId: 'conversation_id');
 | `$conversationId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/summarize_conversation_api_v1_conversations__conversation_id__summarize_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/summarize_conversation_api_v1_conversations__conversation_id__summarize_post)
 
 ## getSummary
 
@@ -894,7 +894,8 @@ $result = $sendseven->conversations()->sendTypingIndicator(conversationId: 'conv
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$conversationId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$state` | `?string` | no | on shows the typing indicator, off clears it. |
+| `$messageId` | `?string` | no | Optional ID of an inbound message in this conversation to attach the indicator to. Only used by channels that tie typing to a received message (WhatsApp); defaults to the latest inbound message. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `SenderAction`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/send_typing_indicator_api_v1_conversations__conversation_id__typing_post)
@@ -916,7 +917,9 @@ $result = $sendseven->conversations()->handBackWhatsApp(conversationId: 'convers
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$conversationId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$mode` | `?string` | no | pass hands the conversation to another app (by target_role). release makes it idle so your normal routing decides the next owner. |
+| `$targetRole` | `ThreadControlTargetRole\|string\|null` | no | Role of the app that receives the conversation when mode is pass. Defaults to customer_service. Ignored for release. |
+| `$metadata` | `?string` | no | Optional free text passed to WhatsApp with the request (max 2000 characters). |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `ThreadControlState`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/hand_back_whatsapp_conversation_api_v1_conversations__conversation_id__whatsapp_hand_back_post)
@@ -938,7 +941,7 @@ $result = $sendseven->conversations()->takeOverWhatsApp(conversationId: 'convers
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$conversationId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$metadata` | `?string` | no | Optional free text passed to WhatsApp with the request (max 2000 characters). |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `ThreadControlState`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Conversations/take_over_whatsapp_conversation_api_v1_conversations__conversation_id__whatsapp_take_over_post)

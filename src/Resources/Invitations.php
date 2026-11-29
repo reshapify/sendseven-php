@@ -185,19 +185,24 @@ final readonly class Invitations
      *
      * Accept invitation with security hardening (rate limited, email verified)
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $firstName  Your first name
+     * @param  ?string  $lastName  Your last name
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Invitations/accept_invitation_api_v1_invitations__token__accept_post
      */
-    public function accept(string $token, ?array $body = null, ?string $idempotencyKey = null): InvitationAccept
-    {
+    public function accept(
+        string $token,
+        ?string $firstName = null,
+        ?string $lastName = null,
+        ?string $idempotencyKey = null,
+    ): InvitationAccept {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/invitations/'.Payload::segment($token).'/accept',
-            body: $body,
+            body: Payload::body(['first_name' => $firstName, 'last_name' => $lastName]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 

@@ -10,20 +10,18 @@ namespace Reshapify\SendSeven\Data;
 use Reshapify\SendSeven\Support\Attributes;
 
 /**
- * SenderConfirmResponse from the SendSeven API.
+ * EmailTrackingConsentList from the SendSeven API.
  *
- * @see https://api.sendseven.com/api/v1/docs (schema SenderConfirmResponse)
+ * @see https://api.sendseven.com/api/v1/docs (schema EmailTrackingConsentList)
  */
-final readonly class SenderConfirm extends Data
+final readonly class EmailTrackingConsentList extends Data
 {
     /**
+     * @param  list<EmailTrackingConsentItem>  $items
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
-        public string $verificationId,
-        public string $channelId,
-        public string $msisdn,
-        public string $status,
+        public array $items,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -32,15 +30,12 @@ final readonly class SenderConfirm extends Data
     /**
      * @param  array<array-key, mixed>  $data
      */
-    public static function fromArray(array $data, string $path = 'senderConfirm'): self
+    public static function fromArray(array $data, string $path = 'emailTrackingConsentList'): self
     {
         $attributes = new Attributes($data, $path);
 
         return new self(
-            verificationId: $attributes->string('verification_id'),
-            channelId: $attributes->string('channel_id'),
-            msisdn: $attributes->string('msisdn'),
-            status: $attributes->string('status'),
+            items: $attributes->list('items', EmailTrackingConsentItem::fromArray(...)),
             raw: $data,
         );
     }

@@ -20,12 +20,12 @@ Reset link tracking settings to defaults (clears all custom settings).
 Database: PRIMARY (tenants table)
 
 ```php
-$sendseven->linkTrackingSettings()->reset();
+$result = $sendseven->linkTrackingSettings()->reset();
 ```
 
 - Scopes: `settings:admin`
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Link%20Tracking%20Settings/reset_link_tracking_settings_api_v1_settings_link_tracking_delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Link%20Tracking%20Settings/reset_link_tracking_settings_api_v1_settings_link_tracking_delete)
 
 ## get
 

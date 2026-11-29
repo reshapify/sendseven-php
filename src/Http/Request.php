@@ -14,6 +14,7 @@ final readonly class Request
      * @param  array<array-key, mixed>|null  $body  sent as JSON
      * @param  array<string, string>  $headers
      * @param  array<string, scalar|FilePart|list<scalar|FilePart>|null>|null  $multipart  sent as multipart/form-data instead of JSON
+     * @param  array<string, scalar|null>|null  $form  sent as application/x-www-form-urlencoded
      */
     public function __construct(
         public Method $method,
@@ -22,6 +23,7 @@ final readonly class Request
         public ?array $body = null,
         public array $headers = [],
         public ?array $multipart = null,
+        public ?array $form = null,
     ) {}
 
     /**
@@ -68,7 +70,30 @@ final readonly class Request
 
     public function withHeader(string $name, string $value): self
     {
-        return new self($this->method, $this->path, $this->query, $this->body, [...$this->headers, $name => $value], $this->multipart);
+        $headers = [];
+
+        foreach ($this->headers as $key => $existing) {
+            if (strcasecmp($key, $name) !== 0) {
+                $headers[$key] = $existing;
+            }
+        }
+
+        $headers[$name] = $value;
+
+        return new self($this->method, $this->path, $this->query, $this->body, $headers, $this->multipart, $this->form);
+    }
+
+    public function withoutHeader(string $name): self
+    {
+        $headers = [];
+
+        foreach ($this->headers as $key => $existing) {
+            if (strcasecmp($key, $name) !== 0) {
+                $headers[$key] = $existing;
+            }
+        }
+
+        return new self($this->method, $this->path, $this->query, $this->body, $headers, $this->multipart, $this->form);
     }
 
     public function header(string $name): ?string

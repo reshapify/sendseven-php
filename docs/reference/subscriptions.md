@@ -2,10 +2,12 @@
 
 # Subscriptions
 
-`$sendseven->subscriptions()` — 7 endpoints.
+`$sendseven->subscriptions()` — 9 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
+| [`getEmailTrackingConsent()`](#getemailtrackingconsent) | `GET /contacts/{contact_id}/email-tracking-consent` | Get email tracking consent |
+| [`putEmailTrackingConsent()`](#putemailtrackingconsent) | `PUT /contacts/{contact_id}/email-tracking-consent` | Set email tracking consent |
 | [`getContact()`](#getcontact) | `GET /contacts/{contact_id}/subscriptions` | Get contact subscriptions |
 | [`subscribeContact()`](#subscribecontact) | `POST /contacts/{contact_id}/subscriptions` | Subscribe contact |
 | [`unsubscribeContact()`](#unsubscribecontact) | `DELETE /contacts/{contact_id}/subscriptions/{subscription_id}` | Unsubscribe contact |
@@ -13,6 +15,45 @@
 | [`getStats()`](#getstats) | `GET /lists/{list_id}/subscription-stats` | Get subscription statistics |
 | [`confirm()`](#confirm) | `POST /subscriptions/confirm/{token}` | Confirm double opt-in |
 | [`update()`](#update) | `PATCH /subscriptions/{subscription_id}` | Update subscription |
+
+## getEmailTrackingConsent
+
+Get email tracking consent. `GET /contacts/{contact_id}/email-tracking-consent`
+
+Open/click tracking consent for each email address of the contact
+
+```php
+$result = $sendseven->subscriptions()->getEmailTrackingConsent(contactId: 'contact_id');
+```
+
+- Scopes: `contacts:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$contactId` | `string` | yes |  |
+
+Returns `EmailTrackingConsentList`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Subscriptions/get_email_tracking_consent_api_v1_contacts__contact_id__email_tracking_consent_get)
+
+## putEmailTrackingConsent
+
+Set email tracking consent. `PUT /contacts/{contact_id}/email-tracking-consent`
+
+Set the open/click tracking consent of one email address of the contact
+
+```php
+$result = $sendseven->subscriptions()->putEmailTrackingConsent(contactId: 'contact_id', email: 'email', status: 'status');
+```
+
+- Scopes: `contacts:update`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$contactId` | `string` | yes |  |
+| `$email` | `string` | yes |  |
+| `$status` | `string` | yes |  |
+| `$consentText` | `?string` | no |  |
+
+Returns `EmailTrackingConsentItem`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Subscriptions/put_email_tracking_consent_api_v1_contacts__contact_id__email_tracking_consent_put)
 
 ## getContact
 
@@ -57,6 +98,8 @@ $result = $sendseven->subscriptions()->subscribeContact(contactId: 'contact_id',
 | `$optInWidgetId` | `?string` | no | Widget ID if subscribed via widget |
 | `$sendDoubleOptIn` | `?bool` | no | Send double opt-in confirmation |
 | `$channelMetadata` | `array<string, mixed>\|null` | no | Channel-specific metadata |
+| `$trackingConsent` | `?string` | no | Email open/click tracking consent of the contact's email address (one consent covers both). Omitted: unchanged. |
+| `$trackingConsentText` | `?string` | no | The consent text the contact agreed to (proof) |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `Subscription`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Subscriptions/subscribe_contact_api_v1_contacts__contact_id__subscriptions_post)
@@ -77,7 +120,8 @@ $result = $sendseven->subscriptions()->unsubscribeContact(contactId: 'contact_id
 |---|---|---|---|
 | `$contactId` | `string` | yes |  |
 | `$subscriptionId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$reason` | `?string` | no | Reason for unsubscribing |
+| `$method` | `UnsubscribeMethod\|string\|null` | no | Method of unsubscription |
 
 Returns `UnsubscribeResponse`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Subscriptions/unsubscribe_contact_api_v1_contacts__contact_id__subscriptions__subscription_id__delete)
 

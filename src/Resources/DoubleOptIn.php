@@ -69,19 +69,22 @@ final readonly class DoubleOptIn
      *
      * @param  string  $email  Email address to resend confirmation to
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Double%20Opt-In/resend_confirmation_email_api_v1_double_opt_in_resend_post
      */
-    public function resendConfirmationEmail(string $email, ?string $idempotencyKey = null): void
+    public function resendConfirmationEmail(string $email, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/double-opt-in/resend',
             body: Payload::body(['email' => $email]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**

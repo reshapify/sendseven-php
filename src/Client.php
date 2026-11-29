@@ -43,6 +43,15 @@ final readonly class Client
     }
 
     /**
+     * A non-secret, deterministic hash for this client's token, base URI and
+     * tenant scope — safe to include in cache keys.
+     */
+    public function fingerprint(): string
+    {
+        return $this->connector->fingerprint();
+    }
+
+    /**
      * What this token can do: its tenant, the plan's features and its scopes.
      * Three requests; cache the result if you check it often.
      *

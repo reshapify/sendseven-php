@@ -58,7 +58,8 @@ final readonly class TenantEmailSettings
      * Update tenant email settings.
      *
      * Partial update - only provided fields are changed. Validates from_email fields against sendable
-     * domains if provided.
+     * domains if provided. tracking_mode accepts always | consent | never | null (null = automatic by
+     * country).
      *
      * Database: SHARD (email_settings table)
      *
@@ -79,6 +80,7 @@ final readonly class TenantEmailSettings
      * @param  ?string  $complianceFooterHtml  HTML compliance footer appended to emails
      * @param  ?bool  $trackOpensDefault  Default OPEN tracking for new campaigns
      * @param  ?bool  $trackClicksDefault  Default CLICK tracking for new campaigns
+     * @param  ?string  $trackingMode  Email open/click tracking mode: `always`, `consent` (only recipients who gave tracking consent are tracked) or `never`. Null = automatic: `consent` when the workspace country is in the EEA, UK or Switzerland (or unknown), otherwise `always`.
      *
      * @throws ApiException
      *
@@ -100,6 +102,7 @@ final readonly class TenantEmailSettings
         ?string $complianceFooterHtml = null,
         ?bool $trackOpensDefault = null,
         ?bool $trackClicksDefault = null,
+        ?string $trackingMode = null,
     ): TenantEmailSettingsResponse {
         $response = $this->connector->send(new Request(
             Method::Put,
@@ -120,6 +123,7 @@ final readonly class TenantEmailSettings
                 'compliance_footer_html' => $complianceFooterHtml,
                 'track_opens_default' => $trackOpensDefault,
                 'track_clicks_default' => $trackClicksDefault,
+                'tracking_mode' => $trackingMode,
             ]),
         ));
 

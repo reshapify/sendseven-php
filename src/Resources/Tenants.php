@@ -38,16 +38,20 @@ final readonly class Tenants
      *
      * Scopes: settings:update.
      *
+     * @return array<array-key, mixed>
+     *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Tenants/delete_business_hours_api_v1_settings_business_hours_delete
      */
-    public function deleteBusinessHours(): void
+    public function deleteBusinessHours(): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/settings/business-hours',
         ));
+
+        return $response->data();
     }
 
     /**

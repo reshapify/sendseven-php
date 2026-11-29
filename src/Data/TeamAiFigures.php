@@ -10,18 +10,19 @@ namespace Reshapify\SendSeven\Data;
 use Reshapify\SendSeven\Support\Attributes;
 
 /**
- * AlphanumericSenderResponse from the SendSeven API.
+ * TeamAiFigures from the SendSeven API.
  *
- * @see https://api.sendseven.com/api/v1/docs (schema AlphanumericSenderResponse)
+ * @see https://api.sendseven.com/api/v1/docs (schema TeamAIFigures)
  */
-final readonly class AlphanumericSender extends Data
+final readonly class TeamAiFigures extends Data
 {
     /**
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
-        public string $channelId,
-        public string $senderId,
+        public int $suggestionsRequested,
+        public int $suggestionsAccepted,
+        public int $suggestionsSent,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -30,13 +31,14 @@ final readonly class AlphanumericSender extends Data
     /**
      * @param  array<array-key, mixed>  $data
      */
-    public static function fromArray(array $data, string $path = 'alphanumericSender'): self
+    public static function fromArray(array $data, string $path = 'teamAiFigures'): self
     {
         $attributes = new Attributes($data, $path);
 
         return new self(
-            channelId: $attributes->string('channel_id'),
-            senderId: $attributes->string('sender_id'),
+            suggestionsRequested: $attributes->int('suggestions_requested'),
+            suggestionsAccepted: $attributes->int('suggestions_accepted'),
+            suggestionsSent: $attributes->int('suggestions_sent'),
             raw: $data,
         );
     }

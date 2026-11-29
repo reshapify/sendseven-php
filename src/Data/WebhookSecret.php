@@ -18,11 +18,13 @@ final readonly class WebhookSecret extends Data
 {
     /**
      * @param  string  $secretKey  HMAC-SHA256 signing key. Store securely - shown only once!
+     * @param  ?string  $authorizationHeader  Full Authorization header value ('Bearer <token>') generated for this endpoint. Present only on the create call that set generate_authorization_token=true; shown only once.
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
         public string $webhookId,
         public string $secretKey,
+        public ?string $authorizationHeader,
         public ?string $message,
         array $raw = [],
     ) {
@@ -39,6 +41,7 @@ final readonly class WebhookSecret extends Data
         return new self(
             webhookId: $attributes->string('webhook_id'),
             secretKey: $attributes->string('secret_key'),
+            authorizationHeader: $attributes->nullableString('authorization_header'),
             message: $attributes->nullableString('message'),
             raw: $data,
         );

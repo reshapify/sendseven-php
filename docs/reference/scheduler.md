@@ -106,7 +106,7 @@ Soft-delete a scheduled rule (sets status to archived and clears next_evaluation
 Idempotent.
 
 ```php
-$sendseven->scheduler()->deleteScheduledRule(ruleId: 'rule_id');
+$result = $sendseven->scheduler()->deleteScheduledRule(ruleId: 'rule_id');
 ```
 
 - Scopes: `scheduler:write`
@@ -115,7 +115,7 @@ $sendseven->scheduler()->deleteScheduledRule(ruleId: 'rule_id');
 |---|---|---|---|
 | `$ruleId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Scheduler/delete_scheduled_rule_api_v1_scheduler_rules__rule_id__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Scheduler/delete_scheduled_rule_api_v1_scheduler_rules__rule_id__delete)
 
 ## getScheduledRule
 
@@ -287,7 +287,7 @@ Cancel a scheduled send (soft-cancel — sets status to canceled).
 Idempotent: cancelling an already-cancelled / completed / failed send returns the same shape rather than 404. The row is preserved for audit.
 
 ```php
-$sendseven->scheduler()->cancelScheduledSend(sendId: 'send_id');
+$result = $sendseven->scheduler()->cancelScheduledSend(sendId: 'send_id');
 ```
 
 - Scopes: `scheduler:write`
@@ -296,7 +296,7 @@ $sendseven->scheduler()->cancelScheduledSend(sendId: 'send_id');
 |---|---|---|---|
 | `$sendId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Scheduler/cancel_scheduled_send_api_v1_scheduler_sends__send_id__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Scheduler/cancel_scheduled_send_api_v1_scheduler_sends__send_id__delete)
 
 ## getScheduledSend
 

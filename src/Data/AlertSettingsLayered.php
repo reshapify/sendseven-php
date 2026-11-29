@@ -30,6 +30,7 @@ final readonly class AlertSettingsLayered extends Data
         public ?bool $paidChannelsAvailable,
         public ?string $paidChannelsReason,
         public array $smsAllowedCountries,
+        public ?bool $canManageAccount,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -51,6 +52,7 @@ final readonly class AlertSettingsLayered extends Data
             paidChannelsAvailable: $attributes->nullableBool('paid_channels_available'),
             paidChannelsReason: $attributes->nullableString('paid_channels_reason'),
             smsAllowedCountries: $attributes->strings('sms_allowed_countries'),
+            canManageAccount: $attributes->nullableBool('can_manage_account'),
             raw: $data,
         );
     }

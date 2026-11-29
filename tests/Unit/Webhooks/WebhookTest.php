@@ -197,11 +197,11 @@ describe('documented events', function (): void {
     });
 
     it('keeps events it has no class for, including ones SendSeven adds later', function (): void {
-        $known = Webhook::parse('{"id":"e1","type":"link.clicked","data":{"url":"https://x.test"}}');
+        $known = Webhook::parse('{"id":"e1","type":"contact.subscribed","data":{"list_id":"lst_1"}}');
         $new = Webhook::parse('{"id":"e2","type":"payment.captured","data":{"amount":5}}');
 
         expect($known)->toBeInstanceOf(UnknownEvent::class)
-            ->and($known->type)->toBe(EventType::LinkClicked)
+            ->and($known->type)->toBe(EventType::ContactSubscribed)
             ->and($new->typeName())->toBe('payment.captured')
             ->and($new->data)->toBe(['amount' => 5]);
     });

@@ -35,6 +35,7 @@ final readonly class MediaGalleryAsset extends Data
      * @param  ?bool  $isFavorite  Whether the asset is marked as a favorite by the tenant
      * @param  DateTimeImmutable  $createdAt  When the asset was saved to the gallery
      * @param  ?DateTimeImmutable  $lastUsedAt  Last outbound reuse; null if never reused
+     * @param  ?bool  $deduplicated  True when a create/upload matched a file already in this workspace's gallery (same bytes) and the existing asset was returned instead of a new one. Always false on list/get/update responses.
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -51,6 +52,7 @@ final readonly class MediaGalleryAsset extends Data
         public ?bool $isFavorite,
         public DateTimeImmutable $createdAt,
         public ?DateTimeImmutable $lastUsedAt,
+        public ?bool $deduplicated,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -77,6 +79,7 @@ final readonly class MediaGalleryAsset extends Data
             isFavorite: $attributes->nullableBool('is_favorite'),
             createdAt: $attributes->dateTime('created_at'),
             lastUsedAt: $attributes->nullableDateTime('last_used_at'),
+            deduplicated: $attributes->nullableBool('deduplicated'),
             raw: $data,
         );
     }

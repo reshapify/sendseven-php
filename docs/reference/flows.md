@@ -89,6 +89,8 @@ List Flows. `GET /flows`
 
 List flows for the current tenant.
 
+Every item carries flow_type; filter with ?flow_type=.
+
 ```php
 $result = $sendseven->flows()->list();
 ```
@@ -100,6 +102,7 @@ $result = $sendseven->flows()->list();
 | `$status` | `FlowStatus\|string\|null` | no | Filter by status (draft, published, paused, archived). |
 | `$name` | `?string` | no | Case-insensitive substring filter on flow name. |
 | `$manuallyTriggerable` | `?bool` | no | When True, return only flows that operators can manually start from the picker (flows.manually_triggerable = TRUE). When omitted/None the flows index page returns all flows without silent filtering. |
+| `$flowType` | `?string` | no | Only flows of this type: messenger, email or both. Omitted = all types. |
 | `$page` | `?int` | no |  |
 | `$pageSize` | `?int` | no |  |
 
@@ -123,6 +126,7 @@ $result = $sendseven->flows()->create(name: 'name', definition: []);
 |---|---|---|---|
 | `$name` | `string` | yes |  |
 | `$definition` | `array<string, mixed>` | yes | The full flow graph: trigger + nodes[] + edges[] + entry_node_id. See fl01_create_flows.py migration docstring for the locked JSON shape. Hard-capped at 256 KB JSON-encoded; validated against the structural rules in FlowDefinitionValidator. |
+| `$flowType` | `?string` | no | What kind of conversations the flow works with. messenger (default, every flow created before email flows) = chat channels (WhatsApp, Telegram, SMS, Messenger, Instagram, Live Chat, RCS); email = email conversations (email triggers, no buttons / wait-for-reply / AI nodes); both = fixed-recipient automations (conversation- and contact-level triggers, internal nodes, send nodes only with recipient.mode = contact). Set on create and IMMUTABLE afterwards (duplicate copies it). |
 | `$description` | `?string` | no |  |
 | `$reEntryPolicy` | `?string` | no | How to behave when the same contact is triggered again while a run is already in flight. MVP only enforces block (ignore the new trigger). restart and parallel are scaffolded for Phase 3 UX. |
 | `$defaultLanguage` | `?string` | no | Per-flow fallback language used by the runtime when a contact has no resolvable locale. If omitted it defaults to the workspace language, else the creating user's app language, else 'en' (unsupported stored values are skipped). Must be one of the curated ~40 SUPPORTED_TRANSLATION_LOCALES. |
@@ -133,6 +137,7 @@ $result = $sendseven->flows()->create(name: 'name', definition: []);
 | `$defaultChannelChain` | `list<array<string, mixed>>\|null` | no | Flow-level channel fallback chain — May 2026 this is the SINGLE source of truth for channel order (per-node channel_chain has been removed; node configs only carry content). Bare channel-type strings (["whatsapp", "live_chat"]) OR {channel_type, channel_id?} objects pinning a specific Channel row. When omitted / NULL on create, the server seeds from the tenant's active channels in a sensible order. A flow with any send/choice/collect_input node MUST have a non-empty chain to validate. |
 | `$stopOnAgentReply` | `?bool` | no | When True (the default), the flow engine terminates any active run for the contact + conversation the moment a human agent sends an outbound message. Bot replies and flow-Send messages do NOT trip the hook — only operator-authored outbound messages do. Set to False for long-running drips whose cadence should be independent of agent activity. |
 | `$agentWhileRunning` | `?string` | no | What a conversational AI agent does in a conversation while a run of this flow is active there. inherit (default) uses the agent's own flow_running_behavior; pause keeps the agent silent until the run ends; stop turns the agent off for that conversation when the run starts; keep lets the agent keep answering. The message that started the run is never answered by the agent in any mode. Omitted or null on create = inherit. |
+| `$agentReplyToTrigger` | `?string` | no | Whether a conversational AI agent may answer the inbound message that started a run of this flow. auto: the agent replies only if the flow does not handle the message itself before it first waits (no message sent, no reply wait, no Run agent step, no Start flow step); always: the agent always replies; never: the agent never replies to that message. An agent_reply_allow / agent_reply_silence node reached before the flow first waits overrides this setting. Flows created before this setting existed read as never; new flows default to auto. Independent of agent_while_running, which governs later messages (a stop there still turns the agent off). Omitted or null on create = auto. |
 | `$stopOnConversationClosed` | `?bool` | no | When True (the default), the flow engine terminates any active run scoped to the conversation the moment that conversation is closed. Only runs whose recorded context.conversation_id matches the closed conversation are canceled — flows without a recorded conversation are left untouched. Set to False for long-running re-engagement drips that intentionally outlive the original conversation. |
 | `$priority` | `?int` | no | Trigger-arbitration priority among INBOUND-EVENT-triggered (entry) flows. LOWER = higher priority (evaluated FIRST). When multiple entry flows match the same inbound event they start in ascending-priority order. Default 0. Background flows (manual/api_event/schedule) ignore this field. |
 | `$exclusive` | `?bool` | no | When True, while a run of this entry-triggered flow is actively running on a conversation, NO other entry-triggered flow may start on that conversation (background manual/api/schedule flows are exempt). Default False preserves today's fire-all behaviour. |
@@ -252,7 +257,7 @@ List available flow templates (Phase 3 — May 2026).
 Templates ship pre-built flow definitions that exercise the new triggers (incoming_message, conversation_opened) and nodes (choice, branch, run_assistant, kb_query). The Flows Creator surfaces this gallery before opening an empty canvas.
 
 ```php
-$sendseven->flows()->listTemplates();
+$result = $sendseven->flows()->listTemplates();
 ```
 
 - Scopes: `flows:read`
@@ -261,7 +266,7 @@ $sendseven->flows()->listTemplates();
 |---|---|---|---|
 | `$language` | `?string` | no | ISO 639-1 language code (e.g. 'en', 'de', 'fr'). Currently advisory — copy is EN-only in this phase. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/list_flow_templates_api_v1_flows_templates_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/list_flow_templates_api_v1_flows_templates_get)
 
 ## getTemplate
 
@@ -270,7 +275,7 @@ Get Flow Template. `GET /flows/templates/{template_id}`
 Return one flow template including its full definition ready to drop into POST /flows (the FE typically prefills the create form with this).
 
 ```php
-$sendseven->flows()->getTemplate(templateId: 'template_id');
+$result = $sendseven->flows()->getTemplate(templateId: 'template_id');
 ```
 
 - Scopes: `flows:read`
@@ -280,7 +285,7 @@ $sendseven->flows()->getTemplate(templateId: 'template_id');
 | `$templateId` | `string` | yes |  |
 | `$language` | `?string` | no |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/get_flow_template_api_v1_flows_templates__template_id__get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/get_flow_template_api_v1_flows_templates__template_id__get)
 
 ## validate
 
@@ -301,6 +306,7 @@ $result = $sendseven->flows()->validate(definition: []);
 | `$definition` | `array<string, mixed>` | yes | The flow definition to check (trigger + nodes[] + edges[] + entry_node_id). Hard-capped at 256 KB JSON-encoded. |
 | `$defaultChannelChain` | `list<array<string, mixed>>\|null` | no | Flow-level channel chain, same shape as on POST /flows. Omitted: on a new flow the server default (all non-email channels) is assumed, exactly as create would seed it; with flow_id the flow's stored chain is used. |
 | `$flowId` | `?string` | no | Validate as an edit of this existing flow (PATCH checks). When the flow is live (published or paused) the full publish checks run too and a failure carries reason: live_flow_invalid, exactly like a live PATCH. |
+| `$flowType` | `?string` | no | Flow type to validate against (trigger + node gating). Omitted: the stored type of flow_id, else messenger. With flow_id a value different from the stored type returns 422 flow_type_immutable (the type cannot change). |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `FlowValidate`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/validate_flow_api_v1_flows_validate_post)
@@ -334,7 +340,7 @@ Soft-archive a flow.
 Sets status='archived'. Idempotent — archiving an already-archived flow returns the same shape rather than 404. Existing in-flight runs continue.
 
 ```php
-$sendseven->flows()->archive(flowId: 'flow_id');
+$result = $sendseven->flows()->archive(flowId: 'flow_id');
 ```
 
 - Scopes: `flows:write`
@@ -343,7 +349,7 @@ $sendseven->flows()->archive(flowId: 'flow_id');
 |---|---|---|---|
 | `$flowId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/archive_flow_api_v1_flows__flow_id__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/archive_flow_api_v1_flows__flow_id__delete)
 
 ## get
 
@@ -385,6 +391,7 @@ $result = $sendseven->flows()->update(flowId: 'flow_id');
 | `$name` | `?string` | no |  |
 | `$description` | `?string` | no |  |
 | `$definition` | `array<string, mixed>\|null` | no |  |
+| `$flowType` | `?string` | no | Immutable. May be sent (e.g. by clients that echo the whole flow) only when it EQUALS the stored value; a different value returns 422 flow_type_immutable. Never written. |
 | `$reEntryPolicy` | `?string` | no |  |
 | `$defaultLanguage` | `?string` | no | Per-flow fallback language (see CreateFlowRequest). Must be in the curated ~40 SUPPORTED_TRANSLATION_LOCALES. |
 | `$preferOriginatingChannel` | `?bool` | no | When True, outbound nodes attempt to send on the channel the contact originally entered the flow on, falling back to the node's channel_chain if that channel isn't allowed by the chain or the contact has no method for it. Defaults to True at the DB level. |
@@ -395,6 +402,7 @@ $result = $sendseven->flows()->update(flowId: 'flow_id');
 | `$defaultChannelChain` | `list<array<string, mixed>>\|null` | no | Flow-level fallback channel chain — see CreateFlowRequest. Omitting this field on PATCH preserves the existing value; send an explicit empty list to clear it back to "no default" (stored as the empty list, not NULL, when explicitly cleared). |
 | `$stopOnAgentReply` | `?bool` | no | When True (the default for new flows), the flow engine terminates any active run for the contact + conversation the moment a human agent sends an outbound message. Omit on PATCH to preserve the current setting. |
 | `$agentWhileRunning` | `?string` | no | What a conversational AI agent does in a conversation while a run of this flow is active there. inherit (default) uses the agent's own flow_running_behavior; pause keeps the agent silent until the run ends; stop turns the agent off for that conversation when the run starts; keep lets the agent keep answering. The message that started the run is never answered by the agent in any mode. Omit on PATCH to preserve the current setting; inherit (or an explicit null) resets it to the agent's setting. |
+| `$agentReplyToTrigger` | `?string` | no | Whether a conversational AI agent may answer the inbound message that started a run of this flow. auto: the agent replies only if the flow does not handle the message itself before it first waits (no message sent, no reply wait, no Run agent step, no Start flow step); always: the agent always replies; never: the agent never replies to that message. An agent_reply_allow / agent_reply_silence node reached before the flow first waits overrides this setting. Flows created before this setting existed read as never; new flows default to auto. Independent of agent_while_running, which governs later messages (a stop there still turns the agent off). Omit on PATCH to preserve the current setting. |
 | `$stopOnConversationClosed` | `?bool` | no | When True (the default for new flows), the flow engine terminates any active run scoped to the conversation the moment that conversation is closed. Omit on PATCH to preserve the current setting. |
 | `$priority` | `?int` | no | Trigger-arbitration priority among entry flows (LOWER = higher priority, evaluated first). Omit on PATCH to preserve the current value. The bulk reorder endpoint writes this field. |
 | `$exclusive` | `?bool` | no | When True, a running run of this entry flow blocks all OTHER entry flows from starting on the same conversation. Omit on PATCH to preserve the current value. |
@@ -403,6 +411,7 @@ $result = $sendseven->flows()->update(flowId: 'flow_id');
 | `$version` | `?int` | no |  |
 | `$revisionSource` | `?string` | no | Version history attribution (optional): canvas \| json \| ai_assistant. Defaults to canvas for a signed-in user. API keys and OAuth apps are always recorded as api. |
 | `$revisionSummary` | `?string` | no | Optional note stored on the version history entry (max 500 characters, plain text). |
+| `$ifMatch` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `AppSchemasFlowSchemaFlow`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/update_flow_api_v1_flows__flow_id__patch)
@@ -424,7 +433,8 @@ $result = $sendseven->flows()->duplicate(flowId: 'flow_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$flowId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$name` | `?string` | no |  |
+| `$definition` | `array<string, mixed>\|null` | no | Optional (Nov 2026, "save as copy"): use this definition for the copy instead of the source flow's. Every other setting is copied from the source. Only the draft save checks apply, so a definition that would fail publishing is still saved; node ids are regenerated. Hard-capped at 256 KB JSON-encoded. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `AppSchemasFlowSchemaFlow`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/duplicate_flow_api_v1_flows__flow_id__duplicate_post)
@@ -458,7 +468,7 @@ Release Flow Edit Lease. `DELETE /flows/{flow_id}/edit-lease`
 Release your session's lease. Idempotent; never releases another session's lease.
 
 ```php
-$sendseven->flows()->releaseEditLease(flowId: 'flow_id', sessionId: 'session_id');
+$result = $sendseven->flows()->releaseEditLease(flowId: 'flow_id', sessionId: 'session_id');
 ```
 
 - Scopes: `flows:write`
@@ -468,7 +478,7 @@ $sendseven->flows()->releaseEditLease(flowId: 'flow_id', sessionId: 'session_id'
 | `$flowId` | `string` | yes |  |
 | `$sessionId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/release_flow_edit_lease_api_v1_flows__flow_id__edit_lease_delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/release_flow_edit_lease_api_v1_flows__flow_id__edit_lease_delete)
 
 ## getEditLease
 
@@ -516,7 +526,7 @@ Request Flow Edit Lease. `POST /flows/{flow_id}/edit-lease/request`
 "Ask to edit": the holder gets the WebSocket event flow.edit_requested. Returns 202 {success, notified, lease}; notified is false when nobody else holds the lease. One request per 30 seconds per flow (429 with Retry-After).
 
 ```php
-$sendseven->flows()->requestEditLease(flowId: 'flow_id', sessionId: 'session_id');
+$result = $sendseven->flows()->requestEditLease(flowId: 'flow_id', sessionId: 'session_id');
 ```
 
 - Scopes: `flows:write`
@@ -527,7 +537,7 @@ $sendseven->flows()->requestEditLease(flowId: 'flow_id', sessionId: 'session_id'
 | `$sessionId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/request_flow_edit_lease_api_v1_flows__flow_id__edit_lease_request_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/request_flow_edit_lease_api_v1_flows__flow_id__edit_lease_request_post)
 
 ## takeOverEditLease
 
@@ -757,7 +767,7 @@ Permanently delete a flow — irreversible, destroys run history.
 Distinct from DELETE /flows/{id}, which soft-archives (reversible via POST /flows/{id}/unarchive). This endpoint removes the flows row AND every child row: flow_runs, flow_run_steps, flow_run_waits. No FK cascades exist on the flow tables, so the service deletes children explicitly inside one transaction. Keyword-bot wiring that pointed at the flow is detached (set to NULL) rather than deleted. Conversation messages and tracked_links produced by the flow are KEPT — they are real history and their flow attribution readers are already best-effort.
 
 ```php
-$sendseven->flows()->deletePermanently(flowId: 'flow_id');
+$result = $sendseven->flows()->deletePermanently(flowId: 'flow_id');
 ```
 
 - Scopes: `flows:write`
@@ -766,7 +776,7 @@ $sendseven->flows()->deletePermanently(flowId: 'flow_id');
 |---|---|---|---|
 | `$flowId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/delete_flow_permanently_api_v1_flows__flow_id__permanent_delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/delete_flow_permanently_api_v1_flows__flow_id__permanent_delete)
 
 ## publish
 
@@ -806,7 +816,7 @@ $result = $sendseven->flows()->resumeAutoPause(flowId: 'flow_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$flowId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$resumeContacts` | `?bool` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `AppSchemasFlowSchemaFlow`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/resume_flow_auto_pause_api_v1_flows__flow_id__resume_auto_pause_post)
@@ -1086,7 +1096,7 @@ End Test Run. `DELETE /flows/{flow_id}/test-run/{run_id}`
 End the calling user's test runs of this flow (every active test run of the caller on this flow is ended, whatever run_id is sent).
 
 ```php
-$sendseven->flows()->endTestRun(flowId: 'flow_id', runId: 'run_id');
+$result = $sendseven->flows()->endTestRun(flowId: 'flow_id', runId: 'run_id');
 ```
 
 - Scopes: `flows:write`
@@ -1096,7 +1106,7 @@ $sendseven->flows()->endTestRun(flowId: 'flow_id', runId: 'run_id');
 | `$flowId` | `string` | yes |  |
 | `$runId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/end_test_run_api_v1_flows__flow_id__test_run__run_id__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/end_test_run_api_v1_flows__flow_id__test_run__run_id__delete)
 
 ## sendTestInbound
 
@@ -1107,7 +1117,7 @@ Simulate an inbound message for a flow test run.
 Body {text?, attachment_ids?}: at least one is required (422 test_inbound_empty). attachment_ids (max 5) must be tenant attachments from POST /attachments/upload; a foreign or unknown id returns 422 test_inbound_attachment_invalid and nothing is sent. An unknown / non-test run stays 404.
 
 ```php
-$sendseven->flows()->sendTestInbound(flowId: 'flow_id', runId: 'run_id');
+$result = $sendseven->flows()->sendTestInbound(flowId: 'flow_id', runId: 'run_id');
 ```
 
 - Scopes: `flows:write`
@@ -1120,7 +1130,7 @@ $sendseven->flows()->sendTestInbound(flowId: 'flow_id', runId: 'run_id');
 | `$attachmentIds` | `list<string>\|null` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/send_test_inbound_api_v1_flows__flow_id__test_run__run_id__inbound_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/send_test_inbound_api_v1_flows__flow_id__test_run__run_id__inbound_post)
 
 ## restartTestRun
 
@@ -1153,7 +1163,7 @@ Get Test Run Trace. `GET /flows/{flow_id}/test-run/{run_id}/trace`
 Return the ordered execution trace (steps with inputs, outputs and simulated flags) of a flow test run.
 
 ```php
-$sendseven->flows()->getTestRunTrace(flowId: 'flow_id', runId: 'run_id');
+$result = $sendseven->flows()->getTestRunTrace(flowId: 'flow_id', runId: 'run_id');
 ```
 
 - Scopes: `flows:write`
@@ -1163,7 +1173,7 @@ $sendseven->flows()->getTestRunTrace(flowId: 'flow_id', runId: 'run_id');
 | `$flowId` | `string` | yes |  |
 | `$runId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/get_test_run_trace_api_v1_flows__flow_id__test_run__run_id__trace_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Flows/get_test_run_trace_api_v1_flows__flow_id__test_run__run_id__trace_get)
 
 ## unarchive
 

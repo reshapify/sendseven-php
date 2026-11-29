@@ -17,7 +17,7 @@ use Reshapify\SendSeven\Support\Attributes;
 final readonly class InteractiveListSection extends Data
 {
     /**
-     * @param  string  $title  Section title
+     * @param  string  $title  Section title (max 24 chars; longer only with a {{variable}}, truncated at send)
      * @param  list<InteractiveListRow>  $rows  Rows in this section (1-10)
      * @param  array<array-key, mixed>  $raw
      */

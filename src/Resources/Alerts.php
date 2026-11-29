@@ -36,6 +36,9 @@ final readonly class Alerts
      *
      * All three config layers + every destination visible to this tenant.
      *
+     * can_manage_account = the caller is a billing-account owner/admin and may change account-wide
+     * rows (e.g. the account-scope Slack install).
+     *
      * Scopes: alerts:read.
      *
      * @throws ApiException
@@ -132,25 +135,35 @@ final readonly class Alerts
     /**
      * Delete Alert Destination.
      *
-     * Scopes: alerts:update.
+     * Delete a destination. A LEGACY Slack webhook row (no slack_connection_id) is an app install: it
+     * also needs settings:admin (prefer DELETE /integrations/slack/connections/{id}, which also
+     * uninstalls the app). Bot-channel rows need only alerts:update.
      *
+     * Scopes: alerts:update, settings:admin.
+     *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Alerts/delete_alert_destination_api_v1_alert_settings_destinations__destination_id__delete
      */
-    public function deleteDestination(string $destinationId): void
+    public function deleteDestination(string $destinationId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/alert-settings/destinations/'.Payload::segment($destinationId),
         ));
+
+        return $response->data();
     }
 
     /**
      * Update Alert Destination.
      *
-     * Scopes: alerts:update.
+     * Update a destination. Switching a Slack row back ON also needs settings:admin (re-binding Slack
+     * is admin-only); switching off never.
+     *
+     * Scopes: alerts:update, settings:admin.
      *
      * @param  array<string, mixed>|null  $config
      *
@@ -185,18 +198,21 @@ final readonly class Alerts
      * Scopes: alerts:update.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Alerts/send_destination_verification_api_v1_alert_settings_destinations__destination_id__send_verification_post
      */
-    public function sendDestinationVerification(string $destinationId, ?string $idempotencyKey = null): void
+    public function sendDestinationVerification(string $destinationId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/alert-settings/destinations/'.Payload::segment($destinationId).'/send-verification',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -205,19 +221,22 @@ final readonly class Alerts
      * Scopes: alerts:update.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Alerts/verify_destination_api_v1_alert_settings_destinations__destination_id__verify_post
      */
-    public function verifyDestination(string $destinationId, string $code, ?string $idempotencyKey = null): void
+    public function verifyDestination(string $destinationId, string $code, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/alert-settings/destinations/'.Payload::segment($destinationId).'/verify',
             body: Payload::body(['code' => $code]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -230,16 +249,20 @@ final readonly class Alerts
      *
      * Scopes: alerts:update.
      *
+     * @return array<array-key, mixed>
+     *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Alerts/delete_alert_settings_override_api_v1_alert_settings_override_delete
      */
-    public function deleteSettingsOverride(): void
+    public function deleteSettingsOverride(): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/alert-settings/override',
         ));
+
+        return $response->data();
     }
 
     /**

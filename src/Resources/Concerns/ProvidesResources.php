@@ -17,6 +17,7 @@ use Reshapify\SendSeven\Resources\ApiTokens;
 use Reshapify\SendSeven\Resources\Attachments;
 use Reshapify\SendSeven\Resources\AuditLog;
 use Reshapify\SendSeven\Resources\Automation;
+use Reshapify\SendSeven\Resources\Billing;
 use Reshapify\SendSeven\Resources\BounceHandling;
 use Reshapify\SendSeven\Resources\Campaigns;
 use Reshapify\SendSeven\Resources\CannedResponses;
@@ -66,6 +67,7 @@ use Reshapify\SendSeven\Resources\Messages;
 use Reshapify\SendSeven\Resources\Notes;
 use Reshapify\SendSeven\Resources\OAuth2Apps;
 use Reshapify\SendSeven\Resources\RcsWallet;
+use Reshapify\SendSeven\Resources\Reporting;
 use Reshapify\SendSeven\Resources\RolesPermissions;
 use Reshapify\SendSeven\Resources\SavedInteractiveMessages;
 use Reshapify\SendSeven\Resources\Scheduler;
@@ -73,6 +75,7 @@ use Reshapify\SendSeven\Resources\Sms;
 use Reshapify\SendSeven\Resources\SocialPosts;
 use Reshapify\SendSeven\Resources\Subscriptions;
 use Reshapify\SendSeven\Resources\Tags;
+use Reshapify\SendSeven\Resources\TeamChat;
 use Reshapify\SendSeven\Resources\TenantEmailSettings;
 use Reshapify\SendSeven\Resources\Tenants;
 use Reshapify\SendSeven\Resources\Unsubscribe;
@@ -141,7 +144,7 @@ trait ProvidesResources
     }
 
     /**
-     * Analytics (15 endpoints).
+     * Analytics (16 endpoints).
      */
     public function analytics(): Analytics
     {
@@ -173,6 +176,14 @@ trait ProvidesResources
     }
 
     /**
+     * Billing (4 endpoints).
+     */
+    public function billing(): Billing
+    {
+        return new Billing($this->connector);
+    }
+
+    /**
      * Bounce Handling (4 endpoints).
      */
     public function bounceHandling(): BounceHandling
@@ -189,7 +200,7 @@ trait ProvidesResources
     }
 
     /**
-     * Canned Responses (7 endpoints).
+     * Canned Responses (8 endpoints).
      */
     public function cannedResponses(): CannedResponses
     {
@@ -405,7 +416,7 @@ trait ProvidesResources
     }
 
     /**
-     * FAQ Management (17 endpoints).
+     * FAQ Management (23 endpoints).
      */
     public function faqManagement(): FaqManagement
     {
@@ -525,7 +536,7 @@ trait ProvidesResources
     }
 
     /**
-     * Media Gallery (7 endpoints).
+     * Media Gallery (8 endpoints).
      */
     public function mediaGallery(): MediaGallery
     {
@@ -565,6 +576,14 @@ trait ProvidesResources
     }
 
     /**
+     * Reporting (13 endpoints).
+     */
+    public function reporting(): Reporting
+    {
+        return new Reporting($this->connector);
+    }
+
+    /**
      * Roles & Permissions (17 endpoints).
      */
     public function rolesPermissions(): RolesPermissions
@@ -573,7 +592,7 @@ trait ProvidesResources
     }
 
     /**
-     * SMS (10 endpoints).
+     * SMS (7 endpoints).
      */
     public function sms(): Sms
     {
@@ -581,7 +600,7 @@ trait ProvidesResources
     }
 
     /**
-     * Saved Interactive Messages (8 endpoints).
+     * Saved Interactive Messages (9 endpoints).
      */
     public function savedInteractiveMessages(): SavedInteractiveMessages
     {
@@ -605,7 +624,7 @@ trait ProvidesResources
     }
 
     /**
-     * Subscriptions (7 endpoints).
+     * Subscriptions (9 endpoints).
      */
     public function subscriptions(): Subscriptions
     {
@@ -618,6 +637,14 @@ trait ProvidesResources
     public function tags(): Tags
     {
         return new Tags($this->connector);
+    }
+
+    /**
+     * Team Chat (2 endpoints).
+     */
+    public function teamChat(): TeamChat
+    {
+        return new TeamChat($this->connector);
     }
 
     /**
@@ -653,7 +680,7 @@ trait ProvidesResources
     }
 
     /**
-     * Users (33 endpoints).
+     * Users (34 endpoints).
      */
     public function users(): Users
     {

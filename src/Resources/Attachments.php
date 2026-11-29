@@ -17,6 +17,7 @@ use Reshapify\SendSeven\Http\Connector;
 use Reshapify\SendSeven\Http\FilePart;
 use Reshapify\SendSeven\Http\Method;
 use Reshapify\SendSeven\Http\Request;
+use Reshapify\SendSeven\Http\Response;
 use Reshapify\SendSeven\Support\Payload;
 
 /**
@@ -175,9 +176,9 @@ final readonly class Attachments
      *
      * @see https://api.sendseven.com/api/v1/docs#/Attachments/download_attachment_api_v1_attachments__attachment_id__download_get
      */
-    public function download(string $attachmentId, ?string $disposition = null): void
+    public function download(string $attachmentId, ?string $disposition = null): Response
     {
-        $this->connector->send(new Request(
+        return $this->connector->send(new Request(
             Method::Get,
             '/attachments/'.Payload::segment($attachmentId).'/download',
             query: Payload::query(['disposition' => $disposition]),

@@ -21,8 +21,8 @@
                 "quality_rating": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "Meta's quality rating: GREEN, YELLOW, RED, or UNKNOWN for a new number."},
                 "throughput_level": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "STANDARD or HIGH."},
                 "phone_status": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "Meta's status for the number, e.g. CONNECTED, FLAGGED, RESTRICTED, BANNED."},
-                "refreshed_at": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "When SendSeven last read it from Meta."},
-                "last_checked_at": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+                "refreshed_at": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}], "description": "When SendSeven last read it from Meta."},
+                "last_checked_at": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
                 "stale": {"type": "boolean", "description": "True when Meta couldn't be reached and this is the last known value."},
                 "supported": {"type": "boolean", "description": "False for channels without a sending limit."},
                 "error": {"anyOf": [{"type": "string"}, {"type": "null"}]}

@@ -30,6 +30,7 @@ final readonly class EmailCampaign extends Data
      * @param  list<string>  $subscriptionCategories
      * @param  list<string>  $listIds  List IDs targeted by this campaign
      * @param  array<array-key, mixed>  $audienceConditions  Audience Builder condition tree; null = the campaign targets its saved lists
+     * @param  ?string  $trackingModeOverride  Tracking consent mode for this campaign: `always`, `consent` (only recipients with tracking consent get the open pixel and tracked links) or `never`. Null = use the workspace setting. Resolved per recipient when the email is sent.
      * @param  ?int  $failedCount  Number of recipients whose send permanently failed
      * @param  ?int  $recipientCount  Estimated recipients (draft/scheduled) or actual sent count
      * @param  ?string  $timezone  IANA timezone for scheduled_at display (e.g. 'Europe/Berlin')
@@ -57,6 +58,7 @@ final readonly class EmailCampaign extends Data
         public ?bool $personalizationEnabled,
         public ?bool $trackingEnabled,
         public ?bool $trackClicks,
+        public ?string $trackingModeOverride,
         public ?int $sentCount,
         public ?int $deliveredCount,
         public ?int $openedCount,
@@ -107,6 +109,7 @@ final readonly class EmailCampaign extends Data
             personalizationEnabled: $attributes->nullableBool('personalization_enabled'),
             trackingEnabled: $attributes->nullableBool('tracking_enabled'),
             trackClicks: $attributes->nullableBool('track_clicks'),
+            trackingModeOverride: $attributes->nullableString('tracking_mode_override'),
             sentCount: $attributes->nullableInt('sent_count'),
             deliveredCount: $attributes->nullableInt('delivered_count'),
             openedCount: $attributes->nullableInt('opened_count'),

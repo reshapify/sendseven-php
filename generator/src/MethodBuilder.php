@@ -42,9 +42,10 @@ final readonly class MethodBuilder
         $used = [];
         $add = function (string $wire, string $in, PhpType $type, bool $required, string $description) use (&$parameters, &$used): void {
             $variable = Naming::variable($wire);
+            $suffix = Naming::studly($in);
 
             while (isset($used[$variable])) {
-                $variable .= ucfirst($in);
+                $variable .= $suffix;
             }
 
             $used[$variable] = true;
@@ -70,26 +71,39 @@ final readonly class MethodBuilder
 
         if ($body !== null) {
             [$contentType, $schema] = $body;
-            [, $resolved] = $this->spec->resolve($schema);
+            [$unwrapped, $bodyNullable] = $this->types->unwrapNullable($schema);
+            [, $resolved] = $this->spec->resolve($unwrapped);
             $in = $contentType === 'multipart/form-data' ? 'multipart' : 'body';
+            $bodyRequired = $operation->requestBodyRequired() && ! $bodyNullable;
 
             if ($this->types->isObject($resolved)) {
                 $required = is_array($resolved['required'] ?? null) ? $resolved['required'] : [];
 
                 foreach ($resolved['properties'] as $field => $property) {
-                    $isRequired = in_array($field, $required, true) && $operation->requestBodyRequired();
+                    $isRequired = in_array($field, $required, true) && $bodyRequired;
                     $type = $this->types->parameter(is_array($property) ? $property : [], $isRequired);
                     $add((string) $field, $in, $type, $isRequired, $type->description);
                 }
             } else {
-                $type = $this->types->parameter($schema, $operation->requestBodyRequired());
-                $add('body', 'raw-body', $type, $operation->requestBodyRequired(), 'The request body');
+                $type = $this->types->parameter($schema, $bodyRequired);
+                $add('body', 'raw-body', $type, $bodyRequired, 'The request body');
             }
         }
 
         foreach ($operation->parameters('query') as $parameter) {
             $required = ($parameter['required'] ?? false) === true;
             $add((string) $parameter['name'], 'query', $this->types->parameter($parameter['schema'] ?? [], $required), $required, (string) ($parameter['description'] ?? ''));
+        }
+
+        foreach ($operation->parameters('header') as $parameter) {
+            $wireName = (string) $parameter['name'];
+
+            if (strcasecmp($wireName, 'Idempotency-Key') === 0 && in_array($operation->method, ['post', 'patch'], true)) {
+                continue;
+            }
+
+            $required = ($parameter['required'] ?? false) === true;
+            $add($wireName, 'header', $this->types->parameter($parameter['schema'] ?? ['type' => 'string'], $required), $required, (string) ($parameter['description'] ?? ''));
         }
 
         if (in_array($operation->method, ['post', 'patch'], true)) {
@@ -107,10 +121,18 @@ final readonly class MethodBuilder
      */
     private function returnType(Operation $operation): array
     {
+        if ($operation->isBinaryDownload()) {
+            return ['response', null];
+        }
+
         $schema = $operation->responseSchema();
 
         if ($schema === null) {
             return ['void', null];
+        }
+
+        if ($schema === []) {
+            return ['array', null];
         }
 
         [$name, $resolved] = $this->spec->resolve($schema);

@@ -112,6 +112,7 @@ final readonly class EmailIntegrations
         CreatableEmailIntegrationType|string $integrationType,
         ?array $smtpConfig = null,
         ?array $imapConfig = null,
+        ?string $adoptChannelId = null,
         ?string $proxyForwardTo = null,
         ?string $outboundMailboxId = null,
         ?string $outboundProviderId = null,
@@ -134,6 +135,7 @@ final readonly class EmailIntegrations
                 'integration_type' => $integrationType,
                 'smtp_config' => $smtpConfig,
                 'imap_config' => $imapConfig,
+                'adopt_channel_id' => $adoptChannelId,
                 'proxy_forward_to' => $proxyForwardTo,
                 'outbound_mailbox_id' => $outboundMailboxId,
                 'outbound_provider_id' => $outboundProviderId,
@@ -1042,17 +1044,20 @@ final readonly class EmailIntegrations
      *
      * Scopes: email_integrations:update.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Email%20Integrations/remove_gmail_alias_api_v1_email_integrations__integration_id__aliases__alias_email__delete
      */
-    public function removeGmailAlias(string $integrationId, string $aliasEmail): void
+    public function removeGmailAlias(string $integrationId, string $aliasEmail): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/email-integrations/'.Payload::segment($integrationId).'/aliases/'.Payload::segment($aliasEmail),
         ));
+
+        return $response->data();
     }
 
     /**

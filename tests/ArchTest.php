@@ -21,6 +21,7 @@ arch('concrete classes are final')
     ->ignoring([
         Reshapify\SendSeven\Data\Data::class,
         Reshapify\SendSeven\Exceptions\ApiException::class,
+        Reshapify\SendSeven\Exceptions\PermissionDenied::class,
         Reshapify\SendSeven\Webhooks\Events\Event::class,
     ]);
 

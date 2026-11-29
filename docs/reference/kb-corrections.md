@@ -137,7 +137,8 @@ $result = $sendseven->kbCorrections()->approve(correctionId: 'correction_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$correctionId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$changeIndexes` | `list<int>\|null` | no | Subset of proposed_changes to apply (0-based). Omit to apply all. |
+| `$editedChanges` | `list<array<string, mixed>>\|null` | no | Approve with the reviewer's own wording. Only update_entry / create_entry changes can be edited; an edited index must be selected (inside change_indexes, or change_indexes omitted). The original analyzer text is kept as original_proposed_text. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `KbCorrection`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Corrections/approve_kb_correction_api_v1_kb_corrections__correction_id__approve_post)
@@ -159,7 +160,7 @@ $result = $sendseven->kbCorrections()->reject(correctionId: 'correction_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$correctionId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$reason` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `KbCorrection`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Corrections/reject_kb_correction_api_v1_kb_corrections__correction_id__reject_post)

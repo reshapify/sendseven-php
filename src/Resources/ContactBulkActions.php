@@ -40,18 +40,21 @@ final readonly class ContactBulkActions
      *
      * @param  ?int  $page  Page number (1-indexed)
      * @param  ?int  $pageSize  Items per page (max 100)
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Contact%20Bulk%20Actions/list_bulk_actions_api_v1_contacts_bulk_actions_get
      */
-    public function list(?int $page = null, ?int $pageSize = null): void
+    public function list(?int $page = null, ?int $pageSize = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/contacts/bulk-actions',
             query: Payload::query(['page' => $page, 'page_size' => $pageSize]),
         ));
+
+        return $response->data();
     }
 
     /**

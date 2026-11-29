@@ -54,22 +54,37 @@ final class Factory
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'token' => $this->token === null ? null : '[redacted]',
+            'baseUri' => $this->baseUri,
+            'tenantId' => $this->tenantId,
+            'automaticIdempotencyKeys' => $this->automaticIdempotencyKeys,
+        ];
+    }
+
+    /**
      * The API token (Settings → API Tokens in SendSeven). It belongs to one
      * tenant; everything the client does happens in that tenant unless
      * forTenant() says otherwise.
      */
     public function withToken(#[SensitiveParameter] string $token): self
     {
-        $this->token = $token;
+        $clone = clone $this;
+        $clone->token = $token;
 
-        return $this;
+        return $clone;
     }
 
     public function withBaseUri(string $baseUri): self
     {
-        $this->baseUri = $baseUri;
+        $clone = clone $this;
+        $clone->baseUri = $baseUri;
 
-        return $this;
+        return $clone;
     }
 
     /**
@@ -78,9 +93,10 @@ final class Factory
      */
     public function withTenant(?string $tenantId): self
     {
-        $this->tenantId = $tenantId;
+        $clone = clone $this;
+        $clone->tenantId = $tenantId;
 
-        return $this;
+        return $clone;
     }
 
     /**
@@ -89,11 +105,12 @@ final class Factory
      */
     public function withHttpClient(ClientInterface $client, ?RequestFactoryInterface $requestFactory = null, ?StreamFactoryInterface $streamFactory = null): self
     {
-        $this->httpClient = $client;
-        $this->requestFactory = $requestFactory;
-        $this->streamFactory = $streamFactory;
+        $clone = clone $this;
+        $clone->httpClient = $client;
+        $clone->requestFactory = $requestFactory;
+        $clone->streamFactory = $streamFactory;
 
-        return $this;
+        return $clone;
     }
 
     /**
@@ -101,23 +118,26 @@ final class Factory
      */
     public function withTransport(Transport $transport): self
     {
-        $this->transport = $transport;
+        $clone = clone $this;
+        $clone->transport = $transport;
 
-        return $this;
+        return $clone;
     }
 
     public function withRetries(int $maxAttempts, int $baseDelayMilliseconds = 500): self
     {
-        $this->retryPolicy = new RetryPolicy(max(1, $maxAttempts), $baseDelayMilliseconds);
+        $clone = clone $this;
+        $clone->retryPolicy = new RetryPolicy(max(1, $maxAttempts), max(0, $baseDelayMilliseconds));
 
-        return $this;
+        return $clone;
     }
 
     public function withoutRetries(): self
     {
-        $this->retryPolicy = RetryPolicy::none();
+        $clone = clone $this;
+        $clone->retryPolicy = RetryPolicy::none();
 
-        return $this;
+        return $clone;
     }
 
     /**
@@ -125,16 +145,18 @@ final class Factory
      */
     public function withRateLimiter(RateLimiter $rateLimiter): self
     {
-        $this->rateLimiter = $rateLimiter;
+        $clone = clone $this;
+        $clone->rateLimiter = $rateLimiter;
 
-        return $this;
+        return $clone;
     }
 
     public function withSleeper(Sleeper $sleeper): self
     {
-        $this->sleeper = $sleeper;
+        $clone = clone $this;
+        $clone->sleeper = $sleeper;
 
-        return $this;
+        return $clone;
     }
 
     /**
@@ -143,9 +165,10 @@ final class Factory
      */
     public function withoutAutomaticIdempotencyKeys(): self
     {
-        $this->automaticIdempotencyKeys = false;
+        $clone = clone $this;
+        $clone->automaticIdempotencyKeys = false;
 
-        return $this;
+        return $clone;
     }
 
     public function make(): Client
@@ -162,6 +185,7 @@ final class Factory
             rateLimiter: $this->rateLimiter,
             sleeper: $this->sleeper,
             automaticIdempotencyKeys: $this->automaticIdempotencyKeys,
+            baseUri: $this->baseUri,
         ));
     }
 }

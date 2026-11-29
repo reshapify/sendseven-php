@@ -123,7 +123,8 @@ $result = $sendseven->invitations()->accept(token: 'token');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$token` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$firstName` | `?string` | no | Your first name |
+| `$lastName` | `?string` | no | Your last name |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `InvitationAccept`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Invitations/accept_invitation_api_v1_invitations__token__accept_post)

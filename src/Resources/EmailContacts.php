@@ -19,6 +19,7 @@ use Reshapify\SendSeven\Http\Connector;
 use Reshapify\SendSeven\Http\FilePart;
 use Reshapify\SendSeven\Http\Method;
 use Reshapify\SendSeven\Http\Request;
+use Reshapify\SendSeven\Http\Response;
 use Reshapify\SendSeven\Pagination\Page;
 use Reshapify\SendSeven\Support\Hydrate;
 use Reshapify\SendSeven\Support\Payload;
@@ -103,6 +104,10 @@ final readonly class EmailContacts
      * @param  ?string  $applyCustomField  Post-import action: JSON object {"field_id": "...", "value": ...} — the custom-field value is set (overwrite) on EVERY contact this import creates OR updates. The field must be an active custom field of the tenant; SELECT/MULTISELECT values are options-validated, DATE/DATETIME must be ISO.
      * @param  ?bool  $identifiersVerified  Treat the imported phone numbers, email addresses and WhatsApp IDs as verified (you have confirmed the contacts control them). Stored with verified_source='import'. Default false: imported identifiers are unverified claims. Not available to OAuth apps.
      * @param  ?string  $matchPriority  Match existing contacts by: which identifier is tried FIRST when a row is matched to an existing contact (after a contact_id column). Values: email (default, unchanged behaviour), phone, whatsapp_id. The other identifiers are fallbacks in the order email, phone, whatsapp_id. email: primary email, then any email address of a contact. phone: primary phone, then any phone number, then a WhatsApp ID with the same digits. whatsapp_id: any WhatsApp ID, then a phone number with the same digits. An identifier that already belongs to another contact is never moved (row warning identifier_owned_by_other_contact). Used by update_existing and auto_merge.
+     * @param  ?string  $trackingConsentMode  Email open/click tracking consent for the imported email addresses. leave_unknown (default): unchanged. grant_all: every imported address is marked as consented (requires tracking_consent_attested=true). from_column: read it from the column named in tracking_consent_column.
+     * @param  ?string  $trackingConsentColumn  from_column: the CSV/XLSX header holding the consent value.
+     * @param  ?string  $trackingConsentTrueValues  from_column: comma list of cell values meaning consent given (case-insensitive; default "yes,true,1,ja,oui,si,sí,x"). Values no,false,0,nein,non,denied mean declined; any other value leaves the address unchanged.
+     * @param  ?bool  $trackingConsentAttested  Required true with tracking_consent_mode=grant_all: you confirm every imported contact consented to open and click tracking. Stored with each address as proof.
      * @param  ?bool  $createSubscription  Create email subscriptions for imported contacts
      * @param  ?bool  $optinConfirmed  User confirms all contacts have valid opt-in consent
      * @param  ?string  $listId  Optional list ID to add imported contacts to
@@ -127,6 +132,10 @@ final readonly class EmailContacts
         ?string $applyCustomField = null,
         ?bool $identifiersVerified = null,
         ?string $matchPriority = null,
+        ?string $trackingConsentMode = null,
+        ?string $trackingConsentColumn = null,
+        ?string $trackingConsentTrueValues = null,
+        ?bool $trackingConsentAttested = null,
         ?bool $createSubscription = null,
         ?bool $optinConfirmed = null,
         ?string $listId = null,
@@ -158,6 +167,10 @@ final readonly class EmailContacts
                 'apply_custom_field' => $applyCustomField,
                 'identifiers_verified' => $identifiersVerified,
                 'match_priority' => $matchPriority,
+                'tracking_consent_mode' => $trackingConsentMode,
+                'tracking_consent_column' => $trackingConsentColumn,
+                'tracking_consent_true_values' => $trackingConsentTrueValues,
+                'tracking_consent_attested' => $trackingConsentAttested,
             ]),
         ));
 
@@ -220,9 +233,9 @@ final readonly class EmailContacts
      *
      * @see https://api.sendseven.com/api/v1/docs#/Email%20Contacts/download_import_template_api_v1_email_contacts_import_template_get
      */
-    public function downloadImportTemplate(?string $format = null): void
+    public function downloadImportTemplate(?string $format = null): Response
     {
-        $this->connector->send(new Request(
+        return $this->connector->send(new Request(
             Method::Get,
             '/email-contacts/import/template',
             query: Payload::query(['format' => $format]),

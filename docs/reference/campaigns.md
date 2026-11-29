@@ -511,7 +511,7 @@ $result = $sendseven->campaigns()->resume(campaignId: 'campaign_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$campaignId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$acknowledgeWarmupWarning` | `?bool` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `Campaign`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Campaigns/resume_campaign_api_v1_campaigns__campaign_id__resume_post)
@@ -533,7 +533,7 @@ $result = $sendseven->campaigns()->retryFailedRecipients(campaignId: 'campaign_i
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$campaignId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$errorCodes` | `list<string>\|null` | no | Only retry recipients that failed with one of these codes: insufficient_sms_balance, sms_daily_limit_reached, sms_duplicate_send, sms_not_delivered, sms_not_provisioned, sms_rate_limited, sms_rejected_by_carrier. Omit or leave empty to retry every failed recipient. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Campaigns/retry_failed_recipients_api_v1_campaigns__campaign_id__retry_failed_post)
@@ -604,7 +604,8 @@ $result = $sendseven->campaigns()->send(campaignId: 'campaign_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$campaignId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$acknowledgeWarmupWarning` | `?bool` | no |  |
+| `$whatsAppPhoneOnlyAction` | `?string` | no | WhatsApp recipients with only a phone number and no WhatsApp ID. exclude (default): they are not sent the WhatsApp message. add_whatsapp_id: their phone number is saved as their WhatsApp ID first, so they are included (skipped when another contact already has that WhatsApp ID or the number is not valid). |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Campaigns/send_campaign_api_v1_campaigns__campaign_id__send_post)
@@ -626,7 +627,8 @@ $result = $sendseven->campaigns()->sendNextBatch(campaignId: 'campaign_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$campaignId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$batchSize` | `?int` | no | Send this many recipients in the next batch (1-1,000,000). Also becomes the campaign's saved batch size. Omit to use the saved size. |
+| `$allRemaining` | `?bool` | no | Send every remaining recipient now (ignores batch_size). |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `SendNextBatch`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Campaigns/send_next_batch_api_v1_campaigns__campaign_id__send_next_batch_post)

@@ -58,7 +58,7 @@ $result = $sendseven->contacts()->confirmMergeSuggestion(suggestionId: 'suggesti
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$suggestionId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$confirmed` | `?bool` | no | Must be true to confirm the merge. The merge cannot be undone. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `ContactMergeSuggestion`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/confirm_contact_merge_suggestion_api_v1_contact_merge_suggestions__suggestion_id__confirm_post)
@@ -236,7 +236,7 @@ Download a finished contact export (302 redirect to a signed URL).
 Only the requesting tenant's own COMPLETED export jobs can be downloaded (404 unknown job, 403 foreign tenant, 409 not finished yet, 410 expired: export files are deleted 7 days after they finish). A fresh short-lived (60 min) signed Cloud Storage URL is minted on every call. With ?redirect=false the signed URL is returned as JSON {"download_url": ..., "filename": ...} instead of a 302.
 
 ```php
-$sendseven->contacts()->downloadExport(jobId: 'job_id');
+$result = $sendseven->contacts()->downloadExport(jobId: 'job_id');
 ```
 
 - Scopes: `contacts:export`
@@ -246,7 +246,7 @@ $sendseven->contacts()->downloadExport(jobId: 'job_id');
 | `$jobId` | `string` | yes |  |
 | `$redirect` | `?bool` | no | true (default): 302 redirect to the signed URL. false: return {download_url, filename} JSON instead — needed by browser SPAs whose auth is Bearer-header-only (a top-level navigation cannot carry the header, and an XHR cannot follow the 302 to Cloud Storage because the bucket has no CORS rule). |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/download_contact_export_api_v1_contacts_export__job_id__download_get)
+Returns `Response`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/download_contact_export_api_v1_contacts_export__job_id__download_get)
 
 ## getExportStatus
 
@@ -426,7 +426,7 @@ Delete one of a contact's files (as listed by GET /contacts/{contact_id}/attachm
 Permanently removes the stored file. The message it was sent or received with is kept: it reports attachment_deleted: true (primary file), its WhatsApp Flow media entry becomes status: "deleted" with attachment_id: null, and an email thread simply no longer lists the file.
 
 ```php
-$sendseven->contacts()->deleteAttachment(contactId: 'contact_id', attachmentId: 'attachment_id');
+$result = $sendseven->contacts()->deleteAttachment(contactId: 'contact_id', attachmentId: 'attachment_id');
 ```
 
 - Scopes: `contacts:read`, `messages:delete`
@@ -436,7 +436,7 @@ $sendseven->contacts()->deleteAttachment(contactId: 'contact_id', attachmentId: 
 | `$contactId` | `string` | yes |  |
 | `$attachmentId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/delete_contact_attachment_api_v1_contacts__contact_id__attachments__attachment_id__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/delete_contact_attachment_api_v1_contacts__contact_id__attachments__attachment_id__delete)
 
 ## getAvailableChannels
 
@@ -510,7 +510,7 @@ Block a contact across all channels.
 Blocks the contact and its identifiers. Incoming messages from any of the contact's phone numbers, email addresses and channel ids are dropped (and counted in blocked_inbound_count) and outgoing sends are refused with 409 CONTACT_BLOCKED while the contact is blocked. Verified and channel-native identifiers (the channel account the contact messaged from, verified email addresses) stay blocked even if the contact is deleted and later re-created; unverified, manually entered details are covered only while the contact exists and is blocked. Idempotent.
 
 ```php
-$sendseven->contacts()->block(contactId: 'contact_id');
+$result = $sendseven->contacts()->block(contactId: 'contact_id');
 ```
 
 - Scopes: `contacts:update`
@@ -520,7 +520,7 @@ $sendseven->contacts()->block(contactId: 'contact_id');
 | `$contactId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/block_contact_api_v1_contacts__contact_id__block_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/block_contact_api_v1_contacts__contact_id__block_post)
 
 ## listHistory
 
@@ -739,7 +739,7 @@ Delete a contact method.
 If the deleted method was primary, the next oldest method of the same type is automatically promoted. Denormalized fields (phone, email) on the contact are updated accordingly.
 
 ```php
-$sendseven->contacts()->deleteMethod(contactId: 'contact_id', methodId: 'method_id');
+$result = $sendseven->contacts()->deleteMethod(contactId: 'contact_id', methodId: 'method_id');
 ```
 
 - Scopes: `contacts:update`
@@ -749,7 +749,7 @@ $sendseven->contacts()->deleteMethod(contactId: 'contact_id', methodId: 'method_
 | `$contactId` | `string` | yes |  |
 | `$methodId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/delete_contact_method_api_v1_contacts__contact_id__methods__method_id__delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/delete_contact_method_api_v1_contacts__contact_id__methods__method_id__delete)
 
 ## updateMethod
 
@@ -810,7 +810,7 @@ Unblock a contact across all channels.
 Clears the contact block and removes the blocks on all of its identifiers (every channel), including its email addresses on the email sender block list. Idempotent.
 
 ```php
-$sendseven->contacts()->unblock(contactId: 'contact_id');
+$result = $sendseven->contacts()->unblock(contactId: 'contact_id');
 ```
 
 - Scopes: `contacts:update`
@@ -820,7 +820,7 @@ $sendseven->contacts()->unblock(contactId: 'contact_id');
 | `$contactId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/unblock_contact_api_v1_contacts__contact_id__unblock_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Contacts/unblock_contact_api_v1_contacts__contact_id__unblock_post)
 
 ## listConversationMergeSuggestions
 

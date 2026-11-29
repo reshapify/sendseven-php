@@ -28,8 +28,8 @@ trait ContactsHelpers
             return null;
         }
 
-        foreach ($this->list(pageSize: 20, search: $phone) as $contact) {
-            if ($contact->phone !== null && preg_replace('/\D/', '', $contact->phone) === $digits) {
+        foreach ($this->list(pageSize: 100, search: $digits)->lazy() as $contact) {
+            if ($this->contactMatchesPhone($contact, $digits)) {
                 return $contact;
             }
         }
@@ -46,5 +46,48 @@ trait ContactsHelpers
     public function findOrCreateByPhone(string $phone, ?string $name = null): Contact
     {
         return $this->findByPhone($phone) ?? $this->create(name: $name, phone: $phone);
+    }
+
+    /**
+     * The contact whose email address matches (case-insensitively).
+     *
+     * @throws SendSevenException
+     */
+    public function findByEmail(string $email): ?Contact
+    {
+        $needle = strtolower(trim($email));
+
+        if ($needle === '') {
+            return null;
+        }
+
+        foreach ($this->list(pageSize: 100, search: $needle)->lazy() as $contact) {
+            if ($contact->email !== null && strtolower(trim($contact->email)) === $needle) {
+                return $contact;
+            }
+
+            foreach ($contact->contactMethods as $method) {
+                if ($method->methodType === 'email' && strtolower(trim($method->value)) === $needle) {
+                    return $contact;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function contactMatchesPhone(Contact $contact, string $digits): bool
+    {
+        if ($contact->phone !== null && preg_replace('/\D/', '', $contact->phone) === $digits) {
+            return true;
+        }
+
+        foreach ($contact->contactMethods as $method) {
+            if (in_array($method->methodType, ['phone', 'whatsapp_id'], true) && preg_replace('/\D/', '', $method->value) === $digits) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

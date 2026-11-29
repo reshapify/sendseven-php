@@ -2,7 +2,7 @@
 
 # SMS
 
-`$sendseven->sms()` — 10 endpoints.
+`$sendseven->sms()` — 7 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
@@ -12,9 +12,6 @@
 | [`priceMessage()`](#pricemessage) | `GET /sms/message-pricing` | Estimated price to send one SMS to a country / number |
 | [`pricelist()`](#pricelist) | `GET /sms/pricelist` | Full per-country SMS pricelist (platform fee + SendSeven margin) |
 | [`listSenders()`](#listsenders) | `GET /sms/senders` | List the tenant's configured SMS senders |
-| [`createAlphanumericSender()`](#createalphanumericsender) | `POST /sms/senders/alphanumeric` | Register an alphanumeric SMS sender id (no verification) |
-| [`confirmSender()`](#confirmsender) | `POST /sms/senders/confirm` | Confirm DTMF voice PIN and bind Channel |
-| [`verifySender()`](#verifysender) | `POST /sms/senders/verify` | Start DTMF voice verification for an own MSISDN |
 | [`deleteSender()`](#deletesender) | `DELETE /sms/senders/{channel_id}` | Release a dedicated number or archive an alphanumeric/verified sender |
 
 ## listAvailableNumbers
@@ -136,71 +133,6 @@ $result = $sendseven->sms()->listSenders();
 | `$pageSize` | `?int` | no |  |
 
 Returns `Page<SmsSender>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/SMS/list_senders_api_v1_sms_senders_get)
-
-## createAlphanumericSender
-
-Register an alphanumeric SMS sender id (no verification). `POST /sms/senders/alphanumeric`
-
-Register an alphanumeric sender id for outbound campaigns.
-
-Enforces the 11-character upper bound for alphanumeric senders. Replies are not possible for alphanumeric senders — the frontend copy communicates this.
-
-```php
-$result = $sendseven->sms()->createAlphanumericSender(senderId: 'sender_id');
-```
-
-- Scopes: `channels:update`
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `$senderId` | `string` | yes |  |
-| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
-
-Returns `AlphanumericSender`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/SMS/create_alphanumeric_sender_api_v1_sms_senders_alphanumeric_post)
-
-## confirmSender
-
-Confirm DTMF voice PIN and bind Channel. `POST /sms/senders/confirm`
-
-Compare the PIN supplied by the customer to the one read aloud.
-
-On success we flip the verification row to VERIFIED and create the SMS :class:Channel. On mismatch we flip to FAILED and 400.
-
-```php
-$result = $sendseven->sms()->confirmSender(verificationId: 'verification_id', code: 'code');
-```
-
-- Scopes: `channels:update`
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `$verificationId` | `string` | yes |  |
-| `$code` | `string` | yes |  |
-| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
-
-Returns `SenderConfirm`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/SMS/confirm_sender_api_v1_sms_senders_confirm_post)
-
-## verifySender
-
-Start DTMF voice verification for an own MSISDN. `POST /sms/senders/verify`
-
-Kick off the DTMF voice verification.
-
-The SMS provider places an outbound call that reads a PIN aloud; the customer repeats it back to our UI which POSTs it to :func:confirm_sender below.
-
-```php
-$result = $sendseven->sms()->verifySender(msisdn: 'msisdn');
-```
-
-- Scopes: `channels:update`
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `$msisdn` | `string` | yes |  |
-| `$callbackUrl` | `?string` | no |  |
-| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
-
-Returns `SenderVerify`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/SMS/verify_sender_api_v1_sms_senders_verify_post)
 
 ## deleteSender
 

@@ -154,7 +154,7 @@ Generate HTML preview for a double opt-in template.
 Uses example/placeholder values for confirmation_url, email, etc.
 
 ```php
-$sendseven->doubleOptInTemplates()->preview(templateId: 'template_id');
+$result = $sendseven->doubleOptInTemplates()->preview(templateId: 'template_id');
 ```
 
 - Scopes: `email:read`
@@ -163,4 +163,4 @@ $sendseven->doubleOptInTemplates()->preview(templateId: 'template_id');
 |---|---|---|---|
 | `$templateId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Double%20Opt-In%20Templates/preview_template_api_v1_double_opt_in_templates__template_id__preview_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Double%20Opt-In%20Templates/preview_template_api_v1_double_opt_in_templates__template_id__preview_get)

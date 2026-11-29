@@ -7,7 +7,7 @@ namespace Reshapify\SendSeven\Exceptions;
 /**
  * 403: the token lacks a scope this endpoint needs, or the action isn't allowed for this user.
  */
-final class PermissionDenied extends ApiException
+class PermissionDenied extends ApiException
 {
     public function hint(): string
     {

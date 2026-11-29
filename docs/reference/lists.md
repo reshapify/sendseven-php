@@ -27,7 +27,7 @@ List Lists. `GET /lists`
 
 List all lists for the tenant with pagination.
 
-Returns paginated list of all static, dynamic, and newsletter lists. Each list includes its computed contact count (for email subscriptions).
+Returns paginated list of all static, dynamic, and newsletter lists. Optional search filters by list name (case-insensitive substring, %/_ matched literally); pagination.total counts only matches. Each list includes its computed contact count (for email subscriptions).
 
 ```php
 $result = $sendseven->lists()->listLists();
@@ -37,6 +37,7 @@ $result = $sendseven->lists()->listLists();
 |---|---|---|---|
 | `$page` | `?int` | no | Page number (1-indexed) |
 | `$pageSize` | `?int` | no | Items per page |
+| `$search` | `?string` | no | Case-insensitive substring match on the list name. Empty or whitespace-only means no filter. |
 
 Returns `Page<ListResponse>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Lists/list_lists_api_v1_lists_get)
 
@@ -80,7 +81,7 @@ Count contacts matching inline segment conditions.
 Accepts segment conditions directly (no saved list required) and returns the count of matching contacts without loading them into memory. Needs contacts:read too: arbitrary conditions make the count a probe for contact and custom-field values.
 
 ```php
-$sendseven->lists()->evaluateConditionsCount();
+$result = $sendseven->lists()->evaluateConditionsCount();
 ```
 
 - Scopes: `lists:read`, `contacts:read`
@@ -92,7 +93,7 @@ $sendseven->lists()->evaluateConditionsCount();
 | `$groups` | `list<array<string, mixed>>\|null` | no | Nested condition groups for complex queries |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Lists/evaluate_conditions_count_api_v1_lists_evaluate_count_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Lists/evaluate_conditions_count_api_v1_lists_evaluate_count_post)
 
 ## getSubscriptionStats
 
@@ -213,7 +214,7 @@ Count contacts matching a saved dynamic list's conditions.
 Efficiently counts matching contacts using SELECT COUNT(*) instead of loading all contacts into memory.
 
 ```php
-$sendseven->lists()->countDynamic(listId: 'list_id');
+$result = $sendseven->lists()->countDynamic(listId: 'list_id');
 ```
 
 - Scopes: `lists:read`
@@ -223,7 +224,7 @@ $sendseven->lists()->countDynamic(listId: 'list_id');
 | `$listId` | `string` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Lists/count_dynamic_list_api_v1_lists__list_id__count_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Lists/count_dynamic_list_api_v1_lists__list_id__count_post)
 
 ## evaluateDynamic
 
@@ -269,6 +270,8 @@ $result = $sendseven->lists()->addContactTo(listId: 'list_id', contactId: 'conta
 | `$contactId` | `string` | yes | ID of the contact to add |
 | `$channelType` | `?string` | no | Required for newsletter subscriptions (email, telegram, messenger, instagram, ...). DEPRECATED fallback: if omitted for a newsletter list it defaults to email, but this fallback will be removed in a future release — always pass channel_type. |
 | `$channelId` | `?string` | no | Channel ID (which bot/page). Required only for scoped newsletter channels: telegram, messenger, instagram. |
+| `$trackingConsent` | `?string` | no | Email open/click tracking consent of the contact's email address (one consent covers both). Omitted: unchanged. |
+| `$trackingConsentText` | `?string` | no | The consent text the contact agreed to (proof) |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `AddMember`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Lists/add_contact_to_list_api_v1_lists__list_id__members_post)

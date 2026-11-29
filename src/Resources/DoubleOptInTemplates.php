@@ -257,16 +257,19 @@ final readonly class DoubleOptInTemplates
      *
      * Scopes: email:read.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Double%20Opt-In%20Templates/preview_template_api_v1_double_opt_in_templates__template_id__preview_get
      */
-    public function preview(string $templateId): void
+    public function preview(string $templateId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/double-opt-in/templates/'.Payload::segment($templateId).'/preview',
         ));
+
+        return $response->data();
     }
 }

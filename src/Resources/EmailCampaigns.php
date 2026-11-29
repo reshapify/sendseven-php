@@ -111,6 +111,7 @@ final readonly class EmailCampaigns
      * @param  ?bool  $personalizationEnabled  Enable personalization
      * @param  ?bool  $trackingEnabled  Track email OPENS. Omit to inherit the tenant's track_opens_default (defaults True); when the email content is 'simple', omitting defaults to False.
      * @param  ?bool  $trackClicks  Track link CLICKS. Omit to inherit the tenant's track_clicks_default (defaults True); when the email content is 'simple', omitting defaults to False.
+     * @param  ?string  $trackingModeOverride  Tracking consent mode for this campaign: `always`, `consent` (only recipients with tracking consent get the open pixel and tracked links) or `never`. Null = use the workspace setting. Resolved per recipient when the email is sent.
      * @param  DateTimeInterface|string|null  $scheduledAt  Schedule for future send
      * @param  ?string  $status  Campaign status
      * @param  ?int  $sendRateLimit  Send speed in emails per minute (1-60000). Null = default speed.
@@ -138,6 +139,7 @@ final readonly class EmailCampaigns
         ?bool $personalizationEnabled = null,
         ?bool $trackingEnabled = null,
         ?bool $trackClicks = null,
+        ?string $trackingModeOverride = null,
         DateTimeInterface|string|null $scheduledAt = null,
         ?string $status = null,
         ?int $sendRateLimit = null,
@@ -164,6 +166,7 @@ final readonly class EmailCampaigns
                 'personalization_enabled' => $personalizationEnabled,
                 'tracking_enabled' => $trackingEnabled,
                 'track_clicks' => $trackClicks,
+                'tracking_mode_override' => $trackingModeOverride,
                 'scheduled_at' => $scheduledAt,
                 'status' => $status,
                 'send_rate_limit' => $sendRateLimit,
@@ -329,6 +332,7 @@ final readonly class EmailCampaigns
      * @param  array<string, mixed>|null  $audienceConditions  Audience Builder condition tree (same format as a dynamic list's `segment_conditions`). Must be a top-level `AND` whose children include at least one positive list membership: a `has_optin` condition (`operator: equals`, `value: true`, `list_id` of a static or newsletter list of this workspace) or a group of only such conditions (`OR` = any of the lists, `AND` = all of them). Other children narrow the audience down or exclude contacts (e.g. `has_optin` with `value: false`). When set, the campaign's lists are DERIVED from the membership lists and any `list_ids` sent are ignored. Errors: 422 `audience_list_membership_required`, `audience_membership_list_invalid`, or a validation error for a malformed tree. A tree with no conditions counts as null. Omit to leave unchanged; null clears it (the campaign keeps its current lists).
      * @param  ?bool  $trackingEnabled  Track email OPENS
      * @param  ?bool  $trackClicks  Track link CLICKS
+     * @param  ?string  $trackingModeOverride  Tracking consent mode for this campaign: `always`, `consent` (only recipients with tracking consent get the open pixel and tracked links) or `never`. Null = use the workspace setting. Resolved per recipient when the email is sent. Omit to leave unchanged.
      * @param  ?int  $sendRateLimit  Send speed in emails per minute (1-60000). Null clears it.
      * @param  ?int  $sendBatchSize  Recipients per batch (1-1000000). Null clears it (no further batches). Out of range -> 422 send_batch_size_invalid.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
@@ -354,6 +358,7 @@ final readonly class EmailCampaigns
         ?bool $personalizationEnabled = null,
         ?bool $trackingEnabled = null,
         ?bool $trackClicks = null,
+        ?string $trackingModeOverride = null,
         DateTimeInterface|string|null $scheduledAt = null,
         ?int $sendRateLimit = null,
         ?int $sendBatchSize = null,
@@ -378,6 +383,7 @@ final readonly class EmailCampaigns
                 'personalization_enabled' => $personalizationEnabled,
                 'tracking_enabled' => $trackingEnabled,
                 'track_clicks' => $trackClicks,
+                'tracking_mode_override' => $trackingModeOverride,
                 'scheduled_at' => $scheduledAt,
                 'send_rate_limit' => $sendRateLimit,
                 'send_batch_size' => $sendBatchSize,
@@ -395,7 +401,8 @@ final readonly class EmailCampaigns
      *
      * Returns overall stats, rates, time-series data, and top performing links. held_count is the
      * number of recipients waiting for a later batch (campaigns sent in batches); they are neither
-     * sent nor failed.
+     * sent nor failed. tracked_recipients / untracked_recipients split the sent recipients by tracking
+     * consent; open rate, click rate and click-to-open are computed over tracked recipients only.
      *
      * Scopes: analytics:read.
      *
@@ -892,7 +899,8 @@ final readonly class EmailCampaigns
      *
      * Scopes: campaigns:send.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?int  $batchSize  Send this many recipients in the next batch (1-1,000,000). Also becomes the campaign's saved batch size. Omit to use the saved size.
+     * @param  ?bool  $allRemaining  Send every remaining recipient now (ignores batch_size).
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -901,13 +909,14 @@ final readonly class EmailCampaigns
      */
     public function sendNextBatch(
         string $campaignId,
-        ?array $body = null,
+        ?int $batchSize = null,
+        ?bool $allRemaining = null,
         ?string $idempotencyKey = null,
     ): EmailSendNextBatch {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/email-campaigns/'.Payload::segment($campaignId).'/send-next-batch',
-            body: $body,
+            body: Payload::body(['batch_size' => $batchSize, 'all_remaining' => $allRemaining]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 

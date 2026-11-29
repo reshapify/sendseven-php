@@ -28,6 +28,7 @@ final readonly class CannedResponse extends Data
      * @param  string  $content  Response text
      * @param  ?string  $category  Category for organization
      * @param  bool  $isShared  Whether visible to all team members
+     * @param  array<array-key, mixed>  $variableDefaults  Per-variable fallback text (bare variable names)
      * @param  ?string  $createdByUserId  ID of user who created this response
      * @param  array<array-key, mixed>  $raw
      */
@@ -41,6 +42,7 @@ final readonly class CannedResponse extends Data
         public string $content,
         public ?string $category,
         public bool $isShared,
+        public array $variableDefaults,
         public ?string $createdByUserId,
         array $raw = [],
     ) {
@@ -64,6 +66,7 @@ final readonly class CannedResponse extends Data
             content: $attributes->string('content'),
             category: $attributes->nullableString('category'),
             isShared: $attributes->bool('is_shared'),
+            variableDefaults: $attributes->array('variable_defaults'),
             createdByUserId: $attributes->nullableString('created_by_user_id'),
             raw: $data,
         );

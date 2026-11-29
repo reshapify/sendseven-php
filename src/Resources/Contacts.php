@@ -33,6 +33,7 @@ use Reshapify\SendSeven\Http\Connector;
 use Reshapify\SendSeven\Http\FilePart;
 use Reshapify\SendSeven\Http\Method;
 use Reshapify\SendSeven\Http\Request;
+use Reshapify\SendSeven\Http\Response;
 use Reshapify\SendSeven\Pagination\Page;
 use Reshapify\SendSeven\Resources\Concerns\ContactsHelpers;
 use Reshapify\SendSeven\Support\Hydrate;
@@ -67,7 +68,7 @@ final readonly class Contacts
      *
      * Scopes: contacts:update.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?bool  $confirmed  Must be `true` to confirm the merge. The merge cannot be undone.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -76,13 +77,13 @@ final readonly class Contacts
      */
     public function confirmMergeSuggestion(
         string $suggestionId,
-        ?array $body = null,
+        ?bool $confirmed = null,
         ?string $idempotencyKey = null,
     ): ContactMergeSuggestion {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/contact-merge-suggestions/'.Payload::segment($suggestionId).'/confirm',
-            body: $body,
+            body: Payload::body(['confirmed' => $confirmed]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -427,9 +428,9 @@ final readonly class Contacts
      *
      * @see https://api.sendseven.com/api/v1/docs#/Contacts/download_contact_export_api_v1_contacts_export__job_id__download_get
      */
-    public function downloadExport(string $jobId, ?bool $redirect = null): void
+    public function downloadExport(string $jobId, ?bool $redirect = null): Response
     {
-        $this->connector->send(new Request(
+        return $this->connector->send(new Request(
             Method::Get,
             '/contacts/export/'.Payload::segment($jobId).'/download',
             query: Payload::query(['redirect' => $redirect]),
@@ -760,17 +761,20 @@ final readonly class Contacts
      *
      * Scopes: contacts:read, messages:delete.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Contacts/delete_contact_attachment_api_v1_contacts__contact_id__attachments__attachment_id__delete
      */
-    public function deleteAttachment(string $contactId, string $attachmentId): void
+    public function deleteAttachment(string $contactId, string $attachmentId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/contacts/'.Payload::segment($contactId).'/attachments/'.Payload::segment($attachmentId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -876,18 +880,21 @@ final readonly class Contacts
      * Scopes: contacts:update.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Contacts/block_contact_api_v1_contacts__contact_id__block_post
      */
-    public function block(string $contactId, ?string $idempotencyKey = null): void
+    public function block(string $contactId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/contacts/'.Payload::segment($contactId).'/block',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1257,17 +1264,20 @@ final readonly class Contacts
      *
      * Scopes: contacts:update.
      *
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Contacts/delete_contact_method_api_v1_contacts__contact_id__methods__method_id__delete
      */
-    public function deleteMethod(string $contactId, string $methodId): void
+    public function deleteMethod(string $contactId, string $methodId): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Delete,
             '/contacts/'.Payload::segment($contactId).'/methods/'.Payload::segment($methodId),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -1370,18 +1380,21 @@ final readonly class Contacts
      * Scopes: contacts:update.
      *
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Contacts/unblock_contact_api_v1_contacts__contact_id__unblock_post
      */
-    public function unblock(string $contactId, ?string $idempotencyKey = null): void
+    public function unblock(string $contactId, ?string $idempotencyKey = null): array
     {
-        $this->connector->send(new Request(
+        $response = $this->connector->send(new Request(
             Method::Post,
             '/contacts/'.Payload::segment($contactId).'/unblock',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
+
+        return $response->data();
     }
 
     /**

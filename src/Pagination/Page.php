@@ -23,17 +23,27 @@ final readonly class Page implements Countable, IteratorAggregate
 {
     /**
      * @param  list<TItem>  $items
-     * @param  (Closure(int $page): self<TItem>)|null  $fetchPage  fetches another page of the same list
+     * @param  (Closure(int $page): self<TItem>)|null  $fetchPage  fetches another page by page number
+     * @param  (Closure(string $cursor): self<TItem>)|null  $fetchCursor  fetches the next page by cursor
      */
     public function __construct(
         public array $items,
         public Pagination $pagination,
         private ?Closure $fetchPage = null,
+        private ?Closure $fetchCursor = null,
     ) {}
 
     public function hasNextPage(): bool
     {
-        return $this->pagination->hasNext && $this->fetchPage instanceof Closure;
+        if (! $this->pagination->hasNext) {
+            return false;
+        }
+
+        if ($this->fetchCursor instanceof Closure && $this->pagination->nextCursor !== null && $this->pagination->nextCursor !== '') {
+            return true;
+        }
+
+        return $this->fetchPage instanceof Closure;
     }
 
     /**
@@ -41,7 +51,15 @@ final readonly class Page implements Countable, IteratorAggregate
      */
     public function nextPage(): ?self
     {
-        return $this->hasNextPage() && $this->fetchPage instanceof Closure
+        if (! $this->pagination->hasNext) {
+            return null;
+        }
+
+        if ($this->fetchCursor instanceof Closure && $this->pagination->nextCursor !== null && $this->pagination->nextCursor !== '') {
+            return ($this->fetchCursor)($this->pagination->nextCursor);
+        }
+
+        return $this->fetchPage instanceof Closure
             ? ($this->fetchPage)($this->pagination->page + 1)
             : null;
     }
@@ -56,7 +74,9 @@ final readonly class Page implements Countable, IteratorAggregate
         $page = $this;
 
         while ($page instanceof self) {
-            yield from $page->items;
+            foreach ($page->items as $item) {
+                yield $item;
+            }
 
             $page = $page->nextPage();
         }

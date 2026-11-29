@@ -146,7 +146,7 @@ List email senders the caller may use for composing a NEW email from inside this
 If the inbox has exactly one receiving email connection and that connection has a configured outbound_provider_id, that's the pre-selected default. Otherwise the caller picks from their accessible support-capable mailboxes.
 
 ```php
-$sendseven->customInboxes()->getInboxSenderOptions(inboxId: 'inbox_id');
+$result = $sendseven->customInboxes()->getInboxSenderOptions(inboxId: 'inbox_id');
 ```
 
 - Scopes: `conversations:read`
@@ -155,7 +155,7 @@ $sendseven->customInboxes()->getInboxSenderOptions(inboxId: 'inbox_id');
 |---|---|---|---|
 | `$inboxId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Custom%20Inboxes/get_inbox_sender_options_api_v1_inboxes__inbox_id__sender_options_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Custom%20Inboxes/get_inbox_sender_options_api_v1_inboxes__inbox_id__sender_options_get)
 
 ## setInboxUsers
 

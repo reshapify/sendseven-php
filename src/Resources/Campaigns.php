@@ -802,19 +802,21 @@ final readonly class Campaigns
      *
      * Scopes: campaigns:send.
      *
-     * @param  array<string, mixed>|null  $body  The request body
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Campaigns/resume_campaign_api_v1_campaigns__campaign_id__resume_post
      */
-    public function resume(string $campaignId, ?array $body = null, ?string $idempotencyKey = null): Campaign
-    {
+    public function resume(
+        string $campaignId,
+        ?bool $acknowledgeWarmupWarning = null,
+        ?string $idempotencyKey = null,
+    ): Campaign {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/campaigns/'.Payload::segment($campaignId).'/resume',
-            body: $body,
+            body: Payload::body(['acknowledge_warmup_warning' => $acknowledgeWarmupWarning]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -844,7 +846,7 @@ final readonly class Campaigns
      *
      * Scopes: campaigns:send.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  list<string>|null  $errorCodes  Only retry recipients that failed with one of these codes: insufficient_sms_balance, sms_daily_limit_reached, sms_duplicate_send, sms_not_delivered, sms_not_provisioned, sms_rate_limited, sms_rejected_by_carrier. Omit or leave empty to retry every failed recipient.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      * @return array<array-key, mixed>
      *
@@ -854,13 +856,13 @@ final readonly class Campaigns
      */
     public function retryFailedRecipients(
         string $campaignId,
-        ?array $body = null,
+        ?array $errorCodes = null,
         ?string $idempotencyKey = null,
     ): array {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/campaigns/'.Payload::segment($campaignId).'/retry-failed',
-            body: $body,
+            body: Payload::body(['error_codes' => $errorCodes]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -969,7 +971,7 @@ final readonly class Campaigns
      *
      * Scopes: campaigns:send.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $whatsAppPhoneOnlyAction  WhatsApp recipients with only a phone number and no WhatsApp ID. `exclude` (default): they are not sent the WhatsApp message. `add_whatsapp_id`: their phone number is saved as their WhatsApp ID first, so they are included (skipped when another contact already has that WhatsApp ID or the number is not valid).
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      * @return array<array-key, mixed>
      *
@@ -977,12 +979,19 @@ final readonly class Campaigns
      *
      * @see https://api.sendseven.com/api/v1/docs#/Campaigns/send_campaign_api_v1_campaigns__campaign_id__send_post
      */
-    public function send(string $campaignId, ?array $body = null, ?string $idempotencyKey = null): array
-    {
+    public function send(
+        string $campaignId,
+        ?bool $acknowledgeWarmupWarning = null,
+        ?string $whatsAppPhoneOnlyAction = null,
+        ?string $idempotencyKey = null,
+    ): array {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/campaigns/'.Payload::segment($campaignId).'/send',
-            body: $body,
+            body: Payload::body([
+                'acknowledge_warmup_warning' => $acknowledgeWarmupWarning,
+                'whatsapp_phone_only_action' => $whatsAppPhoneOnlyAction,
+            ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -1008,7 +1017,8 @@ final readonly class Campaigns
      *
      * Scopes: campaigns:send.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?int  $batchSize  Send this many recipients in the next batch (1-1,000,000). Also becomes the campaign's saved batch size. Omit to use the saved size.
+     * @param  ?bool  $allRemaining  Send every remaining recipient now (ignores batch_size).
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -1017,13 +1027,14 @@ final readonly class Campaigns
      */
     public function sendNextBatch(
         string $campaignId,
-        ?array $body = null,
+        ?int $batchSize = null,
+        ?bool $allRemaining = null,
         ?string $idempotencyKey = null,
     ): SendNextBatch {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/campaigns/'.Payload::segment($campaignId).'/send-next-batch',
-            body: $body,
+            body: Payload::body(['batch_size' => $batchSize, 'all_remaining' => $allRemaining]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 

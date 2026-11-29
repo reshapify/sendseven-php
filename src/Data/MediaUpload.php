@@ -23,6 +23,8 @@ final readonly class MediaUpload extends Data
      * @param  string  $mediaType  Type of media: image, video, or document
      * @param  ?string  $mediaUrl  Permanent public URL to the uploaded media in our own storage. Pass this back as `default_header_media_url` on POST /whatsapp-templates (create) or PATCH /whatsapp-templates/{id} (update) so the send path can use it as a fallback when no `header_media_url` is supplied.
      * @param  ?string  $attachmentId  UUID of the corresponding `attachments` row created for the uploaded media. Lets callers re-resolve a fresh download URL from the Attachments API without re-uploading the file. Stored alongside `media_url` so future migrations to signed/proxied URLs can be a service-internal change without breaking persisted `default_header_media_url` values.
+     * @param  ?string  $mediaAssetId  Media Gallery asset that holds this file (header samples are saved to the gallery automatically). `null` if it could not be registered.
+     * @param  ?bool  $reusedExisting  True when no new copy was stored: the file was picked from the gallery (`attachment_id` form field) or the uploaded bytes matched a file already in the workspace's Media Gallery, whose `attachment_id` is returned.
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -32,6 +34,8 @@ final readonly class MediaUpload extends Data
         public string $mediaType,
         public ?string $mediaUrl,
         public ?string $attachmentId,
+        public ?string $mediaAssetId,
+        public ?bool $reusedExisting,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -51,6 +55,8 @@ final readonly class MediaUpload extends Data
             mediaType: $attributes->string('media_type'),
             mediaUrl: $attributes->nullableString('media_url'),
             attachmentId: $attributes->nullableString('attachment_id'),
+            mediaAssetId: $attributes->nullableString('media_asset_id'),
+            reusedExisting: $attributes->nullableBool('reused_existing'),
             raw: $data,
         );
     }

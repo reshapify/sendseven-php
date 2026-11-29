@@ -8,6 +8,7 @@ use Reshapify\SendSeven\Exceptions\ApiException;
 use Reshapify\SendSeven\Exceptions\ErrorFactory;
 use Reshapify\SendSeven\Exceptions\TransportFailed;
 use Reshapify\SendSeven\SendSeven;
+use SensitiveParameter;
 
 /**
  * Sends a request the way every SendSeven call should go: authenticated,
@@ -20,13 +21,28 @@ final readonly class Connector
 {
     public function __construct(
         private Transport $transport,
-        private string $token,
+        #[SensitiveParameter] private string $token,
         private ?string $tenantId = null,
         private RetryPolicy $retryPolicy = new RetryPolicy,
         private RateLimiter $rateLimiter = new UnlimitedRateLimiter,
         private Sleeper $sleeper = new SystemSleeper,
         private bool $automaticIdempotencyKeys = true,
+        private string $baseUri = SendSeven::BASE_URI,
     ) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'transport' => $this->transport,
+            'token' => '[redacted]',
+            'tenantId' => $this->tenantId,
+            'baseUri' => $this->baseUri,
+            'automaticIdempotencyKeys' => $this->automaticIdempotencyKeys,
+        ];
+    }
 
     /**
      * The same connector acting on another tenant (X-Tenant-ID), for
@@ -34,12 +50,21 @@ final readonly class Connector
      */
     public function forTenant(?string $tenantId): self
     {
-        return new self($this->transport, $this->token, $tenantId, $this->retryPolicy, $this->rateLimiter, $this->sleeper, $this->automaticIdempotencyKeys);
+        return new self($this->transport, $this->token, $tenantId, $this->retryPolicy, $this->rateLimiter, $this->sleeper, $this->automaticIdempotencyKeys, $this->baseUri);
     }
 
     public function tenantId(): ?string
     {
         return $this->tenantId;
+    }
+
+    /**
+     * A non-secret, deterministic hash identifying this token, base URI and
+     * tenant scope — safe to use in cache keys without exposing the token.
+     */
+    public function fingerprint(): string
+    {
+        return hash('xxh128', $this->token.'|'.rtrim($this->baseUri, '/').'|'.($this->tenantId ?? ''));
     }
 
     /**
@@ -59,7 +84,7 @@ final readonly class Connector
                 $response = $this->transport->send($request);
             } catch (TransportFailed $exception) {
                 if (! $this->retryPolicy->shouldRetry($request, null, $attempt)) {
-                    throw $exception;
+                    throw TransportFailed::for($exception->request->withoutHeader('Authorization'), $exception->getPrevious() ?? $exception);
                 }
 
                 $this->sleeper->sleep($this->retryPolicy->delayMilliseconds($attempt, null));
@@ -74,7 +99,7 @@ final readonly class Connector
             }
 
             if (! $this->retryPolicy->shouldRetry($request, $response, $attempt)) {
-                throw ErrorFactory::make($request, $response);
+                throw ErrorFactory::make($request->withoutHeader('Authorization'), $response);
             }
 
             $this->sleeper->sleep($this->retryPolicy->delayMilliseconds($attempt, $response));

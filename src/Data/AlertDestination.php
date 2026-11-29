@@ -34,6 +34,9 @@ final readonly class AlertDestination extends Data
         public ?string $lastError,
         public ?DateTimeImmutable $lastUsedAt,
         public ?DateTimeImmutable $createdAt,
+        public ?string $delivery,
+        public ?string $slackChannelName,
+        public ?string $connectionStatus,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -59,6 +62,9 @@ final readonly class AlertDestination extends Data
             lastError: $attributes->nullableString('last_error'),
             lastUsedAt: $attributes->nullableDateTime('last_used_at'),
             createdAt: $attributes->nullableDateTime('created_at'),
+            delivery: $attributes->nullableString('delivery'),
+            slackChannelName: $attributes->nullableString('slack_channel_name'),
+            connectionStatus: $attributes->nullableString('connection_status'),
             raw: $data,
         );
     }

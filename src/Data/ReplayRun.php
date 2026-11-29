@@ -27,6 +27,10 @@ final readonly class ReplayRun extends Data
         public string $status,
         public ?string $currentNodeId,
         public ?string $canceledReason,
+        public ?string $failedNodeId,
+        public ?string $failedNodeName,
+        public ?string $failureReason,
+        public ?string $failureMessage,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -47,6 +51,10 @@ final readonly class ReplayRun extends Data
             status: $attributes->string('status'),
             currentNodeId: $attributes->nullableString('current_node_id'),
             canceledReason: $attributes->nullableString('canceled_reason'),
+            failedNodeId: $attributes->nullableString('failed_node_id'),
+            failedNodeName: $attributes->nullableString('failed_node_name'),
+            failureReason: $attributes->nullableString('failure_reason'),
+            failureMessage: $attributes->nullableString('failure_message'),
             raw: $data,
         );
     }

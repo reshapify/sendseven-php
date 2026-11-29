@@ -17,6 +17,8 @@ use Reshapify\SendSeven\Support\Attributes;
 final readonly class EmailCampaignAnalytics extends Data
 {
     /**
+     * @param  ?int  $trackedRecipients  Recipients sent with the open pixel or tracked links (rates are computed over these)
+     * @param  ?int  $untrackedRecipients  Recipients sent without any tracking (no consent or tracking mode `never`)
      * @param  array<array-key, mixed>  $sendsByHour
      * @param  array<array-key, mixed>  $opensByHour
      * @param  array<array-key, mixed>  $clicksByHour
@@ -41,6 +43,8 @@ final readonly class EmailCampaignAnalytics extends Data
         public ?float $clickToOpenRate,
         public ?float $bounceRate,
         public ?float $complaintRate,
+        public ?int $trackedRecipients,
+        public ?int $untrackedRecipients,
         public array $sendsByHour,
         public array $opensByHour,
         public array $clicksByHour,
@@ -75,6 +79,8 @@ final readonly class EmailCampaignAnalytics extends Data
             clickToOpenRate: $attributes->nullableFloat('click_to_open_rate'),
             bounceRate: $attributes->nullableFloat('bounce_rate'),
             complaintRate: $attributes->nullableFloat('complaint_rate'),
+            trackedRecipients: $attributes->nullableInt('tracked_recipients'),
+            untrackedRecipients: $attributes->nullableInt('untracked_recipients'),
             sendsByHour: $attributes->array('sends_by_hour'),
             opensByHour: $attributes->array('opens_by_hour'),
             clicksByHour: $attributes->array('clicks_by_hour'),

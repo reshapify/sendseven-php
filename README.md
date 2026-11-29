@@ -4,7 +4,7 @@
 
 A typed PHP SDK for the [SendSeven](https://sendseven.com) messaging API: WhatsApp, SMS, email, Telegram, Messenger, Instagram, RCS and browser push, from one client.
 
-- **Every endpoint.** All 712 operations, generated from SendSeven's OpenAPI spec and corrected where the live API differs.
+- **Every endpoint.** All 956 operations, generated from SendSeven's OpenAPI spec and corrected where the live API differs.
 - **Typed throughout, and forgiving.** Responses are readonly objects with real types; lists paginate lazily; enums stay open to new values; a field SendSeven leaves out reads as empty instead of breaking the call.
 - **Webhooks done right.** The activation challenge, timestamped signatures and typed events, verified against live deliveries.
 - **Safe by default.** Idempotency keys on every write, retries only where safe, and errors that say how to fix them.
@@ -43,7 +43,7 @@ $sendseven->messages()->sendButtons('ch_whatsapp', $contact->id, 'Is the shelf s
 ]);
 ```
 
-Every area of the API is a method on the client: `contacts()`, `channels()`, `whatsAppTemplates()`, `conversations()`, `campaigns()`, `webhooks()` and [65 more](docs/reference/README.md). Arguments are named and typed; optional ones are left out of the request.
+Every area of the API is a method on the client: `contacts()`, `channels()`, `whatsAppTemplates()`, `conversations()`, `campaigns()`, `webhooks()` and [74 more](docs/reference/README.md). Arguments are named and typed; optional ones are left out of the request.
 
 ## Lists
 

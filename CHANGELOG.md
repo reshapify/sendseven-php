@@ -2,6 +2,13 @@
 
 All notable changes to `sendseven` will be documented in this file.
 
+## 0.4.0 - 2026-11-29
+
+- Regenerated from SendSeven's live OpenAPI spec (`20261129.1545`, 956 methods across 80 resources), adding the Reporting API, Knowledge Base learning runs, email tracking consent, canned/interactive message rendering, Billing (`/billing/subscription`, `/billing/upcoming-charges`, `/billing/tenant-usage`, `/billing/ai-usage`), and Team Chat Bot endpoints.
+- Fixed generator defects: empty-schema `{}` 2xx responses now return `array<array-key, mixed>` (or `Response` for binary downloads like `attachments()->download()`) instead of `void`; nullable `anyOf` request bodies are unwrapped; `If-Match` header is emitted on `PATCH /flows/{flow_id}`; `Flows::startRun()` forwards its idempotency key; cursor pagination works on all 6 cursor endpoints and `Messages::list()`.
+- Fixed runtime core: empty JSON bodies encode as `{}`; `Request::$form` supports `application/x-www-form-urlencoded`; multipart CRLF sanitization; case-insensitive header helpers; `RetryPolicy` clamping and RFC 9110 HTTP-date `Retry-After`; `Page::lazy()` sequential keys; `Client::fingerprint()` non-secret cache identity; token redaction (`#[SensitiveParameter]`, `__debugInfo()`, stripped `Authorization` on exceptions); `FeatureDisabled` & `NotBillingAccountOwner` extend `PermissionDenied`; immutable `Factory`; narrowed `MessagesHelpers::interactiveOrText()`; full-pagination `ContactsHelpers::findByPhone()` and `findByEmail()`.
+- Added 10 missing `EventType` cases and 10 new typed webhook event classes (`WhatsAppFlowEvent`, `AttachmentSummarized`, `TagChanged`, `AgentGoalCompleted`, `CampaignEvent`, `EmailEvent`, `CommentEvent`, `PostEvent`, `LinkClicked`, `TeamChatMessageCreated`), plus fixes to `Webhooks\Data\Message` and `MessageStatusUpdated`.
+- Added `Widgets\WidgetIdentity`, `Webhooks\SignatureHeaderVerifier` (`t=,v1=[,v1=]`), `OAuth\OAuthClient` (+ `PkcePair`, `OAuthTokens`), and `Fake::clientFor()` / `Fake::assertSentForTenant()`.
 
 ## 0.3.1 - 2026-11-24
 

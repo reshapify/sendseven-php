@@ -52,6 +52,7 @@ $result = $sendseven->webhooks()->createEndpoint(name: 'name', url: 'url', subsc
 | `$url` | `string` | yes | HTTPS URL to receive webhook events |
 | `$subscribedEvents` | `list<string>` | yes | List of event types to subscribe to |
 | `$authorizationHeader` | `?string` | no | Authorization header value to send with each webhook (e.g., 'Bearer token123') |
+| `$generateAuthorizationToken` | `?bool` | no | If true, SendSeven generates a random token and stores 'Bearer <token>' as this endpoint's authorization_header. The full value is returned once in the create response (authorization_header) and is sent as the Authorization header on every delivery, retry and verification request. Cannot be combined with authorization_header. |
 | `$retryStrategy` | `RetryStrategy\|string\|null` | no | Retry strategy for failed deliveries |
 | `$maxRetries` | `?int` | no | Maximum number of retry attempts (default: 8, covers ~2 hours with exponential backoff) |
 | `$timeoutSeconds` | `?int` | no | Per-attempt request timeout in seconds (default 10). Deliveries are capped at 10 seconds; larger values are accepted for backwards compatibility but have no effect. |
@@ -232,7 +233,7 @@ $result = $sendseven->webhooks()->sendTest(webhookId: 'webhook_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$webhookId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$eventType` | `?string` | no | Event type for test payload |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `WebhookTest`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Webhooks/send_test_webhook_api_v1_webhook_endpoints__webhook_id__test_post)

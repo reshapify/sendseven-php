@@ -2,7 +2,7 @@
 
 # Saved Interactive Messages
 
-`$sendseven->savedInteractiveMessages()` — 8 endpoints.
+`$sendseven->savedInteractiveMessages()` — 9 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
@@ -13,6 +13,7 @@
 | [`delete()`](#delete) | `DELETE /saved-interactive-messages/{message_id}` | Delete Saved Interactive Message |
 | [`get()`](#get) | `GET /saved-interactive-messages/{message_id}` | Get Saved Interactive Message |
 | [`update()`](#update) | `PUT /saved-interactive-messages/{message_id}` | Update Saved Interactive Message |
+| [`render()`](#render) | `POST /saved-interactive-messages/{message_id}/render` | Render Saved Interactive Message |
 | [`send()`](#send) | `POST /saved-interactive-messages/{message_id}/send` | Send Saved Interactive Message |
 
 ## list
@@ -69,6 +70,7 @@ $result = $sendseven->savedInteractiveMessages()->create(title: 'title', interac
 | `$sections` | `list<array<string, mixed>>\|null` | no | Sections for type='list' (max 10) |
 | `$buttonText` | `?string` | no | Menu button text for list type (e.g., 'View Options') |
 | `$isShared` | `?bool` | no | If true, visible to all team members |
+| `$variableDefaults` | `array<string, mixed>\|null` | no | Per-variable fallback text used when a variable resolves empty at send time, keyed by variable name (contact.first_name or {{contact.first_name}}; stored without braces). Max 100 entries, key <= 200 chars, value <= 1000 chars. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `SavedInteractiveMessage`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Saved%20Interactive%20Messages/create_saved_interactive_message_api_v1_saved_interactive_messages_post)
@@ -178,8 +180,31 @@ $result = $sendseven->savedInteractiveMessages()->update(messageId: 'message_id'
 | `$sections` | `list<array<string, mixed>>\|null` | no | Sections for type='list' |
 | `$buttonText` | `?string` | no | Menu button text for list type |
 | `$isShared` | `?bool` | no | If true, visible to all team members |
+| `$variableDefaults` | `array<string, mixed>\|null` | no | Per-variable fallback text used when a variable resolves empty at send time, keyed by variable name (contact.first_name or {{contact.first_name}}; stored without braces). Max 100 entries, key <= 200 chars, value <= 1000 chars. Omit to keep the current map; null or {} clears it. |
 
 Returns `SavedInteractiveMessage`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Saved%20Interactive%20Messages/update_saved_interactive_message_api_v1_saved_interactive_messages__message_id__put)
+
+## render
+
+Render Saved Interactive Message. `POST /saved-interactive-messages/{message_id}/render`
+
+Preview a saved interactive message with its variables resolved.
+
+Resolves every {{variable}} exactly as POST /{message_id}/send would for the contact of conversation_id, with that conversation as context and you as the sending agent: same fallbacks (variable_defaults), same WhatsApp-limit truncation, and optional fields that end empty are null (header, footer, button text) or dropped (row description, single-section title). Nothing is sent or stored.
+
+```php
+$result = $sendseven->savedInteractiveMessages()->render(messageId: 'message_id', conversationId: 'conversation_id');
+```
+
+- Scopes: `messages:create`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$messageId` | `string` | yes |  |
+| `$conversationId` | `string` | yes | Conversation to render against: its contact, its assigned agent, and you as the sending agent. Must be one you can open, else 404. |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `RenderSavedInteractiveMessage`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Saved%20Interactive%20Messages/render_saved_interactive_message_api_v1_saved_interactive_messages__message_id__render_post)
 
 ## send
 
@@ -200,6 +225,7 @@ $result = $sendseven->savedInteractiveMessages()->send(messageId: 'message_id', 
 | `$messageId` | `string` | yes |  |
 | `$channelId` | `string` | yes | Channel UUID (must be a WhatsApp channel) |
 | `$contactId` | `string` | yes | Contact UUID (the recipient) |
+| `$conversationId` | `?string` | no | Optional conversation whose context (assigned agent, ...) the variables resolve against. Must belong to the recipient contact and be one you can open, else 404. Omitted: the conversation the message is sent into is used. |
 | `$meta` | `array<string, mixed>\|null` | no | Custom metadata to attach to the message |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 

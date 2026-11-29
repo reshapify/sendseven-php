@@ -76,7 +76,7 @@ final class Writer
         $removed = 0;
 
         foreach ($directories as $directory) {
-            foreach (glob($this->root.'/'.$directory.'/*.php') ?: [] as $file) {
+            foreach (glob($this->root.'/'.$directory.'/*.{php,md}', GLOB_BRACE) ?: [] as $file) {
                 if (! isset($this->written[strtolower($file)]) && str_contains((string) file_get_contents($file), self::MARKER)) {
                     unlink($file);
                     $removed++;

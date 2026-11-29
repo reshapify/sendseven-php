@@ -23,6 +23,7 @@ final readonly class SavedInteractiveMessage extends Data
      * @param  string  $tenantId  Tenant this resource belongs to
      * @param  list<InteractiveButton>  $buttons
      * @param  list<InteractiveListSection>  $sections
+     * @param  array<array-key, mixed>  $variableDefaults
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -44,6 +45,7 @@ final readonly class SavedInteractiveMessage extends Data
         public array $sections,
         public ?string $buttonText,
         public bool $isShared,
+        public array $variableDefaults,
         public ?string $createdByUserId,
         array $raw = [],
     ) {
@@ -76,6 +78,7 @@ final readonly class SavedInteractiveMessage extends Data
             sections: $attributes->list('sections', InteractiveListSection::fromArray(...)),
             buttonText: $attributes->nullableString('button_text'),
             isShared: $attributes->bool('is_shared'),
+            variableDefaults: $attributes->array('variable_defaults'),
             createdByUserId: $attributes->nullableString('created_by_user_id'),
             raw: $data,
         );

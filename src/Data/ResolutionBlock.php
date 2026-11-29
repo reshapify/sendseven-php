@@ -10,20 +10,19 @@ namespace Reshapify\SendSeven\Data;
 use Reshapify\SendSeven\Support\Attributes;
 
 /**
- * SenderVerifyResponse from the SendSeven API.
+ * ResolutionBlock from the SendSeven API.
  *
- * @see https://api.sendseven.com/api/v1/docs (schema SenderVerifyResponse)
+ * @see https://api.sendseven.com/api/v1/docs (schema ResolutionBlock)
  */
-final readonly class SenderVerify extends Data
+final readonly class ResolutionBlock extends Data
 {
     /**
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
-        public string $verificationId,
-        public string $msisdn,
-        public string $status,
-        public ?string $code,
+        public ?float $avgSeconds,
+        public ?float $medianSeconds,
+        public ?int $count,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -32,15 +31,14 @@ final readonly class SenderVerify extends Data
     /**
      * @param  array<array-key, mixed>  $data
      */
-    public static function fromArray(array $data, string $path = 'senderVerify'): self
+    public static function fromArray(array $data, string $path = 'resolutionBlock'): self
     {
         $attributes = new Attributes($data, $path);
 
         return new self(
-            verificationId: $attributes->string('verification_id'),
-            msisdn: $attributes->string('msisdn'),
-            status: $attributes->string('status'),
-            code: $attributes->nullableString('code'),
+            avgSeconds: $attributes->nullableFloat('avg_seconds'),
+            medianSeconds: $attributes->nullableFloat('median_seconds'),
+            count: $attributes->nullableInt('count'),
             raw: $data,
         );
     }

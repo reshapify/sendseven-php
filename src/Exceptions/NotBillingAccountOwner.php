@@ -8,7 +8,7 @@ namespace Reshapify\SendSeven\Exceptions;
  * 403: creating tenants (sub-accounts) needs the billing account's owner,
  * and this token belongs to someone else.
  */
-final class NotBillingAccountOwner extends ApiException
+final class NotBillingAccountOwner extends PermissionDenied
 {
     public function hint(): string
     {

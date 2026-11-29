@@ -13,11 +13,21 @@ namespace Reshapify\SendSeven\Http;
  */
 final readonly class RetryPolicy
 {
+    public int $maxAttempts;
+
+    public int $baseDelayMilliseconds;
+
+    public int $maxDelayMilliseconds;
+
     public function __construct(
-        public int $maxAttempts = 3,
-        public int $baseDelayMilliseconds = 500,
-        public int $maxDelayMilliseconds = 20_000,
-    ) {}
+        int $maxAttempts = 3,
+        int $baseDelayMilliseconds = 500,
+        int $maxDelayMilliseconds = 20_000,
+    ) {
+        $this->maxAttempts = max(1, $maxAttempts);
+        $this->baseDelayMilliseconds = max(0, $baseDelayMilliseconds);
+        $this->maxDelayMilliseconds = max(0, $maxDelayMilliseconds);
+    }
 
     public static function none(): self
     {
@@ -34,20 +44,46 @@ final readonly class RetryPolicy
     }
 
     /**
-     * Honours Retry-After when SendSeven sends it, otherwise backs off
-     * exponentially with jitter so many clients don't retry in step.
+     * Honours Retry-After (seconds or RFC 9110 HTTP-date) when SendSeven sends
+     * it, otherwise backs off exponentially with jitter so many clients don't
+     * retry in step.
      */
     public function delayMilliseconds(int $attempt, ?Response $response): int
     {
-        $retryAfter = $response?->header('retry-after');
+        $retryAfterSeconds = self::parseRetryAfterSeconds($response?->header('retry-after'));
 
-        if ($retryAfter !== null && is_numeric($retryAfter)) {
-            return min((int) ((float) $retryAfter * 1000), $this->maxDelayMilliseconds);
+        if ($retryAfterSeconds !== null) {
+            return max(0, min((int) ($retryAfterSeconds * 1000), $this->maxDelayMilliseconds));
         }
 
-        $exponential = $this->baseDelayMilliseconds * (2 ** ($attempt - 1));
+        $exponential = $this->baseDelayMilliseconds * (2 ** max(0, $attempt - 1));
+        $jitter = $this->baseDelayMilliseconds > 0 ? random_int(0, $this->baseDelayMilliseconds) : 0;
 
-        return min($exponential + random_int(0, $this->baseDelayMilliseconds), $this->maxDelayMilliseconds);
+        return min($exponential + $jitter, $this->maxDelayMilliseconds);
+    }
+
+    /**
+     * Parse an RFC 9110 Retry-After value (delta-seconds or HTTP-date).
+     */
+    public static function parseRetryAfterSeconds(?string $value): ?float
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if (is_numeric($trimmed)) {
+            return max(0.0, (float) $trimmed);
+        }
+
+        $timestamp = strtotime($trimmed);
+
+        return $timestamp === false ? null : max(0.0, (float) ($timestamp - time()));
     }
 
     private function isSafeToRepeat(Request $request): bool

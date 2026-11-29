@@ -11,6 +11,8 @@ use Reshapify\SendSeven\Http\Connector;
 use Reshapify\SendSeven\Http\Request;
 use Reshapify\SendSeven\Http\Response;
 use Reshapify\SendSeven\Http\RetryPolicy;
+use Reshapify\SendSeven\SendSeven;
+use SensitiveParameter;
 
 /**
  * A SendSeven that answers from a script and remembers what it was asked.
@@ -53,6 +55,21 @@ final readonly class Fake
     }
 
     /**
+     * Build another Client backed by this Fake's transport, e.g. for testing
+     * multi-token or multi-tenant calls while recording everything on one Fake.
+     */
+    public function clientFor(#[SensitiveParameter] string $token, ?string $tenantId = null, ?string $baseUri = null): Client
+    {
+        return new Client(new Connector(
+            transport: $this->transport,
+            token: $token,
+            tenantId: $tenantId,
+            retryPolicy: RetryPolicy::none(),
+            baseUri: $baseUri ?? SendSeven::BASE_URI,
+        ));
+    }
+
+    /**
      * @return list<Request>
      */
     public function requests(): array
@@ -70,6 +87,16 @@ final readonly class Fake
         $matching = $this->matching($pattern, $check);
 
         Assert::assertNotEmpty($matching, "Expected a request matching [{$pattern}]".($check instanceof Closure ? ' that passes the check' : '').'. Sent: '.$this->sentList());
+    }
+
+    /**
+     * Assert a request matching the pattern was sent for a specific tenant (X-Tenant-ID).
+     *
+     * @param  (Closure(Request): bool)|null  $check
+     */
+    public function assertSentForTenant(string $tenantId, string $pattern = '*', ?Closure $check = null): void
+    {
+        $this->assertSent($pattern, static fn (Request $request): bool => $request->header('X-Tenant-ID') === $tenantId && (! $check instanceof Closure || $check($request)));
     }
 
     /**

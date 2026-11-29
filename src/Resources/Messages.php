@@ -95,7 +95,7 @@ final readonly class Messages
             ]),
         ));
 
-        return Hydrate::page($response->data(), Message::fromArray(...), fn (int $page): Page => $this->list(conversationId: $conversationId, status: $status, direction: $direction, createdAfter: $createdAfter, page: $page, pageSize: $pageSize, cursor: $cursor));
+        return Hydrate::page($response->data(), Message::fromArray(...), fn (int $page): Page => $this->list(conversationId: $conversationId, status: $status, direction: $direction, createdAfter: $createdAfter, page: $page, pageSize: $pageSize, cursor: null), fn (string $nextCursor): Page => $this->list(conversationId: $conversationId, status: $status, direction: $direction, createdAfter: $createdAfter, page: null, pageSize: $pageSize, cursor: $nextCursor));
     }
 
     /**
@@ -131,6 +131,7 @@ final readonly class Messages
      * @param  ?string  $messageTrafficType  RCS only. Declares the traffic class of this send to the mobile carrier (`AgentMessage.messageTrafficType`): one of `AUTHENTICATION`, `TRANSACTION`, `PROMOTION`, `SERVICEREQUEST`, `ACKNOWLEDGEMENT`. This is a REGULATORY declaration, not a billing option — if the message is marketing you must declare `PROMOTION`. Omitted (the default) means `SERVICEREQUEST`, which is correct only for replies to a customer's own enquiry. Unrecognised values are ignored (the default applies) rather than failing the send. Ignored by all non-RCS channels.
      * @param  array<string, mixed>|null  $channelOptions  Channel-specific send options. Currently only `tag` for Instagram and Facebook Messenger (`{"tag": "HUMAN_AGENT"}` or `{"tag": "none"}`). HUMAN_AGENT is only for replies genuinely written by a human agent, never for automation, bots or AI: Meta may revoke messaging access for misuse. Sends outside Meta's messaging window are not blocked by SendSeven; Meta decides and a rejection arrives as `message.failed`. 422 `channel_option_not_supported` for HUMAN_AGENT on any other channel.
      * @param  ?string  $contentFormat  How the send pipeline must treat the message body. `plain` (the default when omitted) = human-typed text, passed through to the channel UNTOUCHED. `markdown` = canonical markdown that the channel adapter renders into each channel's own formatting. Omit this for normal human replies — only AI/bot/flow-generated content should opt into `markdown`. Stored on the message as `meta.content_format`; absence is always treated as `plain`.
+     * @param  ?bool  $previewUrl  Show a link preview for the first URL in a text message. WhatsApp: `true` sends Meta's `text.preview_url: true` (preview card), `false` or omitted = no preview. Telegram: `false` turns the preview off, `true` or omitted keeps Telegram's default (preview shown). Ignored by every other channel and by non-text messages; never rejected. Omitted/null = channel default, unchanged. Stored on the message as `meta.preview_url`; a `preview_url` key inside `meta` is ignored (only this field controls it).
      * @param  array<string, mixed>|null  $content  DEPRECATED: use text and message_type directly
      * @param  array<string, mixed>|null  $metadata  DEPRECATED: use meta
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
@@ -160,6 +161,7 @@ final readonly class Messages
         ?string $messageTrafficType = null,
         ?array $channelOptions = null,
         ?string $contentFormat = null,
+        ?bool $previewUrl = null,
         ?array $content = null,
         ?array $metadata = null,
         ?string $idempotencyKey = null,
@@ -188,6 +190,7 @@ final readonly class Messages
                 'message_traffic_type' => $messageTrafficType,
                 'channel_options' => $channelOptions,
                 'content_format' => $contentFormat,
+                'preview_url' => $previewUrl,
                 'content' => $content,
                 'metadata' => $metadata,
             ]),
@@ -610,9 +613,11 @@ final readonly class Messages
      * from customer audio: treat it as untrusted plain text.
      *
      * Errors: 403 feature_disabled (plan without AI features or AI turned off for the workspace), 404
-     * unknown/inaccessible message, 422 not_audio, 409 transcription_in_progress (another request is
-     * transcribing it), 429 rate limit (30/min per user or API key, 60/min per workspace), 502
-     * transcription_failed (not charged, may be retried), 503 rate_limit_unavailable.
+     * unknown/inaccessible message, 422 not_audio, 422 transcription_unusable with a reason
+     * (no_speech, too_long over 5 minutes, unsupported_audio, too_large over 20 MB; not charged, a
+     * retry gives the same result), 409 transcription_in_progress (another request is transcribing
+     * it), 429 rate limit (30/min per user or API key, 60/min per workspace), 502 transcription_failed
+     * (temporary failure, not charged, may be retried), 503 rate_limit_unavailable.
      *
      * Scopes: conversations:update.
      *

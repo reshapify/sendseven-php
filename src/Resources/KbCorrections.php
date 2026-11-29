@@ -183,19 +183,24 @@ final readonly class KbCorrections
      *
      * Scopes: knowledge_base:manage, automation:update.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  list<int>|null  $changeIndexes  Subset of proposed_changes to apply (0-based). Omit to apply all.
+     * @param  list<array<string, mixed>>|null  $editedChanges  Approve with the reviewer's own wording. Only update_entry / create_entry changes can be edited; an edited index must be selected (inside change_indexes, or change_indexes omitted). The original analyzer text is kept as original_proposed_text.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/KB%20Corrections/approve_kb_correction_api_v1_kb_corrections__correction_id__approve_post
      */
-    public function approve(string $correctionId, ?array $body = null, ?string $idempotencyKey = null): KbCorrection
-    {
+    public function approve(
+        string $correctionId,
+        ?array $changeIndexes = null,
+        ?array $editedChanges = null,
+        ?string $idempotencyKey = null,
+    ): KbCorrection {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/kb-corrections/'.Payload::segment($correctionId).'/approve',
-            body: $body,
+            body: Payload::body(['change_indexes' => $changeIndexes, 'edited_changes' => $editedChanges]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 
@@ -212,19 +217,18 @@ final readonly class KbCorrections
      *
      * Scopes: knowledge_base:manage.
      *
-     * @param  array<string, mixed>|null  $body  The request body
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/KB%20Corrections/reject_kb_correction_api_v1_kb_corrections__correction_id__reject_post
      */
-    public function reject(string $correctionId, ?array $body = null, ?string $idempotencyKey = null): KbCorrection
+    public function reject(string $correctionId, ?string $reason = null, ?string $idempotencyKey = null): KbCorrection
     {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/kb-corrections/'.Payload::segment($correctionId).'/reject',
-            body: $body,
+            body: Payload::body(['reason' => $reason]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 

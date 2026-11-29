@@ -19,6 +19,7 @@ final readonly class LastMessagePreview extends Data
     /**
      * @param  ?string  $messageType  Message type: text, image, video, audio, document
      * @param  ?string  $direction  Message direction: inbound or outbound
+     * @param  array<array-key, mixed>  $meta  Small whitelisted subset of the message meta, present only when it applies. Currently `unsupported` (true) and `unsupported_type` for inbound WhatsApp messages of a type the platform cannot display.
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -26,6 +27,7 @@ final readonly class LastMessagePreview extends Data
         public ?string $messageType,
         public ?string $direction,
         public ?string $createdAt,
+        public array $meta,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -43,6 +45,7 @@ final readonly class LastMessagePreview extends Data
             messageType: $attributes->nullableString('message_type'),
             direction: $attributes->nullableString('direction'),
             createdAt: $attributes->nullableString('created_at'),
+            meta: $attributes->array('meta'),
             raw: $data,
         );
     }

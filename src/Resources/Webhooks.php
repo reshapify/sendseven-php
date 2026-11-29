@@ -73,6 +73,7 @@ final readonly class Webhooks
      * @param  string  $url  HTTPS URL to receive webhook events
      * @param  list<string>  $subscribedEvents  List of event types to subscribe to
      * @param  ?string  $authorizationHeader  Authorization header value to send with each webhook (e.g., 'Bearer token123')
+     * @param  ?bool  $generateAuthorizationToken  If true, SendSeven generates a random token and stores 'Bearer <token>' as this endpoint's authorization_header. The full value is returned once in the create response (authorization_header) and is sent as the Authorization header on every delivery, retry and verification request. Cannot be combined with authorization_header.
      * @param  RetryStrategy|string|null  $retryStrategy  Retry strategy for failed deliveries
      * @param  ?int  $maxRetries  Maximum number of retry attempts (default: 8, covers ~2 hours with exponential backoff)
      * @param  ?int  $timeoutSeconds  Per-attempt request timeout in seconds (default 10). Deliveries are capped at 10 seconds; larger values are accepted for backwards compatibility but have no effect.
@@ -90,6 +91,7 @@ final readonly class Webhooks
         string $url,
         array $subscribedEvents,
         ?string $authorizationHeader = null,
+        ?bool $generateAuthorizationToken = null,
         RetryStrategy|string|null $retryStrategy = null,
         ?int $maxRetries = null,
         ?int $timeoutSeconds = null,
@@ -106,6 +108,7 @@ final readonly class Webhooks
                 'url' => $url,
                 'subscribed_events' => $subscribedEvents,
                 'authorization_header' => $authorizationHeader,
+                'generate_authorization_token' => $generateAuthorizationToken,
                 'retry_strategy' => $retryStrategy,
                 'max_retries' => $maxRetries,
                 'timeout_seconds' => $timeoutSeconds,
@@ -365,19 +368,19 @@ final readonly class Webhooks
      *
      * Scopes: webhooks:update.
      *
-     * @param  array<string, mixed>|null  $body  The request body
+     * @param  ?string  $eventType  Event type for test payload
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Webhooks/send_test_webhook_api_v1_webhook_endpoints__webhook_id__test_post
      */
-    public function sendTest(string $webhookId, ?array $body = null, ?string $idempotencyKey = null): WebhookTest
+    public function sendTest(string $webhookId, ?string $eventType = null, ?string $idempotencyKey = null): WebhookTest
     {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/webhook-endpoints/'.Payload::segment($webhookId).'/test',
-            body: $body,
+            body: Payload::body(['event_type' => $eventType]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 

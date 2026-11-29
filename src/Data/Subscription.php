@@ -53,6 +53,7 @@ final readonly class Subscription extends Data
         public ?DateTimeImmutable $lastFailureAt,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
+        public ?string $trackingConsent,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -93,6 +94,7 @@ final readonly class Subscription extends Data
             lastFailureAt: $attributes->nullableDateTime('last_failure_at'),
             createdAt: $attributes->dateTime('created_at'),
             updatedAt: $attributes->dateTime('updated_at'),
+            trackingConsent: $attributes->nullableString('tracking_consent'),
             raw: $data,
         );
     }

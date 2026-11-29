@@ -69,6 +69,10 @@ $result = $sendseven->emailContacts()->import(file: FilePart::fromPath('/path/to
 | `$applyCustomField` | `?string` | no | Post-import action: JSON object {"field_id": "...", "value": ...} — the custom-field value is set (overwrite) on EVERY contact this import creates OR updates. The field must be an active custom field of the tenant; SELECT/MULTISELECT values are options-validated, DATE/DATETIME must be ISO. |
 | `$identifiersVerified` | `?bool` | no | Treat the imported phone numbers, email addresses and WhatsApp IDs as verified (you have confirmed the contacts control them). Stored with verified_source='import'. Default false: imported identifiers are unverified claims. Not available to OAuth apps. |
 | `$matchPriority` | `?string` | no | Match existing contacts by: which identifier is tried FIRST when a row is matched to an existing contact (after a contact_id column). Values: email (default, unchanged behaviour), phone, whatsapp_id. The other identifiers are fallbacks in the order email, phone, whatsapp_id. email: primary email, then any email address of a contact. phone: primary phone, then any phone number, then a WhatsApp ID with the same digits. whatsapp_id: any WhatsApp ID, then a phone number with the same digits. An identifier that already belongs to another contact is never moved (row warning identifier_owned_by_other_contact). Used by update_existing and auto_merge. |
+| `$trackingConsentMode` | `?string` | no | Email open/click tracking consent for the imported email addresses. leave_unknown (default): unchanged. grant_all: every imported address is marked as consented (requires tracking_consent_attested=true). from_column: read it from the column named in tracking_consent_column. |
+| `$trackingConsentColumn` | `?string` | no | from_column: the CSV/XLSX header holding the consent value. |
+| `$trackingConsentTrueValues` | `?string` | no | from_column: comma list of cell values meaning consent given (case-insensitive; default "yes,true,1,ja,oui,si,sí,x"). Values no,false,0,nein,non,denied mean declined; any other value leaves the address unchanged. |
+| `$trackingConsentAttested` | `?bool` | no | Required true with tracking_consent_mode=grant_all: you confirm every imported contact consented to open and click tracking. Stored with each address as proof. |
 | `$createSubscription` | `?bool` | no | Create email subscriptions for imported contacts |
 | `$optinConfirmed` | `?bool` | no | User confirms all contacts have valid opt-in consent |
 | `$listId` | `?string` | no | Optional list ID to add imported contacts to |
@@ -109,7 +113,7 @@ Download a contact-import template (CSV or XLSX) with 1–2 example rows.
 The headers are EXACTLY the contact-export format (auto-detected by the importer with no manual mapping): a leading contact_id column (empty in the template — fill it to update an existing contact, leave it empty to create), the standard contact fields, and one custom.<key> column per active custom-field definition of the tenant.
 
 ```php
-$sendseven->emailContacts()->downloadImportTemplate();
+$result = $sendseven->emailContacts()->downloadImportTemplate();
 ```
 
 - Scopes: `contacts:create`
@@ -118,7 +122,7 @@ $sendseven->emailContacts()->downloadImportTemplate();
 |---|---|---|---|
 | `$format` | `?string` | no | Template file format: csv \| xlsx |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Email%20Contacts/download_import_template_api_v1_email_contacts_import_template_get)
+Returns `Response`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Email%20Contacts/download_import_template_api_v1_email_contacts_import_template_get)
 
 ## cancelImportJob
 

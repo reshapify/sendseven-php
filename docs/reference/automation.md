@@ -331,7 +331,7 @@ Remove an automation bot's avatar.
 Sets the bot's avatar_url to None.
 
 ```php
-$sendseven->automation()->deleteBotAvatar(botId: 'bot_id');
+$result = $sendseven->automation()->deleteBotAvatar(botId: 'bot_id');
 ```
 
 - Scopes: `automation:update`
@@ -340,7 +340,7 @@ $sendseven->automation()->deleteBotAvatar(botId: 'bot_id');
 |---|---|---|---|
 | `$botId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/delete_bot_avatar_api_v1_automation_bots__bot_id__avatar_delete)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/delete_bot_avatar_api_v1_automation_bots__bot_id__avatar_delete)
 
 ## uploadBotAvatar
 
@@ -403,7 +403,7 @@ $result = $sendseven->automation()->duplicateBot(botId: 'bot_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$botId` | `string` | yes |  |
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$name` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `AutomationBot`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/duplicate_bot_api_v1_automation_bots__bot_id__duplicate_post)
@@ -488,7 +488,7 @@ Upload a media file for use in keyword trigger responses.
 Uploads a file to cloud storage and returns an attachment record that can be referenced by attachment_id in keyword trigger responses.
 
 ```php
-$sendseven->automation()->uploadKeywordTriggerMedia(botId: 'bot_id', file: FilePart::fromPath('/path/to/file.pdf'));
+$result = $sendseven->automation()->uploadKeywordTriggerMedia(botId: 'bot_id', file: FilePart::fromPath('/path/to/file.pdf'));
 ```
 
 - Scopes: `automation:update`
@@ -499,7 +499,7 @@ $sendseven->automation()->uploadKeywordTriggerMedia(botId: 'bot_id', file: FileP
 | `$file` | `FilePart` | yes |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/upload_keyword_trigger_media_api_v1_automation_bots__bot_id__keyword_triggers_upload_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/upload_keyword_trigger_media_api_v1_automation_bots__bot_id__keyword_triggers_upload_post)
 
 ## deleteKeywordTrigger
 

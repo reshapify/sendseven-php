@@ -12,6 +12,7 @@ use Reshapify\SendSeven\Enums\MessageType;
 use Reshapify\SendSeven\Exceptions\ApiException;
 use Reshapify\SendSeven\Exceptions\MessageFailed;
 use Reshapify\SendSeven\Exceptions\SendSevenException;
+use Reshapify\SendSeven\Exceptions\ValidationFailed;
 
 /**
  * @internal mixed into Messages
@@ -82,12 +83,12 @@ trait MessagesHelpers
      * @throws MessageFailed when the message (or its fallback) failed
      * @throws SendSevenException
      */
-    public function sendButtons(string $channelId, string $contactId, string $body, array $buttons, ?string $footer = null, bool $fallbackToText = true): InteractiveMessage|Message
+    public function sendButtons(string $channelId, string $contactId, string $body, array $buttons, ?string $footer = null, bool $fallbackToText = true, ?string $idempotencyKey = null): InteractiveMessage|Message
     {
-        $buttons = array_slice($buttons, 0, self::MAX_BUTTONS, true);
+        $trimmed = array_slice($buttons, 0, self::MAX_BUTTONS, true);
         $payload = [];
 
-        foreach ($buttons as $id => $title) {
+        foreach ($trimmed as $id => $title) {
             $payload[] = ['id' => (string) $id, 'title' => mb_substr($title, 0, self::BUTTON_TITLE_LIMIT)];
         }
 
@@ -99,8 +100,9 @@ trait MessagesHelpers
                 body: mb_substr($body, 0, self::INTERACTIVE_BODY_LIMIT),
                 footer: $footer === null ? null : mb_substr($footer, 0, self::FOOTER_LIMIT),
                 buttons: $payload,
+                idempotencyKey: $idempotencyKey,
             ),
-            $fallbackToText ? fn (): Message => $this->sendNumbered($channelId, $contactId, $body, array_values($buttons)) : null,
+            $fallbackToText ? fn (): Message => $this->sendNumbered($channelId, $contactId, $body, array_values($buttons), $idempotencyKey) : null,
         );
     }
 
@@ -114,12 +116,12 @@ trait MessagesHelpers
      * @throws MessageFailed when the message (or its fallback) failed
      * @throws SendSevenException
      */
-    public function sendList(string $channelId, string $contactId, string $body, string $buttonText, array $rows, string $sectionTitle = 'Options', ?string $footer = null, bool $fallbackToText = true): InteractiveMessage|Message
+    public function sendList(string $channelId, string $contactId, string $body, string $buttonText, array $rows, string $sectionTitle = 'Options', ?string $footer = null, bool $fallbackToText = true, ?string $idempotencyKey = null): InteractiveMessage|Message
     {
-        $rows = array_slice($rows, 0, self::MAX_LIST_ROWS);
+        $trimmed = array_slice($rows, 0, self::MAX_LIST_ROWS);
         $payload = [];
 
-        foreach ($rows as $row) {
+        foreach ($trimmed as $row) {
             $description = trim($row['description'] ?? '');
 
             $payload[] = [
@@ -138,8 +140,9 @@ trait MessagesHelpers
                 footer: $footer === null ? null : mb_substr($footer, 0, self::FOOTER_LIMIT),
                 sections: [['title' => mb_substr($sectionTitle, 0, self::SECTION_TITLE_LIMIT), 'rows' => $payload]],
                 buttonText: mb_substr($buttonText, 0, self::BUTTON_TITLE_LIMIT),
+                idempotencyKey: $idempotencyKey,
             ),
-            $fallbackToText ? fn (): Message => $this->sendNumbered($channelId, $contactId, $body, array_column($rows, 'title')) : null,
+            $fallbackToText ? fn (): Message => $this->sendNumbered($channelId, $contactId, $body, array_column($rows, 'title'), $idempotencyKey) : null,
         );
     }
 
@@ -157,7 +160,7 @@ trait MessagesHelpers
             }
 
             return $message;
-        } catch (ApiException|MessageFailed $exception) {
+        } catch (ValidationFailed|MessageFailed $exception) {
             if ($fallback === null) {
                 throw $exception;
             }
@@ -169,7 +172,7 @@ trait MessagesHelpers
     /**
      * @param  list<string>  $options
      */
-    private function sendNumbered(string $channelId, string $contactId, string $body, array $options): Message
+    private function sendNumbered(string $channelId, string $contactId, string $body, array $options, ?string $idempotencyKey = null): Message
     {
         $lines = [];
 
@@ -177,6 +180,6 @@ trait MessagesHelpers
             $lines[] = ($index + 1).'. '.$option;
         }
 
-        return $this->sendText($channelId, $body."\n\n".implode("\n", $lines)."\n\n_Reply with a number._", contactId: $contactId);
+        return $this->sendText($channelId, $body."\n\n".implode("\n", $lines)."\n\n_Reply with a number._", contactId: $contactId, idempotencyKey: $idempotencyKey);
     }
 }

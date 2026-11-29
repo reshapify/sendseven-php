@@ -21,7 +21,7 @@ List comment auto-reply rules, in evaluation order.
 Rules are returned in the order they are EVALUATED (priority ascending — lower runs first), so the list reads top-to-bottom exactly as it behaves.
 
 ```php
-$sendseven->commentRules()->listSocial();
+$result = $sendseven->commentRules()->listSocial();
 ```
 
 - Scopes: `flows:read`
@@ -33,7 +33,7 @@ $sendseven->commentRules()->listSocial();
 | `$page` | `?int` | no |  |
 | `$pageSize` | `?int` | no |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Comment%20Rules/list_social_comment_rules_api_v1_social_comment_rules_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Comment%20Rules/list_social_comment_rules_api_v1_social_comment_rules_get)
 
 ## createSocial
 
@@ -42,7 +42,7 @@ Create Social Comment Rule. `POST /social-comment-rules`
 Create a comment auto-reply rule.
 
 ```php
-$sendseven->commentRules()->createSocial(name: 'name', channelId: 'channel_id');
+$result = $sendseven->commentRules()->createSocial(name: 'name', channelId: 'channel_id');
 ```
 
 - Scopes: `flows:write`
@@ -65,7 +65,7 @@ $sendseven->commentRules()->createSocial(name: 'name', channelId: 'channel_id');
 | `$replyQuickReplies` | `list<array<string, mixed>>\|null` | no | DEPRECATED / IGNORED. Comment private replies are buttons-only since 2026-08-13. This field is still accepted for backwards compatibility so older clients do not get a 422, but it is never validated, stored, or sent — use reply_buttons instead. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Comment%20Rules/create_social_comment_rule_api_v1_social_comment_rules_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Comment%20Rules/create_social_comment_rule_api_v1_social_comment_rules_post)
 
 ## deleteSocial
 
@@ -94,7 +94,7 @@ Get Social Comment Rule. `GET /social-comment-rules/{rule_id}`
 Get one comment auto-reply rule.
 
 ```php
-$sendseven->commentRules()->getSocial(ruleId: 'rule_id');
+$result = $sendseven->commentRules()->getSocial(ruleId: 'rule_id');
 ```
 
 - Scopes: `flows:read`
@@ -103,7 +103,7 @@ $sendseven->commentRules()->getSocial(ruleId: 'rule_id');
 |---|---|---|---|
 | `$ruleId` | `string` | yes |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Comment%20Rules/get_social_comment_rule_api_v1_social_comment_rules__rule_id__get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Comment%20Rules/get_social_comment_rule_api_v1_social_comment_rules__rule_id__get)
 
 ## updateSocial
 
@@ -114,7 +114,7 @@ Update a comment auto-reply rule.
 Partial: omitted fields are left untouched. channel_id cannot be changed — moving a rule to another channel silently changes which posts it can match, so that is a delete plus a create.
 
 ```php
-$sendseven->commentRules()->updateSocial(ruleId: 'rule_id');
+$result = $sendseven->commentRules()->updateSocial(ruleId: 'rule_id');
 ```
 
 - Scopes: `flows:write`
@@ -137,4 +137,4 @@ $sendseven->commentRules()->updateSocial(ruleId: 'rule_id');
 | `$replyQuickReplies` | `list<array<string, mixed>>\|null` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Comment%20Rules/update_social_comment_rule_api_v1_social_comment_rules__rule_id__patch)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Comment%20Rules/update_social_comment_rule_api_v1_social_comment_rules__rule_id__patch)

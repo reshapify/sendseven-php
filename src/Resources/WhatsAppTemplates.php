@@ -406,11 +406,12 @@ final readonly class WhatsAppTemplates
      * Uploads an image, video, or document to Meta's servers and returns a handle that can be used
      * when creating a template with a media header.
      *
-     * Supported media types and formats: - image: JPEG, PNG (max 5MB) - video: MP4, 3GPP (max 16MB) -
-     * document: PDF (max 100MB)
+     * Send the file as file, or pass attachment_id to reuse a file already stored in this workspace
+     * (for example one picked from the Media Gallery); exactly one of the two is required.
      *
      * Scopes: channels:admin.
      *
+     * @param  ?string  $attachmentId  Use a file already stored in this workspace (e.g. picked from the Media Gallery) instead of uploading one. Send either `file` or `attachment_id`, not both.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -420,14 +421,20 @@ final readonly class WhatsAppTemplates
     public function uploadMedia(
         string $channelId,
         string $mediaType,
-        FilePart $file,
+        ?FilePart $file = null,
+        ?string $attachmentId = null,
         ?string $idempotencyKey = null,
     ): MediaUpload {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/whatsapp-templates/upload-media',
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
-            multipart: Payload::multipart(['channel_id' => $channelId, 'media_type' => $mediaType, 'file' => $file]),
+            multipart: Payload::multipart([
+                'channel_id' => $channelId,
+                'media_type' => $mediaType,
+                'file' => $file,
+                'attachment_id' => $attachmentId,
+            ]),
         ));
 
         return MediaUpload::fromArray($response->data());
@@ -468,9 +475,11 @@ final readonly class WhatsAppTemplates
      *
      * Send a template message to a contact
      *
-     * Returns 409 CHANNEL_DISCONNECTED (the number must be reconnected) or CHANNEL_UNAVAILABLE (Meta
-     * blocked the account; fix it in Meta Business Suite) when the sending number cannot send; nothing
-     * is sent.
+     * Returns 409 CHANNEL_DISCONNECTED (the number must be reconnected), CHANNEL_UNAVAILABLE (Meta
+     * banned or restricted the account; fix it in Meta Business Suite) or CHANNEL_TEMPLATES_BLOCKED
+     * (error_code channel_payment_issue: Meta reports a payment / billing problem on the WhatsApp
+     * account, so template messages are refused; fix it at action_url) when the sending number cannot
+     * send templates; nothing is sent.
      *
      * Sends the specified WhatsApp template to the contact. The template must be approved by WhatsApp
      * before it can be sent.

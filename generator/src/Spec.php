@@ -71,6 +71,16 @@ final class Spec
     }
 
     /**
+     * @return list<string>
+     */
+    public function schemaNames(): array
+    {
+        $schemas = $this->document['components']['schemas'] ?? null;
+
+        return is_array($schemas) ? array_map('strval', array_keys($schemas)) : [];
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function schema(string $name): ?array

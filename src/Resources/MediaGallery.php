@@ -12,12 +12,13 @@ use Reshapify\SendSeven\Data\MediaGalleryDelete;
 use Reshapify\SendSeven\Enums\MediaArchivedFilter;
 use Reshapify\SendSeven\Exceptions\ApiException;
 use Reshapify\SendSeven\Http\Connector;
+use Reshapify\SendSeven\Http\FilePart;
 use Reshapify\SendSeven\Http\Method;
 use Reshapify\SendSeven\Http\Request;
 use Reshapify\SendSeven\Support\Payload;
 
 /**
- * Media Gallery: 7 endpoints.
+ * Media Gallery: 8 endpoints.
  *
  * Reach it with $sendseven->mediaGallery().
  *
@@ -44,6 +45,7 @@ final readonly class MediaGallery
      * @param  ?string  $mediaType  Filter by media type: image | video | document
      * @param  ?bool  $favoritesOnly  When true, return only assets marked as favorite.
      * @param  MediaArchivedFilter|string|null  $archived  Archive-status view: 'active' (default) = non-archived only (unchanged behavior); 'only' = archived-only (the dedicated Archived tab, for recovering an accidentally-archived asset); 'all' = unified active + archived.
+     * @return array<array-key, mixed>
      *
      * @throws ApiException
      *
@@ -57,8 +59,8 @@ final readonly class MediaGallery
         MediaArchivedFilter|string|null $archived = null,
         ?int $page = null,
         ?int $pageSize = null,
-    ): void {
-        $this->connector->send(new Request(
+    ): array {
+        $response = $this->connector->send(new Request(
             Method::Get,
             '/media-gallery',
             query: Payload::query([
@@ -71,6 +73,8 @@ final readonly class MediaGallery
                 'page_size' => $pageSize,
             ]),
         ));
+
+        return $response->data();
     }
 
     /**
@@ -81,6 +85,9 @@ final readonly class MediaGallery
      * Re-verifies the attachment belongs to the caller's tenant before insert (never trusts a
      * client-supplied attachment_id); derives media_type/content_type/file_size from the attachment
      * and validates the type/size caps.
+     *
+     * Deduplicated: if this workspace already has an asset for the same attachment or the same file
+     * content, that asset is returned with deduplicated: true and status 200 instead of 201.
      *
      * Scopes: media_gallery:create.
      *
@@ -109,6 +116,46 @@ final readonly class MediaGallery
                 'tags' => $tags,
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
+        ));
+
+        return MediaGalleryAsset::fromArray($response->data());
+    }
+
+    /**
+     * Upload Media Asset.
+     *
+     * Upload a file straight into the gallery, deduplicated by content.
+     *
+     * multipart/form-data with file (required), display_name and tags (optional). The server hashes
+     * the bytes; if this workspace already has a gallery asset with the same content, that asset is
+     * returned with deduplicated: true and status 200 (nothing new is stored, an archived match is
+     * un-archived). Otherwise the file is validated (type, size, content signature), stored, and the
+     * new asset is returned with status 201.
+     *
+     * Allowed: image/jpeg, image/png (5MB), video/mp4, video/3gpp (16MB), application/pdf (50MB).
+     *
+     * Scopes: media_gallery:create.
+     *
+     * @param  FilePart  $file  The image, video or PDF to add
+     * @param  ?string  $displayName  Asset name. Defaults to the filename without its extension.
+     * @param  list<string>|null  $tags  Tags. Repeat the field and/or comma-separate values (tags=logo&tags=2024,summer). Normalized to lowercase.
+     * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
+     *
+     * @throws ApiException
+     *
+     * @see https://api.sendseven.com/api/v1/docs#/Media%20Gallery/upload_media_asset_api_v1_media_gallery_upload_post
+     */
+    public function uploadAsset(
+        FilePart $file,
+        ?string $displayName = null,
+        ?array $tags = null,
+        ?string $idempotencyKey = null,
+    ): MediaGalleryAsset {
+        $response = $this->connector->send(new Request(
+            Method::Post,
+            '/media-gallery/upload',
+            headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
+            multipart: Payload::multipart(['file' => $file, 'display_name' => $displayName, 'tags' => $tags]),
         ));
 
         return MediaGalleryAsset::fromArray($response->data());

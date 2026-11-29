@@ -109,7 +109,7 @@ Download an attachment file
 Args: attachment_id: ID of the attachment disposition: Content-Disposition mode - "inline" (default, for viewing in browser) or "attachment" (forces download dialog)
 
 ```php
-$sendseven->attachments()->download(attachmentId: 'attachment_id');
+$result = $sendseven->attachments()->download(attachmentId: 'attachment_id');
 ```
 
 - Scopes: `messages:read`
@@ -119,7 +119,7 @@ $sendseven->attachments()->download(attachmentId: 'attachment_id');
 | `$attachmentId` | `string` | yes |  |
 | `$disposition` | `?string` | no |  |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Attachments/download_attachment_api_v1_attachments__attachment_id__download_get)
+Returns `Response`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Attachments/download_attachment_api_v1_attachments__attachment_id__download_get)
 
 ## getSummary
 

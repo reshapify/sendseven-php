@@ -119,17 +119,18 @@ Hubspot Migrate List. `POST /integrations/hubspot/lists/migrate`
 Migrate a HubSpot list into a NEW SendSeven newsletter list (imports the members, creates the list, subscribes them via the unified subscription system) — the "migrate leads -> send campaign" flow.
 
 ```php
-$sendseven->hubSpotIntegration()->migrateList();
+$result = $sendseven->hubSpotIntegration()->migrateList();
 ```
 
 - Scopes: `lists:create`, `contacts:create`
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$hubSpotListId` | `?string` | no |  |
+| `$listName` | `?string` | no | Name for the new SendSeven list (default: HubSpot list name) |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_migrate_list_api_v1_integrations_hubspot_lists_migrate_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_migrate_list_api_v1_integrations_hubspot_lists_migrate_post)
 
 ## listProperties
 
@@ -140,12 +141,12 @@ List the connected portal's HubSpot contact properties — feeds the settings fi
 Also returns targets: the mappable-target catalogue for the "Contact methods" and "Social media profiles" settings sections — {"contact_methods": [{"target": "email", "label": "Email (primary)"}, ...], "social_profiles": [{"target": "linkedin", "label": "LinkedIn"}, ...]}. Pair a HubSpot property (from items) with one or more of these targets to build the contact_method_mapping sent to PATCH /settings.
 
 ```php
-$sendseven->hubSpotIntegration()->listProperties();
+$result = $sendseven->hubSpotIntegration()->listProperties();
 ```
 
 - Scopes: `settings:read`
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_list_properties_api_v1_integrations_hubspot_properties_get)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_list_properties_api_v1_integrations_hubspot_properties_get)
 
 ## createProperty
 
@@ -156,7 +157,7 @@ Create a new custom HubSpot contact property so it can be selected inline in the
 NOTE: HubSpot requires the crm.schemas.contacts.write scope to create a property. If the connected portal did not grant it, this returns 400.
 
 ```php
-$sendseven->hubSpotIntegration()->createProperty(name: 'name', label: 'label');
+$result = $sendseven->hubSpotIntegration()->createProperty(name: 'name', label: 'label');
 ```
 
 - Scopes: `settings:update`
@@ -170,7 +171,7 @@ $sendseven->hubSpotIntegration()->createProperty(name: 'name', label: 'label');
 | `$groupName` | `?string` | no | HubSpot property group the new property belongs to |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_create_property_api_v1_integrations_hubspot_properties_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_create_property_api_v1_integrations_hubspot_properties_post)
 
 ## createSegment
 
@@ -290,17 +291,17 @@ Hubspot Export. `POST /integrations/hubspot/sync/export`
 Export SendSeven contacts to HubSpot (batch upsert by email).
 
 ```php
-$sendseven->hubSpotIntegration()->export();
+$result = $sendseven->hubSpotIntegration()->export();
 ```
 
 - Scopes: `contacts:read`
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$contactIds` | `list<string>\|null` | no | Specific SendSeven contact ids (default: all) |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_export_api_v1_integrations_hubspot_sync_export_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_export_api_v1_integrations_hubspot_sync_export_post)
 
 ## import
 
@@ -309,14 +310,14 @@ Hubspot Import. `POST /integrations/hubspot/sync/import`
 Import contacts from HubSpot (all contacts, or one list's members).
 
 ```php
-$sendseven->hubSpotIntegration()->import();
+$result = $sendseven->hubSpotIntegration()->import();
 ```
 
 - Scopes: `contacts:create`, `contacts:update`
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `$body` | `array<string, mixed>\|null` | no | The request body |
+| `$listId` | `?string` | no | HubSpot list id — imports only that list's members |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
-Returns `void`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_import_api_v1_integrations_hubspot_sync_import_post)
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/HubSpot%20Integration/hubspot_import_api_v1_integrations_hubspot_sync_import_post)
