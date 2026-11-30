@@ -22,6 +22,7 @@ final readonly class SenderOptionOut extends Data
      * @param  string  $name  Human-readable mailbox / connection name
      * @param  ?string  $emailAddress  The visible 'From:' address (when known)
      * @param  ?string  $connectionName  Name of the connection this sender sends through (the email integration's name, or the provider config's name / provider). Shown next to an address that two mailboxes share. Null when unknown.
+     * @param  ?string  $sendingPath  How this sender delivers mail: `gmail_api`, `smtp_gmail`, `smtp_microsoft`, `smtp`, `sendgrid`, `sendgrid_managed` or `mailgun`. Null when unknown. Lets a client warn about file types the provider refuses before sending.
      * @param  ?bool  $isDefault  Pre-select this option in the dropdown
      * @param  ?bool  $isDefaultReplySender  True when this option is the conversation's / inbox's default reply sender (the receiving connection's outbound_provider).
      * @param  ?bool  $isAclOverride  True when this option is included ONLY because of the default-reply-sender ACL override — i.e. the caller is not directly on the underlying EmailMailbox ACL. UI may render a 'via inbox' hint.
@@ -33,6 +34,7 @@ final readonly class SenderOptionOut extends Data
         public string $name,
         public ?string $emailAddress,
         public ?string $connectionName,
+        public ?string $sendingPath,
         public ?bool $isDefault,
         public ?bool $isDefaultReplySender,
         public ?bool $isAclOverride,
@@ -54,6 +56,7 @@ final readonly class SenderOptionOut extends Data
             name: $attributes->string('name'),
             emailAddress: $attributes->nullableString('email_address'),
             connectionName: $attributes->nullableString('connection_name'),
+            sendingPath: $attributes->nullableString('sending_path'),
             isDefault: $attributes->nullableBool('is_default'),
             isDefaultReplySender: $attributes->nullableBool('is_default_reply_sender'),
             isAclOverride: $attributes->nullableBool('is_acl_override'),

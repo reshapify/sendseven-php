@@ -23,6 +23,7 @@ final readonly class CrawlPreview extends Data
      * @param  ?int  $estimatedPages  Sitemap page count when a sitemap was found, else null
      * @param  ?int  $maxPagesLimit  Your workspace's maximum pages per crawl. When estimated_pages exceeds it, only this many pages can be crawled; contact support@sendseven.com to raise it.
      * @param  ?CrawlLanguageAnalysis  $languageAnalysis  Languages found on the website and suggested settings. Null when the URL is invalid or the analysis did not finish in time (never blocks the preview).
+     * @param  ?CrawlDomainAccess  $domainAccess  Whether this workspace may crawl the website right away (its domain is verified) or the crawl will wait for review. Null when the URL is invalid.
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -39,6 +40,7 @@ final readonly class CrawlPreview extends Data
         public ?int $estimatedPages,
         public ?int $maxPagesLimit,
         public ?CrawlLanguageAnalysis $languageAnalysis,
+        public ?CrawlDomainAccess $domainAccess,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -65,6 +67,7 @@ final readonly class CrawlPreview extends Data
             estimatedPages: $attributes->nullableInt('estimated_pages'),
             maxPagesLimit: $attributes->nullableInt('max_pages_limit'),
             languageAnalysis: $attributes->nullableObject('language_analysis', CrawlLanguageAnalysis::fromArray(...)),
+            domainAccess: $attributes->nullableObject('domain_access', CrawlDomainAccess::fromArray(...)),
             raw: $data,
         );
     }

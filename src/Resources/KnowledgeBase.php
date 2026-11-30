@@ -300,18 +300,19 @@ final readonly class KnowledgeBase
      * Scopes: knowledge_base:create, knowledge_base:admin.
      *
      * @param  string  $url  Raw URL as typed by the user
+     * @param  ?bool  $singlePage  True when the crawl will import only this page (follow_links=false). A page SendSeven approved for this workspace then counts as covered, even when its domain is not verified; such a page is read on its own (no sitemap, no language analysis).
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
      *
      * @see https://api.sendseven.com/api/v1/docs#/Knowledge%20Base/preview_crawl_url_api_v1_knowledge_base_documents_crawl_preview_post
      */
-    public function previewCrawlUrl(string $url, ?string $idempotencyKey = null): CrawlPreview
+    public function previewCrawlUrl(string $url, ?bool $singlePage = null, ?string $idempotencyKey = null): CrawlPreview
     {
         $response = $this->connector->send(new Request(
             Method::Post,
             '/knowledge-base/documents/crawl/preview',
-            body: Payload::body(['url' => $url]),
+            body: Payload::body(['url' => $url, 'single_page' => $singlePage]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
 

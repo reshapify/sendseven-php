@@ -620,6 +620,7 @@ $result = $sendseven->automation()->createActivationRule(botId: 'bot_id');
 | `$recipientEmailAddresses` | `list<string>\|null` | no | Only activate for emails sent TO these addresses (e.g., ['support@example.com']) |
 | `$priority` | `?int` | no | Rule priority (higher = evaluated first) |
 | `$isActive` | `?bool` | no | Whether rule is active |
+| `$contactConditions` | `array<string, mixed>\|null` | no | Contact conditions: only activate for contacts that match. include (match all\|any) must pass and exclude (match any\|all) must not fire; exclude wins. Conditions: tag (has_any/has_all/has_none), custom_field (operator by field type), subscription (static or newsletter list, subscribed/not_subscribed). Null = every contact. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `BotActivationRule`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/create_activation_rule_api_v1_automation_bots__bot_id__rules_post)
@@ -673,6 +674,7 @@ $result = $sendseven->automation()->updateActivationRule(botId: 'bot_id', ruleId
 | `$recipientEmailAddresses` | `list<string>\|null` | no |  |
 | `$priority` | `?int` | no |  |
 | `$isActive` | `?bool` | no |  |
+| `$contactConditions` | `array<string, mixed>\|null` | no | Contact conditions. Omit to keep them, send null to clear them. |
 
 Returns `BotActivationRule`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/update_activation_rule_api_v1_automation_bots__bot_id__rules__rule_id__put)
 

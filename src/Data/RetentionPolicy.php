@@ -13,10 +13,10 @@ use Reshapify\SendSeven\Support\Attributes;
  * Current retention policy + values for the caller's tenant.
  *
  * Drives the settings UI without the frontend re-deriving product rules. allowed_options is the
- * ordered list of message presets valid on the plan (0 = Never): API Only [30, 60, 90] (an
- * uncapped API Only plan: [30, 60] + the unlimited list); unlimited plans [90, 180, 365, 730,
+ * ordered list of message presets valid on the plan (0 = Never): API Only [1, 30, 60, 90] (an
+ * uncapped API Only plan: [1, 30, 60] + the unlimited list); unlimited plans [90, 180, 365, 730,
  * 1095, 1825, 3650, 0]; a finite cap > 90 the ladder values below the cap plus the cap. floor is
- * the plan's message floor (30 on API Only, else 90). The frontend maps each integer to a label.
+ * the plan's message floor (1 on API Only, else 90). The frontend maps each integer to a label.
  *
  * @see https://api.sendseven.com/api/v1/docs (schema RetentionPolicyResponse)
  */
@@ -24,6 +24,7 @@ final readonly class RetentionPolicy extends Data
 {
     /**
      * @param  list<int>  $allowedOptions
+     * @param  list<int>  $messageRetentionNoWaitOptions
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -48,6 +49,7 @@ final readonly class RetentionPolicy extends Data
         public ?string $messageRetentionPendingEffectiveAt,
         public ?int $messageRetentionGraceDays,
         public ?bool $canTightenMessageRetention,
+        public array $messageRetentionNoWaitOptions,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -82,6 +84,7 @@ final readonly class RetentionPolicy extends Data
             messageRetentionPendingEffectiveAt: $attributes->nullableString('message_retention_pending_effective_at'),
             messageRetentionGraceDays: $attributes->nullableInt('message_retention_grace_days'),
             canTightenMessageRetention: $attributes->nullableBool('can_tighten_message_retention'),
+            messageRetentionNoWaitOptions: $attributes->ints('message_retention_no_wait_options'),
             raw: $data,
         );
     }

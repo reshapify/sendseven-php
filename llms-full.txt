@@ -8,7 +8,7 @@
 
 A typed PHP SDK for the [SendSeven](https://sendseven.com) messaging API: WhatsApp, SMS, email, Telegram, Messenger, Instagram, RCS and browser push, from one client.
 
-- **Every endpoint.** All 712 operations, generated from SendSeven's OpenAPI spec and corrected where the live API differs.
+- **Every endpoint.** All 956 operations, generated from SendSeven's OpenAPI spec and corrected where the live API differs.
 - **Typed throughout, and forgiving.** Responses are readonly objects with real types; lists paginate lazily; enums stay open to new values; a field SendSeven leaves out reads as empty instead of breaking the call.
 - **Webhooks done right.** The activation challenge, timestamped signatures and typed events, verified against live deliveries.
 - **Safe by default.** Idempotency keys on every write, retries only where safe, and errors that say how to fix them.
@@ -47,7 +47,7 @@ $sendseven->messages()->sendButtons('ch_whatsapp', $contact->id, 'Is the shelf s
 ]);
 ```
 
-Every area of the API is a method on the client: `contacts()`, `channels()`, `whatsAppTemplates()`, `conversations()`, `campaigns()`, `webhooks()` and [65 more](docs/reference/README.md). Arguments are named and typed; optional ones are left out of the request.
+Every area of the API is a method on the client: `contacts()`, `channels()`, `whatsAppTemplates()`, `conversations()`, `campaigns()`, `webhooks()` and [74 more](docs/reference/README.md). Arguments are named and typed; optional ones are left out of the request.
 
 ## Lists
 
@@ -247,7 +247,7 @@ Read `docs/known-quirks.md` before trusting SendSeven's own spec on webhooks, me
   - Rector;
   - PHPStan at max level with strict rules, with no ignores and no baseline;
   - 100% type coverage;
-  - Pest, including the contract test that calls all 712 endpoints and the test that every call in the docs exists.
+  - Pest, including the contract test that calls all 956 endpoints and the test that every call in the docs exists.
 - **Style:**
   - `declare(strict_types=1)`, `final` classes, `readonly` value objects, named constructors;
   - no static state outside `SendSeven`;
@@ -3163,7 +3163,7 @@ Upload Attachment. `POST /attachments/upload`
 
 Upload a file attachment
 
-Args: file: The file to upload message_id: Optional message ID to associate with purpose: Optional. agent_test marks a Conversational-agent test console upload: deleted after 24 h unless it gets linked to a message. flow_test marks a Flow test panel upload: the server stamps expires_at = now + FLOW_TEST_UPLOAD_TTL_DAYS and the nightly expiring-attachment purge deletes it (row + blobs) afterwards.
+Args: file: The file to upload message_id: Optional message ID to associate with channel_type: Optional multipart form field. email (any case) accepts ANY file type for an email attachment: the MIME allowlist and the extension blocklist do not apply (size cap unchanged). A declared allowlisted type whose bytes don't match is stored as application/octet-stream instead of being rejected. Files that are not plain media are stored and served as downloads only. Omitted / any other value: default rules. purpose: Optional. agent_test marks a Conversational-agent test console upload: deleted after 24 h unless it gets linked to a message. flow_test marks a Flow test panel upload: the server stamps expires_at = now + FLOW_TEST_UPLOAD_TTL_DAYS and the nightly expiring-attachment purge deletes it (row + blobs) afterwards.
 
 ```php
 $result = $sendseven->attachments()->upload(file: FilePart::fromPath('/path/to/file.pdf'));
@@ -3174,6 +3174,7 @@ $result = $sendseven->attachments()->upload(file: FilePart::fromPath('/path/to/f
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$file` | `FilePart` | yes |  |
+| `$channelType` | `?string` | no |  |
 | `$messageId` | `?string` | no |  |
 | `$purpose` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
@@ -3288,7 +3289,7 @@ Get Attachment Url. `GET /attachments/{attachment_id}/url`
 
 Get a signed URL for an attachment
 
-Args: attachment_id: ID of the attachment expiration_minutes: URL expiration time in minutes
+Args: attachment_id: ID of the attachment expiration_minutes: URL lifetime in minutes (1 or more; capped at 24 hours)
 
 ```php
 $result = $sendseven->attachments()->getUrl(attachmentId: 'attachment_id');
@@ -3299,7 +3300,7 @@ $result = $sendseven->attachments()->getUrl(attachmentId: 'attachment_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$attachmentId` | `string` | yes |  |
-| `$expirationMinutes` | `?int` | no |  |
+| `$expirationMinutes` | `?int` | no | Requested URL lifetime in minutes. Values above 1440 (24 hours) are capped; expires_in_minutes in the response is the lifetime applied. |
 
 Returns `AttachmentUrl`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Attachments/get_attachment_url_api_v1_attachments__attachment_id__url_get)
 
@@ -3965,6 +3966,7 @@ $result = $sendseven->automation()->createActivationRule(botId: 'bot_id');
 | `$recipientEmailAddresses` | `list<string>\|null` | no | Only activate for emails sent TO these addresses (e.g., ['support@example.com']) |
 | `$priority` | `?int` | no | Rule priority (higher = evaluated first) |
 | `$isActive` | `?bool` | no | Whether rule is active |
+| `$contactConditions` | `array<string, mixed>\|null` | no | Contact conditions: only activate for contacts that match. include (match all\|any) must pass and exclude (match any\|all) must not fire; exclude wins. Conditions: tag (has_any/has_all/has_none), custom_field (operator by field type), subscription (static or newsletter list, subscribed/not_subscribed). Null = every contact. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `BotActivationRule`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/create_activation_rule_api_v1_automation_bots__bot_id__rules_post)
@@ -4018,6 +4020,7 @@ $result = $sendseven->automation()->updateActivationRule(botId: 'bot_id', ruleId
 | `$recipientEmailAddresses` | `list<string>\|null` | no |  |
 | `$priority` | `?int` | no |  |
 | `$isActive` | `?bool` | no |  |
+| `$contactConditions` | `array<string, mixed>\|null` | no | Contact conditions. Omit to keep them, send null to clear them. |
 
 Returns `BotActivationRule`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/update_activation_rule_api_v1_automation_bots__bot_id__rules__rule_id__put)
 
@@ -15524,6 +15527,183 @@ Returns `KbHealthResponse`. [SendSeven reference](https://api.sendseven.com/api/
 
 ---
 
+<!-- docs/reference/kb-verified-domains.md -->
+
+# KB Verified Domains
+
+`$sendseven->kbVerifiedDomains()` — 8 endpoints.
+
+| Method | HTTP | Summary |
+|---|---|---|
+| [`listCrawlApprovals()`](#listcrawlapprovals) | `GET /knowledge-base/crawl-approvals` | List Crawl Approvals |
+| [`cancelCrawlApproval()`](#cancelcrawlapproval) | `DELETE /knowledge-base/crawl-approvals/{request_id}` | Cancel Crawl Approval |
+| [`getCrawlApproval()`](#getcrawlapproval) | `GET /knowledge-base/crawl-approvals/{request_id}` | Get Crawl Approval |
+| [`list()`](#list) | `GET /knowledge-base/verified-domains` | List Verified Domains |
+| [`add()`](#add) | `POST /knowledge-base/verified-domains` | Add Verified Domain |
+| [`getVerificationInstructions()`](#getverificationinstructions) | `GET /knowledge-base/verified-domains/token` | Get Verification Instructions |
+| [`delete()`](#delete) | `DELETE /knowledge-base/verified-domains/{domain_id}` | Delete Verified Domain |
+| [`verify()`](#verify) | `POST /knowledge-base/verified-domains/{domain_id}/verify` | Verify Verified Domain |
+
+## listCrawlApprovals
+
+List Crawl Approvals. `GET /knowledge-base/crawl-approvals`
+
+Crawls of this workspace that waited (or wait) for review.
+
+knowledge_base:admin only the caller's own requests)
+
+```php
+$result = $sendseven->kbVerifiedDomains()->listCrawlApprovals();
+```
+
+- Scopes: `knowledge_base:admin`, `knowledge_base:create`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$status` | `?string` | no |  |
+| `$page` | `?int` | no |  |
+| `$pageSize` | `?int` | no |  |
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/list_crawl_approvals_api_v1_knowledge_base_crawl_approvals_get)
+
+## cancelCrawlApproval
+
+Cancel Crawl Approval. `DELETE /knowledge-base/crawl-approvals/{request_id}`
+
+Cancel a request that is still waiting for review (409 already_decided otherwise).
+
+knowledge_base:admin only the caller's own requests)
+
+```php
+$result = $sendseven->kbVerifiedDomains()->cancelCrawlApproval(requestId: 'request_id');
+```
+
+- Scopes: `knowledge_base:admin`, `knowledge_base:create`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$requestId` | `string` | yes |  |
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/cancel_crawl_approval_api_v1_knowledge_base_crawl_approvals__request_id__delete)
+
+## getCrawlApproval
+
+Get Crawl Approval. `GET /knowledge-base/crawl-approvals/{request_id}`
+
+One crawl approval request (poll this after a crawl returned status: "awaiting_approval"). job_id is set once the request is approved or released and the crawl was started. single_page is true for a single-page add or a page refresh; page_url is then the normalized page address.
+
+knowledge_base:admin only the caller's own requests)
+
+```php
+$result = $sendseven->kbVerifiedDomains()->getCrawlApproval(requestId: 'request_id');
+```
+
+- Scopes: `knowledge_base:admin`, `knowledge_base:create`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$requestId` | `string` | yes |  |
+
+Returns `CrawlApprovalOut`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/get_crawl_approval_api_v1_knowledge_base_crawl_approvals__request_id__get)
+
+## list
+
+List Verified Domains. `GET /knowledge-base/verified-domains`
+
+List the workspace's verified domains, including read-only entries for verified e-mail domains (yours, or an Owner's/Admin's) and approved pages.
+
+Every item has kind: "domain" (a domain or host) or "url" (one approved page: url, host, host_display, domain, status, method, source support|existing, approved_at, read_only: true). Approved pages are added and removed by SendSeven support only; they allow adding and refreshing exactly that page, never a crawl of the site.
+
+```php
+$result = $sendseven->kbVerifiedDomains()->list();
+```
+
+- Scopes: `knowledge_base:admin`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$page` | `?int` | no |  |
+| `$pageSize` | `?int` | no |  |
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/list_verified_domains_api_v1_knowledge_base_verified_domains_get)
+
+## add
+
+Add Verified Domain. `POST /knowledge-base/verified-domains`
+
+Add a domain to verify. It starts as pending; publish the token and call POST /verified-domains/{id}/verify.
+
+Errors: 422 invalid_domain | ip_not_allowed | public_suffix_not_claimable; 409 domain_exists | domain_limit_reached.
+
+```php
+$result = $sendseven->kbVerifiedDomains()->add(domain: 'domain');
+```
+
+- Scopes: `knowledge_base:admin`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$domain` | `string` | yes | Domain or URL, e.g. example.com or https://www.example.com/. |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `VerifiedDomainOut`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/add_verified_domain_api_v1_knowledge_base_verified_domains_post)
+
+## getVerificationInstructions
+
+Get Verification Instructions. `GET /knowledge-base/verified-domains/token`
+
+The workspace's verification token and how to publish it (DNS TXT record, file or meta tag). The token is stable and the same for every domain.
+
+```php
+$result = $sendseven->kbVerifiedDomains()->getVerificationInstructions();
+```
+
+- Scopes: `knowledge_base:admin`
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/get_verification_instructions_api_v1_knowledge_base_verified_domains_token_get)
+
+## delete
+
+Delete Verified Domain. `DELETE /knowledge-base/verified-domains/{domain_id}`
+
+Remove a domain. Crawls of it then need verification or review again. E-mail-domain entries can't be removed (409 domain_not_removable); approved pages (kind: "url") can only be removed by SendSeven support (404 not_found).
+
+```php
+$result = $sendseven->kbVerifiedDomains()->delete(domainId: 'domain_id');
+```
+
+- Scopes: `knowledge_base:admin`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$domainId` | `string` | yes |  |
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/delete_verified_domain_api_v1_knowledge_base_verified_domains__domain_id__delete)
+
+## verify
+
+Verify Verified Domain. `POST /knowledge-base/verified-domains/{domain_id}/verify`
+
+Check the proof for one domain. dns_txt verifies the domain AND all its subdomains; file and meta_tag verify only that exact host (plus its www. twin). On success, crawls of this workspace that were waiting for review and are now covered start automatically (released_request_ids).
+
+A missing proof returns 200 with verified: false and error_code: "proof_not_found". 429 verification_rate_limited after 10 attempts per domain or 30 per workspace in an hour.
+
+```php
+$result = $sendseven->kbVerifiedDomains()->verify(domainId: 'domain_id', method: 'method');
+```
+
+- Scopes: `knowledge_base:admin`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$domainId` | `string` | yes |  |
+| `$method` | `string` | yes |  |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `VerifyDomain`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/verify_verified_domain_api_v1_knowledge_base_verified_domains__domain_id__verify_post)
+
+---
+
 <!-- docs/reference/knowledge-base.md -->
 
 # Knowledge Base
@@ -15709,6 +15889,7 @@ $result = $sendseven->knowledgeBase()->previewCrawlUrl(url: 'url');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$url` | `string` | yes | Raw URL as typed by the user |
+| `$singlePage` | `?bool` | no | True when the crawl will import only this page (follow_links=false). A page SendSeven approved for this workspace then counts as covered, even when its domain is not verified; such a page is read on its own (no sitemap, no language analysis). |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `CrawlPreview`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Knowledge%20Base/preview_crawl_url_api_v1_knowledge_base_documents_crawl_preview_post)
@@ -17157,7 +17338,7 @@ Returns `MediaGalleryAsset`. [SendSeven reference](https://api.sendseven.com/api
 
 # Messages
 
-`$sendseven->messages()` — 13 endpoints.
+`$sendseven->messages()` — 14 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
@@ -17169,6 +17350,7 @@ Returns `MediaGalleryAsset`. [SendSeven reference](https://api.sendseven.com/api
 | [`sendContacts()`](#sendcontacts) | `POST /messages/send/contacts` | Send contact card(s) |
 | [`sendInteractive()`](#sendinteractive) | `POST /messages/send/interactive` | Send interactive message |
 | [`sendSticker()`](#sendsticker) | `POST /messages/send/sticker` | Send sticker |
+| [`delete()`](#delete) | `DELETE /messages/{message_id}` | Delete Message |
 | [`get()`](#get) | `GET /messages/{message_id}` | Get Message |
 | [`removeReaction()`](#removereaction) | `DELETE /messages/{message_id}/react` | Remove reaction from message |
 | [`addReaction()`](#addreaction) | `POST /messages/{message_id}/react` | Add reaction to message |
@@ -17395,6 +17577,26 @@ $result = $sendseven->messages()->sendSticker(channelId: 'channel_id', contactId
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `SendSticker`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Messages/send_sticker_api_v1_messages_send_sticker_post)
+
+## delete
+
+Delete Message. `DELETE /messages/{message_id}`
+
+Permanently delete one message
+
+Deletes the message itself (text, metadata, reactions on it, edit history, search index entry) and inbound attachments that nothing else uses. Files you sent from your media library or as template header media are kept. For an email, the email itself is deleted too. This cannot be undone.
+
+```php
+$result = $sendseven->messages()->delete(messageId: 'message_id');
+```
+
+- Scopes: `messages:delete`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$messageId` | `string` | yes |  |
+
+Returns `Delete`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Messages/delete_message_api_v1_messages__message_id__delete)
 
 ## get
 
@@ -20182,7 +20384,7 @@ Create Tenant. `POST /tenants`
 
 Create a new tenant (workspace) under a billing account the caller owns.
 
-Callers without any billing account get a 422 signup_requirements_not_met (missing_fields: ["billing_account_id"]): signups must create their billing account via POST /billing-accounts (which enforces the final-signup requirements) first.
+Callers without any billing account get a 422 signup_requirements_not_met (missing_fields: ["billing_account_id"]): sign up in the SendSeven app first.
 
 ```php
 $result = $sendseven->tenants()->create(name: 'name');
@@ -20247,7 +20449,7 @@ Get My Retention. `GET /tenants/me/retention`
 
 Get the current data retention policy and values for the caller's tenant.
 
-Message retention: the stored message_retention_days (0 = unlimited), the plan's presets (allowed_options), floor (30 on API Only, else 90) and ceiling, whether the plan is API-only, and the effective_days the nightly purge enforces.
+Message retention: the stored message_retention_days (0 = unlimited), the plan's presets (allowed_options), floor (1 on API Only, else 90) and ceiling, whether the plan is API-only, and the effective_days the nightly purge enforces.
 
 ```php
 $result = $sendseven->tenants()->retention();
@@ -20275,6 +20477,7 @@ $result = $sendseven->tenants()->updateRetention();
 |---|---|---|---|
 | `$messageRetentionDays` | `?int` | no |  |
 | `$contactRetentionDays` | `?int` | no |  |
+| `$confirmMessageRetentionDays` | `?int` | no |  |
 
 Returns `RetentionPolicy`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Tenants/update_my_retention_api_v1_tenants_me_retention_put)
 
@@ -20284,7 +20487,7 @@ Preview My Retention. `POST /tenants/me/retention/preview`
 
 Preview what saving the proposed retention values would delete.
 
-Same body as PUT /tenants/me/retention (an omitted field keeps its current value) and the same validation (400 on an invalid value). Counts the messages, inactive contacts and conversations the nightly purge would delete under the proposed values. Read-only: nothing is saved or deleted. counts_capped = true means the counts stopped at a limit and are lower bounds. contact_deletion_starts_at (ISO-8601 UTC) is set when the proposed contact rule is stricter than the active one: it waits 7 days and starts deleting then (counts show what it deletes once it starts). message_deletion_starts_at is the same for the proposed message rule.
+Same body as PUT /tenants/me/retention (an omitted field keeps its current value) and the same validation (400 on an invalid value). Counts the messages, inactive contacts and conversations the nightly purge would delete under the proposed values. Read-only: nothing is saved or deleted. counts_capped = true means the counts stopped at a limit and are lower bounds. contact_deletion_starts_at (ISO-8601 UTC) is set when the proposed contact rule is stricter than the active one: it waits 7 days and starts deleting then (counts show what it deletes once it starts). message_deletion_starts_at is the same for the proposed message rule; for 1 day (API Only, no wait) it is the next nightly run (about 04:00 UTC).
 
 ```php
 $result = $sendseven->tenants()->previewMyRetention();
@@ -20296,6 +20499,7 @@ $result = $sendseven->tenants()->previewMyRetention();
 |---|---|---|---|
 | `$messageRetentionDays` | `?int` | no |  |
 | `$contactRetentionDays` | `?int` | no |  |
+| `$confirmMessageRetentionDays` | `?int` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `RetentionPreview`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Tenants/preview_my_retention_api_v1_tenants_me_retention_preview_post)

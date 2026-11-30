@@ -57,6 +57,7 @@ use Reshapify\SendSeven\Resources\Invoices;
 use Reshapify\SendSeven\Resources\KbCorrections;
 use Reshapify\SendSeven\Resources\KbFolders;
 use Reshapify\SendSeven\Resources\KbHealth;
+use Reshapify\SendSeven\Resources\KbVerifiedDomains;
 use Reshapify\SendSeven\Resources\KnowledgeBase;
 use Reshapify\SendSeven\Resources\LinkTracking;
 use Reshapify\SendSeven\Resources\LinkTrackingSettings;
@@ -496,6 +497,14 @@ trait ProvidesResources
     }
 
     /**
+     * KB Verified Domains (8 endpoints).
+     */
+    public function kbVerifiedDomains(): KbVerifiedDomains
+    {
+        return new KbVerifiedDomains($this->connector);
+    }
+
+    /**
      * Knowledge Base (27 endpoints).
      */
     public function knowledgeBase(): KnowledgeBase
@@ -544,7 +553,7 @@ trait ProvidesResources
     }
 
     /**
-     * Messages (13 endpoints).
+     * Messages (14 endpoints).
      */
     public function messages(): Messages
     {

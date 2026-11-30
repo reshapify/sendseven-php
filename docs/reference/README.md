@@ -2,7 +2,7 @@
 
 # API reference
 
-Every SendSeven endpoint (956), generated from SendSeven's OpenAPI spec (version 20261129.1545) with our verified corrections in `openapi/patches`.
+Every SendSeven endpoint (965), generated from SendSeven's OpenAPI spec (version 20261130.1335) with our verified corrections in `openapi/patches`.
 
 | Resource | Accessor | Endpoints |
 |---|---|---|
@@ -56,13 +56,14 @@ Every SendSeven endpoint (956), generated from SendSeven's OpenAPI spec (version
 | [KB Corrections](kb-corrections.md) | `$sendseven->kbCorrections()` | 8 |
 | [KB Folders](kb-folders.md) | `$sendseven->kbFolders()` | 10 |
 | [KB Health](kb-health.md) | `$sendseven->kbHealth()` | 1 |
+| [KB Verified Domains](kb-verified-domains.md) | `$sendseven->kbVerifiedDomains()` | 8 |
 | [Knowledge Base](knowledge-base.md) | `$sendseven->knowledgeBase()` | 27 |
 | [Link Tracking](link-tracking.md) | `$sendseven->linkTracking()` | 11 |
 | [Link Tracking Settings](link-tracking-settings.md) | `$sendseven->linkTrackingSettings()` | 4 |
 | [Lists](lists.md) | `$sendseven->lists()` | 14 |
 | [Live Chat](live-chat.md) | `$sendseven->liveChat()` | 5 |
 | [Media Gallery](media-gallery.md) | `$sendseven->mediaGallery()` | 8 |
-| [Messages](messages.md) | `$sendseven->messages()` | 13 |
+| [Messages](messages.md) | `$sendseven->messages()` | 14 |
 | [Notes](notes.md) | `$sendseven->notes()` | 7 |
 | [OAuth2 Apps](oauth2-apps.md) | `$sendseven->oAuth2Apps()` | 8 |
 | [RCS Wallet](rcs-wallet.md) | `$sendseven->rcsWallet()` | 2 |

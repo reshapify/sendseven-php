@@ -43,7 +43,7 @@ Upload Attachment. `POST /attachments/upload`
 
 Upload a file attachment
 
-Args: file: The file to upload message_id: Optional message ID to associate with purpose: Optional. agent_test marks a Conversational-agent test console upload: deleted after 24 h unless it gets linked to a message. flow_test marks a Flow test panel upload: the server stamps expires_at = now + FLOW_TEST_UPLOAD_TTL_DAYS and the nightly expiring-attachment purge deletes it (row + blobs) afterwards.
+Args: file: The file to upload message_id: Optional message ID to associate with channel_type: Optional multipart form field. email (any case) accepts ANY file type for an email attachment: the MIME allowlist and the extension blocklist do not apply (size cap unchanged). A declared allowlisted type whose bytes don't match is stored as application/octet-stream instead of being rejected. Files that are not plain media are stored and served as downloads only. Omitted / any other value: default rules. purpose: Optional. agent_test marks a Conversational-agent test console upload: deleted after 24 h unless it gets linked to a message. flow_test marks a Flow test panel upload: the server stamps expires_at = now + FLOW_TEST_UPLOAD_TTL_DAYS and the nightly expiring-attachment purge deletes it (row + blobs) afterwards.
 
 ```php
 $result = $sendseven->attachments()->upload(file: FilePart::fromPath('/path/to/file.pdf'));
@@ -54,6 +54,7 @@ $result = $sendseven->attachments()->upload(file: FilePart::fromPath('/path/to/f
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$file` | `FilePart` | yes |  |
+| `$channelType` | `?string` | no |  |
 | `$messageId` | `?string` | no |  |
 | `$purpose` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
@@ -168,7 +169,7 @@ Get Attachment Url. `GET /attachments/{attachment_id}/url`
 
 Get a signed URL for an attachment
 
-Args: attachment_id: ID of the attachment expiration_minutes: URL expiration time in minutes
+Args: attachment_id: ID of the attachment expiration_minutes: URL lifetime in minutes (1 or more; capped at 24 hours)
 
 ```php
 $result = $sendseven->attachments()->getUrl(attachmentId: 'attachment_id');
@@ -179,6 +180,6 @@ $result = $sendseven->attachments()->getUrl(attachmentId: 'attachment_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$attachmentId` | `string` | yes |  |
-| `$expirationMinutes` | `?int` | no |  |
+| `$expirationMinutes` | `?int` | no | Requested URL lifetime in minutes. Values above 1440 (24 hours) are capped; expires_in_minutes in the response is the lifetime applied. |
 
 Returns `AttachmentUrl`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Attachments/get_attachment_url_api_v1_attachments__attachment_id__url_get)

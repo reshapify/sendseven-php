@@ -132,12 +132,11 @@ final readonly class Tenants
      * Create a new tenant (workspace) under a billing account the caller owns.
      *
      * Callers without any billing account get a 422 signup_requirements_not_met (missing_fields:
-     * ["billing_account_id"]): signups must create their billing account via POST /billing-accounts
-     * (which enforces the final-signup requirements) first.
+     * ["billing_account_id"]): sign up in the SendSeven app first.
      *
-     * The workspace always inherits the billing account's plan. pricing_model_id is reserved: unset or
-     * equal to the account's current plan is accepted (no effect); any other value gets 403 {"code":
-     * "pricing_model_not_allowed"}.
+     * Requires a verified e-mail address: 403 email_not_verified (for API keys and OAuth tokens: the
+     * owner's). Subject to the provisioning rate limit (429 rate_limit_exceeded, shared with API key
+     * and OAuth app creation).
      *
      * Scopes: tenants:create. Needs the multi_tenant feature on the SendSeven plan. Needs a token from
      * the billing account's owner.
@@ -249,8 +248,8 @@ final readonly class Tenants
      * Get the current data retention policy and values for the caller's tenant.
      *
      * Message retention: the stored message_retention_days (0 = unlimited), the plan's presets
-     * (allowed_options), floor (30 on API Only, else 90) and ceiling, whether the plan is API-only,
-     * and the effective_days the nightly purge enforces.
+     * (allowed_options), floor (1 on API Only, else 90) and ceiling, whether the plan is API-only, and
+     * the effective_days the nightly purge enforces.
      *
      * Inactive contacts: contact_retention_days (0 = never), the contact_effective_days the purge uses
      * (null = never) and the allowed range contact_floor..contact_max (not limited by the plan). Both
@@ -283,9 +282,9 @@ final readonly class Tenants
      * Send message_retention_days and/or contact_retention_days (at least one, otherwise 422). Both
      * values are validated before either is written.
      *
-     * message_retention_days must be one of the plan's presets (allowed_options in GET): API Only 30,
-     * 60 or 90; unlimited plans 90, 180, 365, 730, 1095, 1825, 3650 or 0 (never); a finite cap > 90
-     * the ladder values below the cap plus the cap. Anything else is HTTP 400 (0 on a capped plan
+     * message_retention_days must be one of the plan's presets (allowed_options in GET): API Only 1,
+     * 30, 60 or 90; unlimited plans 90, 180, 365, 730, 1095, 1825, 3650 or 0 (never); a finite cap >
+     * 90 the ladder values below the cap plus the cap. Anything else is HTTP 400 (0 on a capped plan
      * too). Re-sending the current value (active or waiting) is accepted as-is, so an older value
      * outside the presets keeps working until changed.
      *
@@ -299,6 +298,7 @@ final readonly class Tenants
     public function updateRetention(
         ?int $messageRetentionDays = null,
         ?int $contactRetentionDays = null,
+        ?int $confirmMessageRetentionDays = null,
     ): RetentionPolicy {
         $response = $this->connector->send(new Request(
             Method::Put,
@@ -306,6 +306,7 @@ final readonly class Tenants
             body: Payload::body([
                 'message_retention_days' => $messageRetentionDays,
                 'contact_retention_days' => $contactRetentionDays,
+                'confirm_message_retention_days' => $confirmMessageRetentionDays,
             ]),
         ));
 
@@ -323,7 +324,8 @@ final readonly class Tenants
      * deleted. counts_capped = true means the counts stopped at a limit and are lower bounds.
      * contact_deletion_starts_at (ISO-8601 UTC) is set when the proposed contact rule is stricter than
      * the active one: it waits 7 days and starts deleting then (counts show what it deletes once it
-     * starts). message_deletion_starts_at is the same for the proposed message rule.
+     * starts). message_deletion_starts_at is the same for the proposed message rule; for 1 day (API
+     * Only, no wait) it is the next nightly run (about 04:00 UTC).
      *
      * Limited to 6 calls per minute per workspace and one running preview per workspace at a time
      * (HTTP 429 otherwise). Results are cached for up to 60 seconds.
@@ -339,6 +341,7 @@ final readonly class Tenants
     public function previewMyRetention(
         ?int $messageRetentionDays = null,
         ?int $contactRetentionDays = null,
+        ?int $confirmMessageRetentionDays = null,
         ?string $idempotencyKey = null,
     ): RetentionPreview {
         $response = $this->connector->send(new Request(
@@ -347,6 +350,7 @@ final readonly class Tenants
             body: Payload::body([
                 'message_retention_days' => $messageRetentionDays,
                 'contact_retention_days' => $contactRetentionDays,
+                'confirm_message_retention_days' => $confirmMessageRetentionDays,
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
@@ -408,6 +412,9 @@ final readonly class Tenants
      * enforced by require_scope, mirroring the sibling settings PUTs (features / channel-priority /
      * dashboard-settings). The {tenant_id} path segment is kept for URL compatibility but is shadowed
      * by the header-resolved value.
+     *
+     * Unknown fields are rejected with 422 (extra_forbidden) instead of being silently ignored. Plan,
+     * pricing, trial and billing-account fields are not settable here.
      *
      * Scopes: settings:update.
      *
@@ -509,7 +516,9 @@ final readonly class Tenants
      * For example, if set to ["whatsapp", "telegram", "sms"], campaigns will prefer WhatsApp, then
      * Telegram, then SMS for contacts with multiple channels.
      *
-     * Valid channel types: whatsapp, telegram, messenger, sms, instagram, viber
+     * Valid channel types: whatsapp, telegram, messenger, instagram, sms, viber, browser_push.
+     * Duplicates are dropped (first occurrence wins); an empty list clears the priority (campaigns
+     * then use the first reachable channel).
      *
      * Scopes: settings:update.
      *

@@ -8,6 +8,7 @@ namespace Reshapify\SendSeven\Resources;
 // change the generator or openapi/patches, then regenerate.
 
 use DateTimeInterface;
+use Reshapify\SendSeven\Data\Delete;
 use Reshapify\SendSeven\Data\InteractiveMessage;
 use Reshapify\SendSeven\Data\Message;
 use Reshapify\SendSeven\Data\MessageTranscript;
@@ -30,7 +31,7 @@ use Reshapify\SendSeven\Support\Hydrate;
 use Reshapify\SendSeven\Support\Payload;
 
 /**
- * Messages: 13 endpoints.
+ * Messages: 14 endpoints.
  *
  * Reach it with $sendseven->messages().
  *
@@ -477,6 +478,37 @@ final readonly class Messages
         ));
 
         return SendSticker::fromArray($response->data());
+    }
+
+    /**
+     * Delete Message.
+     *
+     * Permanently delete one message
+     *
+     * Deletes the message itself (text, metadata, reactions on it, edit history, search index entry)
+     * and inbound attachments that nothing else uses. Files you sent from your media library or as
+     * template header media are kept. For an email, the email itself is deleted too. This cannot be
+     * undone.
+     *
+     * The conversation is kept, even when this was its last message; its last-message time and
+     * needs-reply state are recomputed. Replies that quote the message stay, but the quote no longer
+     * resolves, and delivery or read receipts that arrive later for it are dropped (no webhook).
+     *
+     * Scopes: messages:delete.
+     *
+     *
+     * @throws ApiException
+     *
+     * @see https://api.sendseven.com/api/v1/docs#/Messages/delete_message_api_v1_messages__message_id__delete
+     */
+    public function delete(string $messageId): Delete
+    {
+        $response = $this->connector->send(new Request(
+            Method::Delete,
+            '/messages/'.Payload::segment($messageId),
+        ));
+
+        return Delete::fromArray($response->data());
     }
 
     /**

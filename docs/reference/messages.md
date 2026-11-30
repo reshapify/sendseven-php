@@ -2,7 +2,7 @@
 
 # Messages
 
-`$sendseven->messages()` — 13 endpoints.
+`$sendseven->messages()` — 14 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
@@ -14,6 +14,7 @@
 | [`sendContacts()`](#sendcontacts) | `POST /messages/send/contacts` | Send contact card(s) |
 | [`sendInteractive()`](#sendinteractive) | `POST /messages/send/interactive` | Send interactive message |
 | [`sendSticker()`](#sendsticker) | `POST /messages/send/sticker` | Send sticker |
+| [`delete()`](#delete) | `DELETE /messages/{message_id}` | Delete Message |
 | [`get()`](#get) | `GET /messages/{message_id}` | Get Message |
 | [`removeReaction()`](#removereaction) | `DELETE /messages/{message_id}/react` | Remove reaction from message |
 | [`addReaction()`](#addreaction) | `POST /messages/{message_id}/react` | Add reaction to message |
@@ -240,6 +241,26 @@ $result = $sendseven->messages()->sendSticker(channelId: 'channel_id', contactId
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `SendSticker`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Messages/send_sticker_api_v1_messages_send_sticker_post)
+
+## delete
+
+Delete Message. `DELETE /messages/{message_id}`
+
+Permanently delete one message
+
+Deletes the message itself (text, metadata, reactions on it, edit history, search index entry) and inbound attachments that nothing else uses. Files you sent from your media library or as template header media are kept. For an email, the email itself is deleted too. This cannot be undone.
+
+```php
+$result = $sendseven->messages()->delete(messageId: 'message_id');
+```
+
+- Scopes: `messages:delete`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$messageId` | `string` | yes |  |
+
+Returns `Delete`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Messages/delete_message_api_v1_messages__message_id__delete)
 
 ## get
 
