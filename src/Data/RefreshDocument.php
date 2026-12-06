@@ -12,6 +12,10 @@ use Reshapify\SendSeven\Support\Attributes;
 /**
  * Response for single document refresh.
  *
+ * HTTP 200 with status="refreshed" when the page was re-fetched; HTTP 202 with
+ * status="awaiting_approval" (success=false) when the page's domain is not verified for this
+ * workspace and the refresh waits for review.
+ *
  * @see https://api.sendseven.com/api/v1/docs (schema RefreshDocumentResponse)
  */
 final readonly class RefreshDocument extends Data
@@ -21,6 +25,11 @@ final readonly class RefreshDocument extends Data
      * @param  string  $message  Status message
      * @param  string  $documentId  ID of refreshed document
      * @param  ?string  $sourceUrl  Source URL that was refreshed
+     * @param  ?string  $status  'refreshed' or 'awaiting_approval'
+     * @param  ?string  $approvalRequestId  Set when awaiting approval
+     * @param  ?string  $approvalDomain  Domain that needs verification
+     * @param  ?string  $approvalHost  Exact host of the source URL
+     * @param  ?string  $verifyDomainUrl  In-app path to verify the domain
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -28,6 +37,11 @@ final readonly class RefreshDocument extends Data
         public string $message,
         public string $documentId,
         public ?string $sourceUrl,
+        public ?string $status,
+        public ?string $approvalRequestId,
+        public ?string $approvalDomain,
+        public ?string $approvalHost,
+        public ?string $verifyDomainUrl,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -45,6 +59,11 @@ final readonly class RefreshDocument extends Data
             message: $attributes->string('message'),
             documentId: $attributes->string('document_id'),
             sourceUrl: $attributes->nullableString('source_url'),
+            status: $attributes->nullableString('status'),
+            approvalRequestId: $attributes->nullableString('approval_request_id'),
+            approvalDomain: $attributes->nullableString('approval_domain'),
+            approvalHost: $attributes->nullableString('approval_host'),
+            verifyDomainUrl: $attributes->nullableString('verify_domain_url'),
             raw: $data,
         );
     }

@@ -2,6 +2,14 @@
 
 All notable changes to `sendseven` will be documented in this file.
 
+## 0.4.1 - 2026-12-05
+
+- Regenerated from SendSeven's live OpenAPI spec (`20261202.1211`, 997 methods across 82 resources):
+  - Added the `partnerIsv()` resource (31 Partner & ISV Portal endpoints, including channel confirmations, workspace classification, prices, partner profile/support, and contract previews/PDFs).
+  - Added `legalEntity`, `endCustomer`, and `plan` parameters on `tenants()->create()`, plus `legalEntity` and `isTest` on `Data\Tenant`.
+  - Added `messages()->delete()` (`DELETE /api/v1/messages/{message_id}`), `apiTokens()->getCurrent()` (`GET /api/v1/api-tokens/me`), and the `kbVerifiedDomains()` resource (8 endpoints).
+- Marked `/pdf` and `GET .../signed-upload` endpoints as binary downloads in the generator so PDF/file downloads return `Http\Response` cleanly.
+
 ## 0.4.0 - 2026-11-29
 
 - Regenerated from SendSeven's live OpenAPI spec (`20261129.1545`, 956 methods across 80 resources), adding the Reporting API, Knowledge Base learning runs, email tracking consent, canned/interactive message rendering, Billing (`/billing/subscription`, `/billing/upcoming-charges`, `/billing/tenant-usage`, `/billing/ai-usage`), and Team Chat Bot endpoints.

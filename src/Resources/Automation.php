@@ -989,6 +989,7 @@ final readonly class Automation
      * @param  list<string>|null  $recipientEmailAddresses  Only activate for emails sent TO these addresses (e.g., ['support@example.com'])
      * @param  ?int  $priority  Rule priority (higher = evaluated first)
      * @param  ?bool  $isActive  Whether rule is active
+     * @param  array<string, mixed>|null  $contactConditions  Contact conditions: only activate for contacts that match. `include` (match all|any) must pass and `exclude` (match any|all) must not fire; exclude wins. Conditions: tag (has_any/has_all/has_none), custom_field (operator by field type), subscription (static or newsletter list, subscribed/not_subscribed). Null = every contact.
      * @param  ?string  $idempotencyKey  Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted.
      *
      * @throws ApiException
@@ -1007,6 +1008,7 @@ final readonly class Automation
         ?array $recipientEmailAddresses = null,
         ?int $priority = null,
         ?bool $isActive = null,
+        ?array $contactConditions = null,
         ?string $idempotencyKey = null,
     ): BotActivationRule {
         $response = $this->connector->send(new Request(
@@ -1023,6 +1025,7 @@ final readonly class Automation
                 'recipient_email_addresses' => $recipientEmailAddresses,
                 'priority' => $priority,
                 'is_active' => $isActive,
+                'contact_conditions' => $contactConditions,
             ]),
             headers: $idempotencyKey === null ? [] : ['Idempotency-Key' => $idempotencyKey],
         ));
@@ -1059,7 +1062,8 @@ final readonly class Automation
      *
      * bot also automation:publish (same rule as creating a rule).
      *
-     * Update rule configuration. Only provided fields will be updated.
+     * Update rule configuration. Only provided fields will be updated. contact_conditions: omit to
+     * keep, send null to clear.
      *
      * Scopes: automation:update.
      *
@@ -1068,6 +1072,7 @@ final readonly class Automation
      * @param  list<string>|null  $widgetIds
      * @param  list<array<string, mixed>>|null  $timeRanges
      * @param  list<string>|null  $recipientEmailAddresses
+     * @param  array<string, mixed>|null  $contactConditions  Contact conditions. Omit to keep them, send null to clear them.
      *
      * @throws ApiException
      *
@@ -1086,6 +1091,7 @@ final readonly class Automation
         ?array $recipientEmailAddresses = null,
         ?int $priority = null,
         ?bool $isActive = null,
+        ?array $contactConditions = null,
     ): BotActivationRule {
         $response = $this->connector->send(new Request(
             Method::Put,
@@ -1101,6 +1107,7 @@ final readonly class Automation
                 'recipient_email_addresses' => $recipientEmailAddresses,
                 'priority' => $priority,
                 'is_active' => $isActive,
+                'contact_conditions' => $contactConditions,
             ]),
         ));
 

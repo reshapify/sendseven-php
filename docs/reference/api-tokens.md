@@ -2,13 +2,14 @@
 
 # API Tokens
 
-`$sendseven->apiTokens()` — 7 endpoints.
+`$sendseven->apiTokens()` — 8 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
 | [`list()`](#list) | `GET /api-tokens` | List Api Tokens |
 | [`create()`](#create) | `POST /api-tokens` | Create Api Token |
 | [`availableScopes()`](#availablescopes) | `GET /api-tokens/available-scopes` | Get Available Scopes For Token |
+| [`getCurrent()`](#getcurrent) | `GET /api-tokens/me` | Get Current Api Token |
 | [`revoke()`](#revoke) | `DELETE /api-tokens/{token_id}` | Revoke Api Token |
 | [`get()`](#get) | `GET /api-tokens/{token_id}` | Get Api Token |
 | [`update()`](#update) | `PATCH /api-tokens/{token_id}` | Update Api Token |
@@ -76,6 +77,20 @@ $result = $sendseven->apiTokens()->availableScopes();
 - Scopes: `api:read`
 
 Returns `AvailableTokenScopes`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/API%20Tokens/get_available_scopes_for_token_api_v1_api_tokens_available_scopes_get)
+
+## getCurrent
+
+Get Current Api Token. `GET /api-tokens/me`
+
+Describe the API token making this request: its name, scopes and expiry.
+
+it can do (no api:read needed). Only API tokens: a signed-in user or an OAuth app gets 400 api_token_required (use GET /permissions/me/scopes).
+
+```php
+$result = $sendseven->apiTokens()->getCurrent();
+```
+
+Returns `ApiTokenSelf`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/API%20Tokens/get_current_api_token_api_v1_api_tokens_me_get)
 
 ## revoke
 

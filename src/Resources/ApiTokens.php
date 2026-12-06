@@ -10,6 +10,7 @@ namespace Reshapify\SendSeven\Resources;
 use DateTimeInterface;
 use Reshapify\SendSeven\Data\ApiToken;
 use Reshapify\SendSeven\Data\ApiTokenCreated;
+use Reshapify\SendSeven\Data\ApiTokenSelf;
 use Reshapify\SendSeven\Data\AvailableTokenScopes;
 use Reshapify\SendSeven\Exceptions\ApiException;
 use Reshapify\SendSeven\Http\Connector;
@@ -20,7 +21,7 @@ use Reshapify\SendSeven\Support\Hydrate;
 use Reshapify\SendSeven\Support\Payload;
 
 /**
- * API Tokens: 7 endpoints.
+ * API Tokens: 8 endpoints.
  *
  * Reach it with $sendseven->apiTokens().
  *
@@ -137,6 +138,31 @@ final readonly class ApiTokens
         ));
 
         return AvailableTokenScopes::fromArray($response->data());
+    }
+
+    /**
+     * Get Current Api Token.
+     *
+     * Describe the API token making this request: its name, scopes and expiry.
+     *
+     * it can do (no api:read needed). Only API tokens: a signed-in user or an OAuth app gets 400
+     * api_token_required (use GET /permissions/me/scopes).
+     *
+     * With X-Tenant-ID (tokens holding tenants:manage), tenant_id stays the token's home workspace and
+     * acting_tenant_id is the workspace this request acts on. The secret is never returned.
+     *
+     * @throws ApiException
+     *
+     * @see https://api.sendseven.com/api/v1/docs#/API%20Tokens/get_current_api_token_api_v1_api_tokens_me_get
+     */
+    public function getCurrent(): ApiTokenSelf
+    {
+        $response = $this->connector->send(new Request(
+            Method::Get,
+            '/api-tokens/me',
+        ));
+
+        return ApiTokenSelf::fromArray($response->data());
     }
 
     /**

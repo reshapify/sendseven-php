@@ -8,7 +8,7 @@
 
 A typed PHP SDK for the [SendSeven](https://sendseven.com) messaging API: WhatsApp, SMS, email, Telegram, Messenger, Instagram, RCS and browser push, from one client.
 
-- **Every endpoint.** All 712 operations, generated from SendSeven's OpenAPI spec and corrected where the live API differs.
+- **Every endpoint.** All 956 operations, generated from SendSeven's OpenAPI spec and corrected where the live API differs.
 - **Typed throughout, and forgiving.** Responses are readonly objects with real types; lists paginate lazily; enums stay open to new values; a field SendSeven leaves out reads as empty instead of breaking the call.
 - **Webhooks done right.** The activation challenge, timestamped signatures and typed events, verified against live deliveries.
 - **Safe by default.** Idempotency keys on every write, retries only where safe, and errors that say how to fix them.
@@ -47,7 +47,7 @@ $sendseven->messages()->sendButtons('ch_whatsapp', $contact->id, 'Is the shelf s
 ]);
 ```
 
-Every area of the API is a method on the client: `contacts()`, `channels()`, `whatsAppTemplates()`, `conversations()`, `campaigns()`, `webhooks()` and [65 more](docs/reference/README.md). Arguments are named and typed; optional ones are left out of the request.
+Every area of the API is a method on the client: `contacts()`, `channels()`, `whatsAppTemplates()`, `conversations()`, `campaigns()`, `webhooks()` and [74 more](docs/reference/README.md). Arguments are named and typed; optional ones are left out of the request.
 
 ## Lists
 
@@ -247,7 +247,7 @@ Read `docs/known-quirks.md` before trusting SendSeven's own spec on webhooks, me
   - Rector;
   - PHPStan at max level with strict rules, with no ignores and no baseline;
   - 100% type coverage;
-  - Pest, including the contract test that calls all 712 endpoints and the test that every call in the docs exists.
+  - Pest, including the contract test that calls all 956 endpoints and the test that every call in the docs exists.
 - **Style:**
   - `declare(strict_types=1)`, `final` classes, `readonly` value objects, named constructors;
   - no static state outside `SendSeven`;
@@ -2279,13 +2279,14 @@ Returns `Skill`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/AI
 
 # API Tokens
 
-`$sendseven->apiTokens()` — 7 endpoints.
+`$sendseven->apiTokens()` — 8 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
 | [`list()`](#list) | `GET /api-tokens` | List Api Tokens |
 | [`create()`](#create) | `POST /api-tokens` | Create Api Token |
 | [`availableScopes()`](#availablescopes) | `GET /api-tokens/available-scopes` | Get Available Scopes For Token |
+| [`getCurrent()`](#getcurrent) | `GET /api-tokens/me` | Get Current Api Token |
 | [`revoke()`](#revoke) | `DELETE /api-tokens/{token_id}` | Revoke Api Token |
 | [`get()`](#get) | `GET /api-tokens/{token_id}` | Get Api Token |
 | [`update()`](#update) | `PATCH /api-tokens/{token_id}` | Update Api Token |
@@ -2353,6 +2354,20 @@ $result = $sendseven->apiTokens()->availableScopes();
 - Scopes: `api:read`
 
 Returns `AvailableTokenScopes`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/API%20Tokens/get_available_scopes_for_token_api_v1_api_tokens_available_scopes_get)
+
+## getCurrent
+
+Get Current Api Token. `GET /api-tokens/me`
+
+Describe the API token making this request: its name, scopes and expiry.
+
+it can do (no api:read needed). Only API tokens: a signed-in user or an OAuth app gets 400 api_token_required (use GET /permissions/me/scopes).
+
+```php
+$result = $sendseven->apiTokens()->getCurrent();
+```
+
+Returns `ApiTokenSelf`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/API%20Tokens/get_current_api_token_api_v1_api_tokens_me_get)
 
 ## revoke
 
@@ -3163,7 +3178,7 @@ Upload Attachment. `POST /attachments/upload`
 
 Upload a file attachment
 
-Args: file: The file to upload message_id: Optional message ID to associate with purpose: Optional. agent_test marks a Conversational-agent test console upload: deleted after 24 h unless it gets linked to a message. flow_test marks a Flow test panel upload: the server stamps expires_at = now + FLOW_TEST_UPLOAD_TTL_DAYS and the nightly expiring-attachment purge deletes it (row + blobs) afterwards.
+Args: file: The file to upload message_id: Optional message ID to associate with channel_type: Optional multipart form field. email (any case) accepts ANY file type for an email attachment: the MIME allowlist and the extension blocklist do not apply (size cap unchanged). A declared allowlisted type whose bytes don't match is stored as application/octet-stream instead of being rejected. Files that are not plain media are stored and served as downloads only. Omitted / any other value: default rules. purpose: Optional. agent_test marks a Conversational-agent test console upload: deleted after 24 h unless it gets linked to a message. flow_test marks a Flow test panel upload: the server stamps expires_at = now + FLOW_TEST_UPLOAD_TTL_DAYS and the nightly expiring-attachment purge deletes it (row + blobs) afterwards.
 
 ```php
 $result = $sendseven->attachments()->upload(file: FilePart::fromPath('/path/to/file.pdf'));
@@ -3174,6 +3189,7 @@ $result = $sendseven->attachments()->upload(file: FilePart::fromPath('/path/to/f
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$file` | `FilePart` | yes |  |
+| `$channelType` | `?string` | no |  |
 | `$messageId` | `?string` | no |  |
 | `$purpose` | `?string` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
@@ -3288,7 +3304,7 @@ Get Attachment Url. `GET /attachments/{attachment_id}/url`
 
 Get a signed URL for an attachment
 
-Args: attachment_id: ID of the attachment expiration_minutes: URL expiration time in minutes
+Args: attachment_id: ID of the attachment expiration_minutes: URL lifetime in minutes (1 or more; capped at 24 hours)
 
 ```php
 $result = $sendseven->attachments()->getUrl(attachmentId: 'attachment_id');
@@ -3299,7 +3315,7 @@ $result = $sendseven->attachments()->getUrl(attachmentId: 'attachment_id');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$attachmentId` | `string` | yes |  |
-| `$expirationMinutes` | `?int` | no |  |
+| `$expirationMinutes` | `?int` | no | Requested URL lifetime in minutes. Values above 1440 (24 hours) are capped; expires_in_minutes in the response is the lifetime applied. |
 
 Returns `AttachmentUrl`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Attachments/get_attachment_url_api_v1_attachments__attachment_id__url_get)
 
@@ -3965,6 +3981,7 @@ $result = $sendseven->automation()->createActivationRule(botId: 'bot_id');
 | `$recipientEmailAddresses` | `list<string>\|null` | no | Only activate for emails sent TO these addresses (e.g., ['support@example.com']) |
 | `$priority` | `?int` | no | Rule priority (higher = evaluated first) |
 | `$isActive` | `?bool` | no | Whether rule is active |
+| `$contactConditions` | `array<string, mixed>\|null` | no | Contact conditions: only activate for contacts that match. include (match all\|any) must pass and exclude (match any\|all) must not fire; exclude wins. Conditions: tag (has_any/has_all/has_none), custom_field (operator by field type), subscription (static or newsletter list, subscribed/not_subscribed). Null = every contact. |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `BotActivationRule`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/create_activation_rule_api_v1_automation_bots__bot_id__rules_post)
@@ -4018,6 +4035,7 @@ $result = $sendseven->automation()->updateActivationRule(botId: 'bot_id', ruleId
 | `$recipientEmailAddresses` | `list<string>\|null` | no |  |
 | `$priority` | `?int` | no |  |
 | `$isActive` | `?bool` | no |  |
+| `$contactConditions` | `array<string, mixed>\|null` | no | Contact conditions. Omit to keep them, send null to clear them. |
 
 Returns `BotActivationRule`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Automation/update_activation_rule_api_v1_automation_bots__bot_id__rules__rule_id__put)
 
@@ -15524,6 +15542,183 @@ Returns `KbHealthResponse`. [SendSeven reference](https://api.sendseven.com/api/
 
 ---
 
+<!-- docs/reference/kb-verified-domains.md -->
+
+# KB Verified Domains
+
+`$sendseven->kbVerifiedDomains()` — 8 endpoints.
+
+| Method | HTTP | Summary |
+|---|---|---|
+| [`listCrawlApprovals()`](#listcrawlapprovals) | `GET /knowledge-base/crawl-approvals` | List Crawl Approvals |
+| [`cancelCrawlApproval()`](#cancelcrawlapproval) | `DELETE /knowledge-base/crawl-approvals/{request_id}` | Cancel Crawl Approval |
+| [`getCrawlApproval()`](#getcrawlapproval) | `GET /knowledge-base/crawl-approvals/{request_id}` | Get Crawl Approval |
+| [`list()`](#list) | `GET /knowledge-base/verified-domains` | List Verified Domains |
+| [`add()`](#add) | `POST /knowledge-base/verified-domains` | Add Verified Domain |
+| [`getVerificationInstructions()`](#getverificationinstructions) | `GET /knowledge-base/verified-domains/token` | Get Verification Instructions |
+| [`delete()`](#delete) | `DELETE /knowledge-base/verified-domains/{domain_id}` | Delete Verified Domain |
+| [`verify()`](#verify) | `POST /knowledge-base/verified-domains/{domain_id}/verify` | Verify Verified Domain |
+
+## listCrawlApprovals
+
+List Crawl Approvals. `GET /knowledge-base/crawl-approvals`
+
+Crawls of this workspace that waited (or wait) for review.
+
+knowledge_base:admin only the caller's own requests)
+
+```php
+$result = $sendseven->kbVerifiedDomains()->listCrawlApprovals();
+```
+
+- Scopes: `knowledge_base:admin`, `knowledge_base:create`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$status` | `?string` | no |  |
+| `$page` | `?int` | no |  |
+| `$pageSize` | `?int` | no |  |
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/list_crawl_approvals_api_v1_knowledge_base_crawl_approvals_get)
+
+## cancelCrawlApproval
+
+Cancel Crawl Approval. `DELETE /knowledge-base/crawl-approvals/{request_id}`
+
+Cancel a request that is still waiting for review (409 already_decided otherwise).
+
+knowledge_base:admin only the caller's own requests)
+
+```php
+$result = $sendseven->kbVerifiedDomains()->cancelCrawlApproval(requestId: 'request_id');
+```
+
+- Scopes: `knowledge_base:admin`, `knowledge_base:create`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$requestId` | `string` | yes |  |
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/cancel_crawl_approval_api_v1_knowledge_base_crawl_approvals__request_id__delete)
+
+## getCrawlApproval
+
+Get Crawl Approval. `GET /knowledge-base/crawl-approvals/{request_id}`
+
+One crawl approval request (poll this after a crawl returned status: "awaiting_approval"). job_id is set once the request is approved or released and the crawl was started. single_page is true for a single-page add or a page refresh; page_url is then the normalized page address.
+
+knowledge_base:admin only the caller's own requests)
+
+```php
+$result = $sendseven->kbVerifiedDomains()->getCrawlApproval(requestId: 'request_id');
+```
+
+- Scopes: `knowledge_base:admin`, `knowledge_base:create`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$requestId` | `string` | yes |  |
+
+Returns `CrawlApprovalOut`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/get_crawl_approval_api_v1_knowledge_base_crawl_approvals__request_id__get)
+
+## list
+
+List Verified Domains. `GET /knowledge-base/verified-domains`
+
+List the workspace's verified domains, including read-only entries for verified e-mail domains (yours, or an Owner's/Admin's) and approved pages.
+
+Every item has kind: "domain" (a domain or host) or "url" (one approved page: url, host, host_display, domain, status, method, source support|existing, approved_at, read_only: true). Approved pages are added and removed by SendSeven support only; they allow adding and refreshing exactly that page, never a crawl of the site.
+
+```php
+$result = $sendseven->kbVerifiedDomains()->list();
+```
+
+- Scopes: `knowledge_base:admin`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$page` | `?int` | no |  |
+| `$pageSize` | `?int` | no |  |
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/list_verified_domains_api_v1_knowledge_base_verified_domains_get)
+
+## add
+
+Add Verified Domain. `POST /knowledge-base/verified-domains`
+
+Add a domain to verify. It starts as pending; publish the token and call POST /verified-domains/{id}/verify.
+
+Errors: 422 invalid_domain | ip_not_allowed | public_suffix_not_claimable; 409 domain_exists | domain_limit_reached.
+
+```php
+$result = $sendseven->kbVerifiedDomains()->add(domain: 'domain');
+```
+
+- Scopes: `knowledge_base:admin`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$domain` | `string` | yes | Domain or URL, e.g. example.com or https://www.example.com/. |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `VerifiedDomainOut`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/add_verified_domain_api_v1_knowledge_base_verified_domains_post)
+
+## getVerificationInstructions
+
+Get Verification Instructions. `GET /knowledge-base/verified-domains/token`
+
+The workspace's verification token and how to publish it (DNS TXT record, file or meta tag). The token is stable and the same for every domain.
+
+```php
+$result = $sendseven->kbVerifiedDomains()->getVerificationInstructions();
+```
+
+- Scopes: `knowledge_base:admin`
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/get_verification_instructions_api_v1_knowledge_base_verified_domains_token_get)
+
+## delete
+
+Delete Verified Domain. `DELETE /knowledge-base/verified-domains/{domain_id}`
+
+Remove a domain. Crawls of it then need verification or review again. E-mail-domain entries can't be removed (409 domain_not_removable); approved pages (kind: "url") can only be removed by SendSeven support (404 not_found).
+
+```php
+$result = $sendseven->kbVerifiedDomains()->delete(domainId: 'domain_id');
+```
+
+- Scopes: `knowledge_base:admin`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$domainId` | `string` | yes |  |
+
+Returns `array<array-key, mixed>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/delete_verified_domain_api_v1_knowledge_base_verified_domains__domain_id__delete)
+
+## verify
+
+Verify Verified Domain. `POST /knowledge-base/verified-domains/{domain_id}/verify`
+
+Check the proof for one domain. dns_txt verifies the domain AND all its subdomains; file and meta_tag verify only that exact host (plus its www. twin). On success, crawls of this workspace that were waiting for review and are now covered start automatically (released_request_ids).
+
+A missing proof returns 200 with verified: false and error_code: "proof_not_found". 429 verification_rate_limited after 10 attempts per domain or 30 per workspace in an hour.
+
+```php
+$result = $sendseven->kbVerifiedDomains()->verify(domainId: 'domain_id', method: 'method');
+```
+
+- Scopes: `knowledge_base:admin`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$domainId` | `string` | yes |  |
+| `$method` | `string` | yes |  |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `VerifyDomain`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/KB%20Verified%20Domains/verify_verified_domain_api_v1_knowledge_base_verified_domains__domain_id__verify_post)
+
+---
+
 <!-- docs/reference/knowledge-base.md -->
 
 # Knowledge Base
@@ -15709,6 +15904,7 @@ $result = $sendseven->knowledgeBase()->previewCrawlUrl(url: 'url');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$url` | `string` | yes | Raw URL as typed by the user |
+| `$singlePage` | `?bool` | no | True when the crawl will import only this page (follow_links=false). A page SendSeven approved for this workspace then counts as covered, even when its domain is not verified; such a page is read on its own (no sitemap, no language analysis). |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `CrawlPreview`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Knowledge%20Base/preview_crawl_url_api_v1_knowledge_base_documents_crawl_preview_post)
@@ -17157,7 +17353,7 @@ Returns `MediaGalleryAsset`. [SendSeven reference](https://api.sendseven.com/api
 
 # Messages
 
-`$sendseven->messages()` — 13 endpoints.
+`$sendseven->messages()` — 14 endpoints.
 
 | Method | HTTP | Summary |
 |---|---|---|
@@ -17169,6 +17365,7 @@ Returns `MediaGalleryAsset`. [SendSeven reference](https://api.sendseven.com/api
 | [`sendContacts()`](#sendcontacts) | `POST /messages/send/contacts` | Send contact card(s) |
 | [`sendInteractive()`](#sendinteractive) | `POST /messages/send/interactive` | Send interactive message |
 | [`sendSticker()`](#sendsticker) | `POST /messages/send/sticker` | Send sticker |
+| [`delete()`](#delete) | `DELETE /messages/{message_id}` | Delete Message |
 | [`get()`](#get) | `GET /messages/{message_id}` | Get Message |
 | [`removeReaction()`](#removereaction) | `DELETE /messages/{message_id}/react` | Remove reaction from message |
 | [`addReaction()`](#addreaction) | `POST /messages/{message_id}/react` | Add reaction to message |
@@ -17395,6 +17592,26 @@ $result = $sendseven->messages()->sendSticker(channelId: 'channel_id', contactId
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `SendSticker`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Messages/send_sticker_api_v1_messages_send_sticker_post)
+
+## delete
+
+Delete Message. `DELETE /messages/{message_id}`
+
+Permanently delete one message
+
+Deletes the message itself (text, metadata, reactions on it, edit history, search index entry) and inbound attachments that nothing else uses. Files you sent from your media library or as template header media are kept. For an email, the email itself is deleted too. This cannot be undone.
+
+```php
+$result = $sendseven->messages()->delete(messageId: 'message_id');
+```
+
+- Scopes: `messages:delete`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$messageId` | `string` | yes |  |
+
+Returns `Delete`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Messages/delete_message_api_v1_messages__message_id__delete)
 
 ## get
 
@@ -17859,6 +18076,638 @@ Returns `OAuthDelete`. [SendSeven reference](https://api.sendseven.com/api/v1/do
 
 ---
 
+<!-- docs/reference/partner-isv.md -->
+
+# Partner & ISV
+
+`$sendseven->partnerIsv()` — 31 endpoints.
+
+| Method | HTTP | Summary |
+|---|---|---|
+| [`confirmAbuseEmail()`](#confirmabuseemail) | `POST /partner/abuse-email/confirm` | Confirm Abuse Email |
+| [`createChannelConfirmation()`](#createchannelconfirmation) | `POST /partner/channel-confirmations` | Create Channel Confirmation |
+| [`getChannelConfirmationContext()`](#getchannelconfirmationcontext) | `GET /partner/channel-confirmations/context` | Get Channel Confirmation Context |
+| [`getContract()`](#getcontract) | `GET /partner/contract` | Get Partner Contract |
+| [`acceptContract()`](#acceptcontract) | `POST /partner/contract/accept` | Accept Partner Contract |
+| [`downloadAcceptedContract()`](#downloadacceptedcontract) | `GET /partner/contract/accepted/pdf` | Download Accepted Partner Contract |
+| [`getContractPdf()`](#getcontractpdf) | `GET /partner/contract/pdf` | Get Partner Contract Pdf |
+| [`previewContract()`](#previewcontract) | `GET /partner/contract/preview` | Preview Partner Contract |
+| [`previewContractWithContacts()`](#previewcontractwithcontacts) | `POST /partner/contract/preview` | Preview Partner Contract With Contacts |
+| [`previewContractPdf()`](#previewcontractpdf) | `GET /partner/contract/preview/pdf` | Preview Partner Contract Pdf |
+| [`previewContractWithContactsPdf()`](#previewcontractwithcontactspdf) | `POST /partner/contract/preview/pdf` | Preview Partner Contract With Contacts Pdf |
+| [`deleteSignedContract()`](#deletesignedcontract) | `DELETE /partner/contract/signed-upload` | Delete Signed Partner Contract |
+| [`downloadSignedContract()`](#downloadsignedcontract) | `GET /partner/contract/signed-upload` | Download Signed Partner Contract |
+| [`uploadSignedContract()`](#uploadsignedcontract) | `POST /partner/contract/signed-upload` | Upload Signed Partner Contract |
+| [`changeFullSuiteTier()`](#changefullsuitetier) | `POST /partner/plans/full-suite` | Change Partner Full Suite Tier |
+| [`cancelFullSuitePending()`](#cancelfullsuitepending) | `DELETE /partner/plans/full-suite/pending` | Cancel Partner Full Suite Pending |
+| [`getPrices()`](#getprices) | `GET /partner/prices` | Get Partner Prices |
+| [`getProfile()`](#getprofile) | `GET /partner/profile` | Get Partner Profile |
+| [`updateProfile()`](#updateprofile) | `PUT /partner/profile` | Update Partner Profile |
+| [`createRequest()`](#createrequest) | `POST /partner/requests` | Create Partner Request |
+| [`getCurrentRequest()`](#getcurrentrequest) | `GET /partner/requests/current` | Get Current Partner Request |
+| [`getStatus()`](#getstatus) | `GET /partner/status` | Get Partner Status |
+| [`getSupport()`](#getsupport) | `GET /partner/support` | Get Partner Support |
+| [`updateSupport()`](#updatesupport) | `PUT /partner/support` | Update Partner Support |
+| [`confirmSupportEmail()`](#confirmsupportemail) | `POST /partner/support/email/confirm` | Confirm Partner Support Email |
+| [`resendSupportEmail()`](#resendsupportemail) | `POST /partner/support/email/resend` | Resend Partner Support Email |
+| [`listSupportChannels()`](#listsupportchannels) | `GET /partner/support/workspaces/{support_tenant_id}/channels` | List Partner Support Channels |
+| [`listWorkspaces()`](#listworkspaces) | `GET /partner/workspaces` | List Partner Workspaces |
+| [`updateWorkspace()`](#updateworkspace) | `PATCH /partner/workspaces/{workspace_id}` | Update Partner Workspace |
+| [`convertTestWorkspace()`](#converttestworkspace) | `POST /partner/workspaces/{workspace_id}/convert-to-customer` | Convert Partner Test Workspace |
+| [`cancelWorkspacePendingPlan()`](#cancelworkspacependingplan) | `DELETE /partner/workspaces/{workspace_id}/pending-plan` | Cancel Partner Workspace Pending Plan |
+
+## confirmAbuseEmail
+
+Confirm Abuse Email. `POST /partner/abuse-email/confirm`
+
+Confirm the abuse/security contact address with the token from the verification email. Public: the token is the credential.
+
+```php
+$result = $sendseven->partnerIsv()->confirmAbuseEmail(token: 'token');
+```
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$token` | `string` | yes |  |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `AbuseEmailConfirmResponse`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/confirm_abuse_email_api_v1_partner_abuse_email_confirm_post)
+
+## createChannelConfirmation
+
+Create Channel Confirmation. `POST /partner/channel-confirmations`
+
+Record the confirmation that a WhatsApp, Messenger or Instagram account being connected belongs to the customer this workspace was created for.
+
+```php
+$result = $sendseven->partnerIsv()->createChannelConfirmation(channelType: 'channel_type');
+```
+
+- Scopes: `channels:create`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$channelType` | `string` | yes |  |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `ChannelConfirmationOut`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/create_channel_confirmation_api_v1_partner_channel_confirmations_post)
+
+## getChannelConfirmationContext
+
+Get Channel Confirmation Context. `GET /partner/channel-confirmations/context`
+
+Whether connecting a Meta channel in this workspace needs the customer confirmation, and the customer's company name to show.
+
+```php
+$result = $sendseven->partnerIsv()->getChannelConfirmationContext();
+```
+
+- Scopes: `channels:read`
+
+Returns `ChannelConfirmationContext`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/get_channel_confirmation_context_api_v1_partner_channel_confirmations_context_get)
+
+## getContract
+
+Get Partner Contract. `GET /partner/contract`
+
+Current partner agreement, pre-filled with the account data, plus the acceptance history.
+
+```php
+$result = $sendseven->partnerIsv()->getContract();
+```
+
+- Scopes: `partner:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$locale` | `?string` | no |  |
+
+Returns `PartnerContract`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/get_partner_contract_api_v1_partner_contract_get)
+
+## acceptContract
+
+Accept Partner Contract. `POST /partner/contract/accept`
+
+Accept the current partner agreement in the partner menu (partners enabled by SendSeven without a request; effective immediately). Billing account owner, signed in interactively; API keys are refused.
+
+The body carries the signer (signer_name, signer_position, signer_position_other for other, authority_confirmed: true) and the evidence (content_sha256 of the text from GET /contract, consent_texts, client_timestamp, client_timezone, source). 422 invalid_acceptance lists field errors (errors[].loc/msg); 409 contract_content_changed when the text changed since it was loaded; 409 contract_version_mismatch for another version/type. 422 partner_contact_required (field) / abuse_contact_required with partner_url when the partner details lack the contact person (name + email) or the abuse and security email.
+
+```php
+$result = $sendseven->partnerIsv()->acceptContract(version: 'version', partnerType: 'partner_type', confirm: true);
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$version` | `string` | yes |  |
+| `$partnerType` | `string` | yes |  |
+| `$confirm` | `bool` | yes |  |
+| `$signerName` | `mixed` | no | Full name of the person accepting (1-255). |
+| `$signerPosition` | `mixed` | no | managing_director \| owner \| prokurist \| board_member \| other |
+| `$signerPositionOther` | `mixed` | no | Required when signer_position = other (1-255). |
+| `$authorityConfirmed` | `mixed` | no | Must be true. |
+| `$contentSha256` | `mixed` | no | content_sha256 of the text shown (from /contract or /contract/preview). |
+| `$consentTexts` | `mixed` | no | Labels exactly as displayed, e.g. authority_checkbox, accept_button (each <= 2000 chars). |
+| `$clientTimestamp` | `mixed` | no | Client clock at acceptance (ISO 8601). |
+| `$clientTimezone` | `mixed` | no | IANA time zone of the client. |
+| `$source` | `mixed` | no | e.g. web:request_wizard \| web:partner_contract_tab |
+| `$locale` | `?string` | no |  |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `PartnerAcceptance`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/accept_partner_contract_api_v1_partner_contract_accept_post)
+
+## downloadAcceptedContract
+
+Download Accepted Partner Contract. `GET /partner/contract/accepted/pdf`
+
+The PDF stored when the agreement was accepted (latest binding or pending acceptance of the billing account). Always the stored copy, never re-rendered. 404 accepted_contract_not_found when none exists. Owner or admin of the billing account.
+
+```php
+$result = $sendseven->partnerIsv()->downloadAcceptedContract();
+```
+
+- Scopes: `partner:read`
+
+Returns `Response`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/download_accepted_partner_contract_api_v1_partner_contract_accepted_pdf_get)
+
+## getContractPdf
+
+Get Partner Contract Pdf. `GET /partner/contract/pdf`
+
+The pre-filled partner agreement as a PDF download.
+
+```php
+$result = $sendseven->partnerIsv()->getContractPdf();
+```
+
+- Scopes: `partner:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$locale` | `?string` | no |  |
+
+Returns `Response`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/get_partner_contract_pdf_api_v1_partner_contract_pdf_get)
+
+## previewContract
+
+Preview Partner Contract. `GET /partner/contract/preview`
+
+The current partner agreement for the chosen partner type, pre-filled with the billing account's company data, plus that company data. Used before asking to join the programme, so it also works when the programme is not enabled yet (owner or admin of the billing account). Read only: viewing it is not accepting it.
+
+```php
+$result = $sendseven->partnerIsv()->previewContract(partnerType: 'partner_type');
+```
+
+- Scopes: `partner:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$partnerType` | `string` | yes |  |
+| `$locale` | `?string` | no |  |
+
+Returns `PartnerContractPreview`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/preview_partner_contract_api_v1_partner_contract_preview_get)
+
+## previewContractWithContacts
+
+Preview Partner Contract With Contacts. `POST /partner/contract/preview`
+
+The current partner agreement for the chosen partner type, pre-filled with the billing account's company data AND the contacts entered in the request wizard (body contacts: contact_name, contact_email, contact_phone optional, abuse_security_email; they replace the saved partner details' contacts in the text). Same response and access as GET /contract/preview. Its content_sha256 is the one to send in POST /partner/requests (same contacts). 422 partner_contact_required (with field) / abuse_contact_required; values are never echoed. Read only: saves nothing.
+
+```php
+$result = $sendseven->partnerIsv()->previewContractWithContacts(partnerType: 'partner_type');
+```
+
+- Scopes: `partner:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$partnerType` | `string` | yes |  |
+| `$locale` | `?string` | no | de \| en (default: the user's language). |
+| `$contacts` | `array<string, mixed>\|null` | no | Required. The contacts the request will submit; they override the saved partner details. |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `PartnerContractPreview`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/preview_partner_contract_with_contacts_api_v1_partner_contract_preview_post)
+
+## previewContractPdf
+
+Preview Partner Contract Pdf. `GET /partner/contract/preview/pdf`
+
+The pre-filled partner agreement for the chosen partner type as a PDF download (same access as the preview). Limited to 20 downloads per billing account per minute (429 rate_limit_exceeded).
+
+```php
+$result = $sendseven->partnerIsv()->previewContractPdf(partnerType: 'partner_type');
+```
+
+- Scopes: `partner:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$partnerType` | `string` | yes |  |
+| `$locale` | `?string` | no |  |
+
+Returns `Response`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/preview_partner_contract_pdf_api_v1_partner_contract_preview_pdf_get)
+
+## previewContractWithContactsPdf
+
+Preview Partner Contract With Contacts Pdf. `POST /partner/contract/preview/pdf`
+
+POST /contract/preview as a PDF download (same body and access). Shares the limit of 20 preview PDFs per billing account per minute (429 rate_limit_exceeded).
+
+```php
+$result = $sendseven->partnerIsv()->previewContractWithContactsPdf(partnerType: 'partner_type');
+```
+
+- Scopes: `partner:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$partnerType` | `string` | yes |  |
+| `$locale` | `?string` | no | de \| en (default: the user's language). |
+| `$contacts` | `array<string, mixed>\|null` | no | Required. The contacts the request will submit; they override the saved partner details. |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `Response`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/preview_partner_contract_with_contacts_pdf_api_v1_partner_contract_preview_pdf_post)
+
+## deleteSignedContract
+
+Delete Signed Partner Contract. `DELETE /partner/contract/signed-upload`
+
+Remove the uploaded signed copy. Billing account owner only.
+
+```php
+$result = $sendseven->partnerIsv()->deleteSignedContract();
+```
+
+- Scopes: `partner:write`
+
+Returns `SuccessId`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/delete_signed_partner_contract_api_v1_partner_contract_signed_upload_delete)
+
+## downloadSignedContract
+
+Download Signed Partner Contract. `GET /partner/contract/signed-upload`
+
+Download the uploaded signed copy.
+
+```php
+$result = $sendseven->partnerIsv()->downloadSignedContract();
+```
+
+- Scopes: `partner:read`
+
+Returns `Response`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/download_signed_partner_contract_api_v1_partner_contract_signed_upload_get)
+
+## uploadSignedContract
+
+Upload Signed Partner Contract. `POST /partner/contract/signed-upload`
+
+Upload a signed copy of the accepted agreement (PDF, JPEG or PNG, up to 10 MB). Replaces an earlier upload. Billing account owner only. Also possible while the request with the acceptance awaits approval.
+
+```php
+$result = $sendseven->partnerIsv()->uploadSignedContract(file: FilePart::fromPath('/path/to/file.pdf'));
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$file` | `FilePart` | yes |  |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `PartnerAcceptance`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/upload_signed_partner_contract_api_v1_partner_contract_signed_upload_post)
+
+## changeFullSuiteTier
+
+Change Partner Full Suite Tier. `POST /partner/plans/full-suite`
+
+Change the account's Full Suite tier (the plan of every Full Suite workspace; API Only and contract workspaces keep their plan). Same rules as the plan change in Billing settings, which partner accounts cannot use: an upgrade applies immediately and charges the prorated difference (only while at least one workspace is on Full Suite), a downgrade takes effect on the 1st of next month. The response is the Billing plan-change response (3D Secure / SEPA / "add a payment method first" handled the same way) plus applied (immediate | next_month | null) and effective_at.
+
+Owner or admin of the billing account; API tokens are refused. Errors: 422 plan_not_bookable (not one of full_suite_tiers of GET /partner/prices), 409 plan_unchanged (already the plan or already scheduled), plus the Billing plan-change errors (400 when the account has no paid subscription yet: subscribe first).
+
+```php
+$result = $sendseven->partnerIsv()->changeFullSuiteTier(pricingModelId: 'pricing_model_id');
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$pricingModelId` | `string` | yes | One of full_suite_tiers. |
+| `$paymentMethodType` | `?string` | no | For upgrades: 'card' (off-session charge) or 'sepa_debit' (provisional). |
+| `$vatId` | `?string` | no |  |
+| `$poNumber` | `?string` | no |  |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `PartnerFullSuiteTierChangeResponse`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/change_partner_full_suite_tier_api_v1_partner_plans_full_suite_post)
+
+## cancelFullSuitePending
+
+Cancel Partner Full Suite Pending. `DELETE /partner/plans/full-suite/pending`
+
+Cancel the scheduled Full Suite tier downgrade: the account keeps its current tier. Returns the updated account_plan (as in GET /partner/prices). 409 no_pending_plan when nothing is scheduled. Owner or admin of the billing account; API tokens are refused.
+
+```php
+$result = $sendseven->partnerIsv()->cancelFullSuitePending();
+```
+
+- Scopes: `partner:write`
+
+Returns `PartnerAccountPlan`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/cancel_partner_full_suite_pending_api_v1_partner_plans_full_suite_pending_delete)
+
+## getPrices
+
+Get Partner Prices. `GET /partner/prices`
+
+The two account plans a workspace can use, full_suite (the account's tier) first and api_only, with availability, prices, the shared pool and which workspaces use them.
+
+```php
+$result = $sendseven->partnerIsv()->getPrices();
+```
+
+- Scopes: `partner:read`
+
+Returns `PartnerPrices`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/get_partner_prices_api_v1_partner_prices_get)
+
+## getProfile
+
+Get Partner Profile. `GET /partner/profile`
+
+Partner details (contact, abuse/security contact, ISV product) plus the billing account's company data (read-only).
+
+```php
+$result = $sendseven->partnerIsv()->getProfile();
+```
+
+- Scopes: `partner:read`
+
+Returns `PartnerProfile`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/get_partner_profile_api_v1_partner_profile_get)
+
+## updateProfile
+
+Update Partner Profile. `PUT /partner/profile`
+
+Replace the partner details. A new abuse/security email gets a verification link (valid 7 days).
+
+```php
+$result = $sendseven->partnerIsv()->updateProfile();
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$contactName` | `?string` | no |  |
+| `$contactEmail` | `?string` | no |  |
+| `$contactPhone` | `?string` | no |  |
+| `$abuseSecurityEmail` | `?string` | no |  |
+| `$productName` | `?string` | no |  |
+| `$representedBy` | `?string` | no |  |
+| `$commercialRegister` | `?string` | no |  |
+
+Returns `PartnerProfile`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/update_partner_profile_api_v1_partner_profile_put)
+
+## createRequest
+
+Create Partner Request. `POST /partner/requests`
+
+Ask SendSeven to activate the Partner & ISV programme for this billing account, with the owner's acceptance of the current partner agreement (acceptance: contract_version, locale, signer_name, signer_position, signer_position_other, authority_confirmed, content_sha256 of the text from POST /contract/preview with the same contacts as this request, consent_texts, client_timestamp, client_timezone, source). The acceptance becomes binding when SendSeven approves the request. Billing account OWNER only (403 partner_owner_required), signed in interactively; one open request at a time. 422 invalid_acceptance lists field errors; 409 contract_version_outdated / contract_content_changed make the wizard reload the agreement. A pre-approved existing partner (GET /partner/status state pre_approved) submits the same request: it is approved at once (response status: "approved", agreement binding immediately); its desired_type must be the account's partner type (else 409 contract_version_mismatch with partner_type). Contacts (flat body fields, saved into the partner details in the same transaction, other details untouched): contact_name and contact_email (422 partner_contact_required with field), contact_phone (optional), abuse_security_email (422 abuse_contact_required). A new, changed or unverified abuse address gets a verification email (rate-limited, never blocks the request).
+
+```php
+$result = $sendseven->partnerIsv()->createRequest(desiredType: 'desired_type', expectedCustomers: 1, description: 'description', acceptance: []);
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$desiredType` | `string` | yes |  |
+| `$expectedCustomers` | `int` | yes |  |
+| `$description` | `string` | yes |  |
+| `$acceptance` | `array<string, mixed>` | yes | The owner's acceptance of the current agreement; binding once SendSeven approves the request. |
+| `$productName` | `?string` | no | ISV product name (stored for isv only). |
+| `$contactName` | `?string` | no | Required. Partner contact person (max 255). Saved to the partner details. |
+| `$contactEmail` | `?string` | no | Required. Contact person's email (valid address, max 255). Saved to the partner details. |
+| `$contactPhone` | `?string` | no | Optional. Contact person's phone (max 50). |
+| `$abuseSecurityEmail` | `?string` | no | Required. Abuse and security contact email (valid address, max 255, stored lowercase). A verification link is emailed to it when new, changed or still unverified (rate-limited; never blocks the request). |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `PartnerRequestOut`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/create_partner_request_api_v1_partner_requests_post)
+
+## getCurrentRequest
+
+Get Current Partner Request. `GET /partner/requests/current`
+
+The latest programme request of this billing account (or null).
+
+```php
+$result = $sendseven->partnerIsv()->getCurrentRequest();
+```
+
+- Scopes: `partner:read`
+
+Returns `PartnerRequestCurrent`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/get_current_partner_request_api_v1_partner_requests_current_get)
+
+## getStatus
+
+Get Partner Status. `GET /partner/status`
+
+Partner & ISV status of the billing account behind the current workspace.
+
+Any member of the workspace may call it (the menu and banner use it). Counts are only filled for owners and admins of the billing account.
+
+```php
+$result = $sendseven->partnerIsv()->getStatus();
+```
+
+Returns `PartnerStatus`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/get_partner_status_api_v1_partner_status_get)
+
+## getSupport
+
+Get Partner Support. `GET /partner/support`
+
+Who supports your customers: the saved choice, whether it is in effect, the chosen support workspace + channels (resolved live; a channel that no longer has a public link has available: false), display name, support email and its confirmation, and the workspaces you can choose from.
+
+```php
+$result = $sendseven->partnerIsv()->getSupport();
+```
+
+- Scopes: `partner:read`
+
+Returns `PartnerSupport`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/get_partner_support_api_v1_partner_support_get)
+
+## updateSupport
+
+Update Partner Support. `PUT /partner/support`
+
+Choose who supports your customers.
+
+* mode: "sendseven" stores only the mode; the other saved fields are kept. * mode: "partner" needs support_tenant_id (one of your own active workspaces, else 422 support_workspace_invalid), channel_ids (each must have a public link in that workspace, else 422 support_channel_invalid + channel_id), support_email (422 support_email_required / support_email_invalid) and an optional display_name (max 100, 422 support_display_name_invalid).
+
+```php
+$result = $sendseven->partnerIsv()->updateSupport();
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$mode` | `mixed` | no | sendseven (SendSeven supports your customers) or partner (you do). |
+| `$supportTenantId` | `mixed` | no | Partner mode: one of your own workspaces (not a customer workspace) of this billing account. |
+| `$channelIds` | `mixed` | no | Partner mode: ordered ids of that workspace's channels to show to your customers (may be empty). |
+| `$displayName` | `mixed` | no | Partner mode: name shown to your customers (max 100). Empty = billing account company name. |
+| `$supportEmail` | `mixed` | no | Partner mode: address that receives your customers' support form requests. Must be confirmed. |
+
+Returns `PartnerSupportSave`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/update_partner_support_api_v1_partner_support_put)
+
+## confirmSupportEmail
+
+Confirm Partner Support Email. `POST /partner/support/email/confirm`
+
+Confirm the support email with the token from the confirmation email. Public: the token is the credential (stored hashed, valid 7 days, single use). 400 invalid_or_expired_token otherwise. Rate-limited per IP. The billing account owner(s) get a security notice on success.
+
+```php
+$result = $sendseven->partnerIsv()->confirmSupportEmail();
+```
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$token` | `mixed` | no |  |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `PartnerSupportEmailConfirmResponse`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/confirm_partner_support_email_api_v1_partner_support_email_confirm_post)
+
+## resendSupportEmail
+
+Resend Partner Support Email. `POST /partner/support/email/resend`
+
+Send a new confirmation link to the saved support email. 422 support_email_required when none is saved, 409 support_email_already_verified, 403 token_not_allowed for API keys (signed-in people only). Same mail limit as the save.
+
+```php
+$result = $sendseven->partnerIsv()->resendSupportEmail();
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `PartnerSupportSave`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/resend_partner_support_email_api_v1_partner_support_email_resend_post)
+
+## listSupportChannels
+
+List Partner Support Channels. `GET /partner/support/workspaces/{support_tenant_id}/channels`
+
+Channels of one of your own workspaces that have a public contact link (WhatsApp, Telegram, Messenger, Instagram, SMS, email). 404 support_workspace_invalid when the workspace is not one of your own active workspaces of this billing account (same answer for foreign ids).
+
+```php
+$result = $sendseven->partnerIsv()->listSupportChannels(supportTenantId: 'support_tenant_id');
+```
+
+- Scopes: `partner:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$supportTenantId` | `string` | yes |  |
+
+Returns `SupportChannelList`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/list_partner_support_channels_api_v1_partner_support_workspaces__support_tenant_id__channels_get)
+
+## listWorkspaces
+
+List Partner Workspaces. `GET /partner/workspaces`
+
+Active workspaces of the billing account with classification, customer company data, plan, scheduled plan change and message usage this period.
+
+```php
+$result = $sendseven->partnerIsv()->listWorkspaces();
+```
+
+- Scopes: `partner:read`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$filter` | `?string` | no |  |
+| `$page` | `?int` | no |  |
+| `$pageSize` | `?int` | no |  |
+
+Returns `Page<PartnerWorkspace>`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/list_partner_workspaces_api_v1_partner_workspaces_get)
+
+## updateWorkspace
+
+Update Partner Workspace. `PATCH /partner/workspaces/{workspace_id}`
+
+Classify a workspace (own / end_customer), edit the customer's company data, or change its plan: plan = full_suite | api_only, takes effect at the start of next month (422 full_suite_not_booked / api_only_unavailable / plan_not_bookable).
+
+```php
+$result = $sendseven->partnerIsv()->updateWorkspace(workspaceId: 'workspace_id');
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$workspaceId` | `string` | yes |  |
+| `$companyLegalName` | `?string` | no |  |
+| `$companyName` | `?string` | no |  |
+| `$companyAddressLine1` | `?string` | no |  |
+| `$companyAddressLine2` | `?string` | no |  |
+| `$companyPostalCode` | `?string` | no |  |
+| `$companyCity` | `?string` | no |  |
+| `$companyStateProvince` | `?string` | no |  |
+| `$companyCountry` | `?string` | no |  |
+| `$legalEntity` | `?string` | no |  |
+| `$plan` | `?string` | no | full_suite, api_only or contract:<pricing_model_id> (from GET /partner/prices); applies from the start of next month (cancel with DELETE pending-plan). |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `PartnerWorkspace`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/update_partner_workspace_api_v1_partner_workspaces__workspace_id__patch)
+
+## convertTestWorkspace
+
+Convert Partner Test Workspace. `POST /partner/workspaces/{workspace_id}/convert-to-customer`
+
+Turn a test workspace (created during the partner trial) into a workspace for a real customer: is_test becomes false and the customer's company data is stored (legal name, street, postal code, city and country required, else 422 end_customer_company_required). Only for an active partner with a paid plan (403 partner_subscription_required); 409 not_test_workspace otherwise.
+
+```php
+$result = $sendseven->partnerIsv()->convertTestWorkspace(workspaceId: 'workspace_id');
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$workspaceId` | `string` | yes |  |
+| `$companyLegalName` | `?string` | no |  |
+| `$companyName` | `?string` | no |  |
+| `$companyAddressLine1` | `?string` | no |  |
+| `$companyAddressLine2` | `?string` | no |  |
+| `$companyPostalCode` | `?string` | no |  |
+| `$companyCity` | `?string` | no |  |
+| `$companyStateProvince` | `?string` | no |  |
+| `$companyCountry` | `?string` | no |  |
+| `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
+
+Returns `PartnerWorkspace`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/convert_partner_test_workspace_api_v1_partner_workspaces__workspace_id__convert_to_customer_post)
+
+## cancelWorkspacePendingPlan
+
+Cancel Partner Workspace Pending Plan. `DELETE /partner/workspaces/{workspace_id}/pending-plan`
+
+Cancel a scheduled plan change of a workspace.
+
+```php
+$result = $sendseven->partnerIsv()->cancelWorkspacePendingPlan(workspaceId: 'workspace_id');
+```
+
+- Scopes: `partner:write`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `$workspaceId` | `string` | yes |  |
+
+Returns `PartnerWorkspace`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Partner%20%26%20ISV/cancel_partner_workspace_pending_plan_api_v1_partner_workspaces__workspace_id__pending_plan_delete)
+
+---
+
 <!-- docs/reference/rcs-wallet.md -->
 
 # RCS Wallet
@@ -18276,9 +19125,9 @@ Returns `PermissionCheck`. [SendSeven reference](https://api.sendseven.com/api/v
 
 Get My Scopes. `GET /permissions/me/scopes`
 
-Get current user's effective scopes (for frontend permission checking)
+Get the caller's effective scopes (what this request is allowed to do).
 
-This endpoint is useful for: - Frontend to show/hide UI elements based on permissions - Debugging permission issues - Client-side validation before API calls
+- Signed-in user: the user's role scopes in this workspace. - API key / OAuth app: the token's OWN scopes (principal_type says which), exactly what require_scope checks. The owner's role scopes are in user_scopes for information only; they never widen a token.
 
 ```php
 $result = $sendseven->rolesPermissions()->getMyScopes();
@@ -20182,7 +21031,7 @@ Create Tenant. `POST /tenants`
 
 Create a new tenant (workspace) under a billing account the caller owns.
 
-Callers without any billing account get a 422 signup_requirements_not_met (missing_fields: ["billing_account_id"]): signups must create their billing account via POST /billing-accounts (which enforces the final-signup requirements) first.
+Callers without any billing account get a 422 signup_requirements_not_met (missing_fields: ["billing_account_id"]): sign up in the SendSeven app first.
 
 ```php
 $result = $sendseven->tenants()->create(name: 'name');
@@ -20199,7 +21048,10 @@ $result = $sendseven->tenants()->create(name: 'name');
 | `$slug` | `?string` | no |  |
 | `$companyEmail` | `?string` | no |  |
 | `$billingAccountId` | `?string` | no |  |
-| `$pricingModelId` | `?string` | no | Reserved; leave unset. A new workspace always uses its billing account's plan. Any value other than the billing account's current plan id is rejected with 403 pricing_model_not_allowed. |
+| `$pricingModelId` | `?string` | no | Reserved for regular accounts: leave unset. A new workspace always uses its billing account's plan; any value other than the billing account's current plan id is rejected with 403 pricing_model_not_allowed. Partner accounts: deprecated, send plan instead; accepted only when it is the pricing_model_id of one of the two entries of GET /partner/prices, else 422 plan_not_bookable. |
+| `$plan` | `?string` | no | Partner accounts: the workspace's plan, 'full_suite' (the account's own Full Suite tier), 'api_only' or 'contract:<pricing_model_id>' (a contract listed by GET /partner/prices). Applies immediately. Omitted: 'full_suite' if the account has one, else 'api_only'. 422 full_suite_not_booked when the account only has API Only; 422 plan_not_bookable when it disagrees with pricing_model_id. Regular accounts: leave unset (a value other than the account plan's group gets 403 pricing_model_not_allowed). |
+| `$legalEntity` | `?string` | no | Who the workspace is for: 'own' or 'end_customer' (one of your customers; Partner & ISV programme + accepted agreement). Omitted: 'own' for regular accounts. |
+| `$endCustomer` | `array<string, mixed>\|null` | no | Customer company data (required with legal_entity 'end_customer'). |
 | `$aiFeaturesEnabled` | `?bool` | no |  |
 | `$multiAgentMode` | `?bool` | no |  |
 | `$autoSummarizeOnClose` | `?string` | no |  |
@@ -20247,7 +21099,7 @@ Get My Retention. `GET /tenants/me/retention`
 
 Get the current data retention policy and values for the caller's tenant.
 
-Message retention: the stored message_retention_days (0 = unlimited), the plan's presets (allowed_options), floor (30 on API Only, else 90) and ceiling, whether the plan is API-only, and the effective_days the nightly purge enforces.
+Message retention: the stored message_retention_days (0 = unlimited), the plan's presets (allowed_options), floor (1 on API Only, else 90) and ceiling, whether the plan is API-only, and the effective_days the nightly purge enforces.
 
 ```php
 $result = $sendseven->tenants()->retention();
@@ -20275,6 +21127,7 @@ $result = $sendseven->tenants()->updateRetention();
 |---|---|---|---|
 | `$messageRetentionDays` | `?int` | no |  |
 | `$contactRetentionDays` | `?int` | no |  |
+| `$confirmMessageRetentionDays` | `?int` | no |  |
 
 Returns `RetentionPolicy`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Tenants/update_my_retention_api_v1_tenants_me_retention_put)
 
@@ -20284,7 +21137,7 @@ Preview My Retention. `POST /tenants/me/retention/preview`
 
 Preview what saving the proposed retention values would delete.
 
-Same body as PUT /tenants/me/retention (an omitted field keeps its current value) and the same validation (400 on an invalid value). Counts the messages, inactive contacts and conversations the nightly purge would delete under the proposed values. Read-only: nothing is saved or deleted. counts_capped = true means the counts stopped at a limit and are lower bounds. contact_deletion_starts_at (ISO-8601 UTC) is set when the proposed contact rule is stricter than the active one: it waits 7 days and starts deleting then (counts show what it deletes once it starts). message_deletion_starts_at is the same for the proposed message rule.
+Same body as PUT /tenants/me/retention (an omitted field keeps its current value) and the same validation (400 on an invalid value). Counts the messages, inactive contacts and conversations the nightly purge would delete under the proposed values. Read-only: nothing is saved or deleted. counts_capped = true means the counts stopped at a limit and are lower bounds. contact_deletion_starts_at (ISO-8601 UTC) is set when the proposed contact rule is stricter than the active one: it waits 7 days and starts deleting then (counts show what it deletes once it starts). message_deletion_starts_at is the same for the proposed message rule; for 1 day (API Only, no wait) it is the next nightly run (about 04:00 UTC).
 
 ```php
 $result = $sendseven->tenants()->previewMyRetention();
@@ -20296,6 +21149,7 @@ $result = $sendseven->tenants()->previewMyRetention();
 |---|---|---|---|
 | `$messageRetentionDays` | `?int` | no |  |
 | `$contactRetentionDays` | `?int` | no |  |
+| `$confirmMessageRetentionDays` | `?int` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `RetentionPreview`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Tenants/preview_my_retention_api_v1_tenants_me_retention_preview_post)
@@ -23257,7 +24111,7 @@ $result = $sendseven->whatsAppTemplates()->send(templateIdOrName: 'template_id_o
 | `$contactMethodId` | `?string` | no | OPTIONAL. A contact_methods.id (UUID) of type whatsapp_id or whatsapp_bsuid owned by the tenant. When provided it determines BOTH the recipient WhatsApp id (the method's value) AND the contact (the method's owning contact). Highest-priority recipient selector — if both contact_id and contact_method_id are given, contact_method_id WINS and contact_id is ignored. A method of any other type returns 422. |
 | `$whatsAppId` | `?string` | no | OPTIONAL. A WhatsApp recipient id sent directly — a phone number WITHOUT a leading + (a leading + is stripped; spaces/dashes/parens are tolerated for phone-shaped values), an alphanumeric WhatsApp id (Meta now permits alphanumeric ids — digits are NOT required), OR a Business-scoped user ID such as US.13491208655302741918 (kept verbatim, periods included, and sent in Meta's recipient field instead of to). The value is normalized with the same canonical contact-method normalization used elsewhere so dedup is consistent. If contact_id is also supplied, that contact gains a whatsapp_id (or whatsapp_bsuid) method with this value (created if missing); otherwise an existing contact is matched by this identifier, or a new contact + method is created. Note that AUTHENTICATION templates cannot be sent to a Business-scoped user ID (Meta error 131062). When sent without a conversation_id, the new conversation's channel is the template's channel (optionally selected via channel_id). |
 | `$channelId` | `?string` | no | OPTIONAL. A WhatsApp channel id (UUID) owned by the tenant. Always allowed alongside any recipient selector. Selects the SENDING channel (and disambiguates a template referenced by NAME). Templates belong to the WhatsApp Business Account, so any active channel of the same account can send the template. A channel of a different account returns 400. |
-| `$variableValues` | `mixed` | no | Override auto-mapped values. Pass a list (positional only) or a dict (positional with numeric keys, or named with identifier keys). Shape must match the template's parameter_format. Reserved dict keys (coexist with body variable keys): - url_suffix — replaces {{1}} inside a dynamic URL button. Value is ONLY the suffix portion that fills {{1}}, not the full URL (e.g. for template URL https://example.com/orders/{{1}}, pass "url_suffix": "track/INV-2026-001"). - otp_code — the code copied by the user for authentication / OTP COPY_CODE buttons. A blank value (empty or whitespace) does not count as a value: the variable is then resolved from variable_mapping, the template's saved mapping, and finally variable_fallbacks. |
+| `$variableValues` | `mixed` | no | Override auto-mapped values. Pass a list (positional only) or a dict (positional with numeric keys, or named with identifier keys). Shape must match the template's parameter_format. Reserved dict keys (coexist with body variable keys): - url_suffix — replaces {{1}} inside a dynamic URL button. Value is ONLY the suffix portion that fills {{1}}, not the full URL (e.g. for template URL https://example.com/orders/{{1}}, pass "url_suffix": "track/INV-2026-001"). Fills every dynamic URL button (max 2 per template) that has no indexed value. - url_suffix_<button_index> — the suffix for one specific button, by its 0-based position among ALL the template's buttons (e.g. url_suffix_1 when the URL button follows a quick reply). Wins over url_suffix. - otp_code / otp_code_<button_index> — the code copied by the user for authentication / coupon COPY_CODE buttons. - quick_reply_payload_<button_index> — optional custom payload for a QUICK_REPLY button, returned as the button payload when the customer taps it. A dynamic URL or COPY_CODE button without a value is rejected with 400 missing_template_parameters, naming the button and the key to pass. A blank value (empty or whitespace) does not count as a value: the variable is then resolved from variable_mapping, the template's saved mapping, and finally variable_fallbacks. |
 | `$variableMapping` | `array<string, mixed>\|null` | no | OPTIONAL. Per-send field mapping for template variables, keyed by placeholder name ("1" / "first_name"; "{{1}}" is also accepted). Overrides the template's saved mapping for this send only. Values: contact.first_name, contact.last_name, contact.name, contact.email, contact.phone, contact.birthday, custom_field.<key> (or contact.custom.<key>), tenant.name, agent.name, agent.nickname, or custom:<fixed text>. Per variable the value is taken from, in order: a non-blank variable_values entry, this mapping, the template's saved mapping, then variable_fallbacks. If it is still blank the request is rejected with 400 before anything is sent. |
 | `$variableFallbacks` | `array<string, mixed>\|null` | no | OPTIONAL. Fixed fallback text per template variable, keyed like variable_mapping. Used when the variable otherwise resolves to an empty value (e.g. the contact has no first name). |
 | `$language` | `?string` | no | OPTIONAL. Template language to send when the template is referenced BY NAME and that name exists in multiple languages. Use the exact code stored in whatsapp_templates.language — the Meta language/locale code (e.g. en, de, en_US, pt_BR). Resolution when a name maps to multiple language rows (after the channel filter): if only one language remains it is used; if several remain, an explicit language selects that variant (400 if no such variant), else the recipient contact's stored language is matched (exact, then base-language family e.g. de_DE↔de), else 400 asking for language. When the template is referenced by DB ID the language is fixed by that row; passing a conflicting language returns 400. |

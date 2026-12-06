@@ -21,6 +21,9 @@ final readonly class MyScopes extends Data
      * @param  list<string>  $scopes  List of effective scopes
      * @param  int  $total  Total number of scopes
      * @param  ?bool  $supportSession  True while the signed-in user is SendSeven staff in this workspace through Support Login (live, unexpired grant). Always false for API keys and OAuth apps.
+     * @param  ?string  $principalType  Who is calling: `user` (signed-in person), `api_token` (API key) or `oauth` (OAuth app). For `api_token`/`oauth`, `scopes` are the token's own scopes, which is what the request can actually do.
+     * @param  ?string  $apiTokenId  ID of the calling API key (only when principal_type is `api_token`)
+     * @param  list<string>  $userScopes  Role-derived scopes of the person behind the call in this workspace. Equal to `scopes` for a signed-in user. For an API key or OAuth app this is the token owner's role, which does NOT widen what the token can do.
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
@@ -28,6 +31,9 @@ final readonly class MyScopes extends Data
         public array $scopes,
         public int $total,
         public ?bool $supportSession,
+        public ?string $principalType,
+        public ?string $apiTokenId,
+        public array $userScopes,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -45,6 +51,9 @@ final readonly class MyScopes extends Data
             scopes: $attributes->strings('scopes'),
             total: $attributes->int('total'),
             supportSession: $attributes->nullableBool('support_session'),
+            principalType: $attributes->nullableString('principal_type'),
+            apiTokenId: $attributes->nullableString('api_token_id'),
+            userScopes: $attributes->strings('user_scopes'),
             raw: $data,
         );
     }

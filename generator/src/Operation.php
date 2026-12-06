@@ -169,6 +169,8 @@ final readonly class Operation
         }
 
         return str_ends_with($this->path, '/download')
+            || str_ends_with($this->path, '/pdf')
+            || (strtolower($this->method) === 'get' && str_ends_with($this->path, '/signed-upload'))
             || str_ends_with($this->path, '/import/template')
             || str_ends_with($this->path, '/reporting/{report}/export');
     }

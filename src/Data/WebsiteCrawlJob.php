@@ -19,17 +19,27 @@ use Reshapify\SendSeven\Support\Attributes;
 final readonly class WebsiteCrawlJob extends Data
 {
     /**
-     * @param  string  $jobId  Unique job ID for tracking
-     * @param  string  $status  Initial status: 'queued'
+     * @param  ?string  $jobId  Unique job ID for tracking. Null when status is 'awaiting_approval' (no job exists until the website is approved or its domain is verified).
+     * @param  string  $status  'queued' (HTTP 200): the crawl job was created. 'awaiting_approval' (HTTP 202): the website's domain is not verified for this workspace, so the crawl waits for review; poll GET /knowledge-base/crawl-approvals/{approval_request_id}.
      * @param  string  $message  Human-readable status message
-     * @param  string  $pollUrl  URL to poll for status updates
+     * @param  ?string  $pollUrl  URL to poll for status updates (the crawl job, or the approval request while awaiting approval)
+     * @param  ?string  $approvalRequestId  Crawl approval request ID (only when status is 'awaiting_approval')
+     * @param  ?string  $approvalDomain  Registrable domain that needs verification, e.g. 'example.com'
+     * @param  ?bool  $singlePage  Only set while awaiting approval: true when the request imports exactly this one page (single-page crawl, or re-crawl of a single-page source). Only such requests can be approved as a single page without verifying the domain.
+     * @param  ?string  $approvalHost  Exact host of the requested URL, e.g. 'docs.example.com'
+     * @param  ?string  $verifyDomainUrl  In-app path where the domain can be verified to release the crawl immediately, e.g. '/settings/verified-domains?domain=example.com'
      * @param  array<array-key, mixed>  $raw
      */
     public function __construct(
-        public string $jobId,
+        public ?string $jobId,
         public string $status,
         public string $message,
-        public string $pollUrl,
+        public ?string $pollUrl,
+        public ?string $approvalRequestId,
+        public ?string $approvalDomain,
+        public ?bool $singlePage,
+        public ?string $approvalHost,
+        public ?string $verifyDomainUrl,
         array $raw = [],
     ) {
         parent::__construct($raw);
@@ -43,10 +53,15 @@ final readonly class WebsiteCrawlJob extends Data
         $attributes = new Attributes($data, $path);
 
         return new self(
-            jobId: $attributes->string('job_id'),
+            jobId: $attributes->nullableString('job_id'),
             status: $attributes->string('status'),
             message: $attributes->string('message'),
-            pollUrl: $attributes->string('poll_url'),
+            pollUrl: $attributes->nullableString('poll_url'),
+            approvalRequestId: $attributes->nullableString('approval_request_id'),
+            approvalDomain: $attributes->nullableString('approval_domain'),
+            singlePage: $attributes->nullableBool('single_page'),
+            approvalHost: $attributes->nullableString('approval_host'),
+            verifyDomainUrl: $attributes->nullableString('verify_domain_url'),
             raw: $data,
         );
     }

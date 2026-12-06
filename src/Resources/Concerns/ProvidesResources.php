@@ -57,6 +57,7 @@ use Reshapify\SendSeven\Resources\Invoices;
 use Reshapify\SendSeven\Resources\KbCorrections;
 use Reshapify\SendSeven\Resources\KbFolders;
 use Reshapify\SendSeven\Resources\KbHealth;
+use Reshapify\SendSeven\Resources\KbVerifiedDomains;
 use Reshapify\SendSeven\Resources\KnowledgeBase;
 use Reshapify\SendSeven\Resources\LinkTracking;
 use Reshapify\SendSeven\Resources\LinkTrackingSettings;
@@ -66,6 +67,7 @@ use Reshapify\SendSeven\Resources\MediaGallery;
 use Reshapify\SendSeven\Resources\Messages;
 use Reshapify\SendSeven\Resources\Notes;
 use Reshapify\SendSeven\Resources\OAuth2Apps;
+use Reshapify\SendSeven\Resources\PartnerIsv;
 use Reshapify\SendSeven\Resources\RcsWallet;
 use Reshapify\SendSeven\Resources\Reporting;
 use Reshapify\SendSeven\Resources\RolesPermissions;
@@ -120,7 +122,7 @@ trait ProvidesResources
     }
 
     /**
-     * API Tokens (7 endpoints).
+     * API Tokens (8 endpoints).
      */
     public function apiTokens(): ApiTokens
     {
@@ -496,6 +498,14 @@ trait ProvidesResources
     }
 
     /**
+     * KB Verified Domains (8 endpoints).
+     */
+    public function kbVerifiedDomains(): KbVerifiedDomains
+    {
+        return new KbVerifiedDomains($this->connector);
+    }
+
+    /**
      * Knowledge Base (27 endpoints).
      */
     public function knowledgeBase(): KnowledgeBase
@@ -544,7 +554,7 @@ trait ProvidesResources
     }
 
     /**
-     * Messages (13 endpoints).
+     * Messages (14 endpoints).
      */
     public function messages(): Messages
     {
@@ -565,6 +575,14 @@ trait ProvidesResources
     public function oAuth2Apps(): OAuth2Apps
     {
         return new OAuth2Apps($this->connector);
+    }
+
+    /**
+     * Partner & ISV (31 endpoints).
+     */
+    public function partnerIsv(): PartnerIsv
+    {
+        return new PartnerIsv($this->connector);
     }
 
     /**

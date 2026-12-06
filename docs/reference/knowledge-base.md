@@ -183,6 +183,7 @@ $result = $sendseven->knowledgeBase()->previewCrawlUrl(url: 'url');
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `$url` | `string` | yes | Raw URL as typed by the user |
+| `$singlePage` | `?bool` | no | True when the crawl will import only this page (follow_links=false). A page SendSeven approved for this workspace then counts as covered, even when its domain is not verified; such a page is read on its own (no sitemap, no language analysis). |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `CrawlPreview`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Knowledge%20Base/preview_crawl_url_api_v1_knowledge_base_documents_crawl_preview_post)

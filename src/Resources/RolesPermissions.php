@@ -69,14 +69,14 @@ final readonly class RolesPermissions
     /**
      * Get My Scopes.
      *
-     * Get current user's effective scopes (for frontend permission checking)
+     * Get the caller's effective scopes (what this request is allowed to do).
      *
-     * This endpoint is useful for: - Frontend to show/hide UI elements based on permissions -
-     * Debugging permission issues - Client-side validation before API calls
+     * - Signed-in user: the user's role scopes in this workspace. - API key / OAuth app: the token's
+     * OWN scopes (principal_type says which), exactly what require_scope checks. The owner's role
+     * scopes are in user_scopes for information only; they never widen a token.
      *
-     * support_session is true while SendSeven staff are in this workspace via Support Login; scopes
-     * then also carries the grant's extra account:billing_read (billing + Settings > Usage are always
-     * readable).
+     * This endpoint is useful for: - Frontend to show/hide UI elements based on permissions - Checking
+     * what an API key can do (see also GET /api-tokens/me) - Client-side validation before API calls
      *
      * @throws ApiException
      *

@@ -29,6 +29,7 @@ final readonly class EmailThreadMessage extends Data
      * @param  ?string  $htmlBody  HTML body content
      * @param  list<AttachmentInfo>  $attachments
      * @param  string  $status  Message status (received, sent, delivered, etc.)
+     * @param  ?string  $errorMessage  Why an outbound email failed or bounced (readable reason); null otherwise and for inbound emails
      * @param  ?string  $emailMetadata  JSON metadata including cached translations
      * @param  ?EmailForwardedFrom  $forwardedFrom  Set when this email IS a forward: the email it forwards
      * @param  list<EmailForwardEntry>  $forwards  Forwards made of this email (oldest first)
@@ -52,6 +53,7 @@ final readonly class EmailThreadMessage extends Data
         public ?string $htmlBody,
         public array $attachments,
         public string $status,
+        public ?string $errorMessage,
         public ?string $sentAt,
         public ?string $receivedAt,
         public string $createdAt,
@@ -88,6 +90,7 @@ final readonly class EmailThreadMessage extends Data
             htmlBody: $attributes->nullableString('html_body'),
             attachments: $attributes->list('attachments', AttachmentInfo::fromArray(...)),
             status: $attributes->string('status'),
+            errorMessage: $attributes->nullableString('error_message'),
             sentAt: $attributes->nullableString('sent_at'),
             receivedAt: $attributes->nullableString('received_at'),
             createdAt: $attributes->string('created_at'),

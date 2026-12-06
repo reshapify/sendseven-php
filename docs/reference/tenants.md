@@ -92,7 +92,7 @@ Create Tenant. `POST /tenants`
 
 Create a new tenant (workspace) under a billing account the caller owns.
 
-Callers without any billing account get a 422 signup_requirements_not_met (missing_fields: ["billing_account_id"]): signups must create their billing account via POST /billing-accounts (which enforces the final-signup requirements) first.
+Callers without any billing account get a 422 signup_requirements_not_met (missing_fields: ["billing_account_id"]): sign up in the SendSeven app first.
 
 ```php
 $result = $sendseven->tenants()->create(name: 'name');
@@ -109,7 +109,10 @@ $result = $sendseven->tenants()->create(name: 'name');
 | `$slug` | `?string` | no |  |
 | `$companyEmail` | `?string` | no |  |
 | `$billingAccountId` | `?string` | no |  |
-| `$pricingModelId` | `?string` | no | Reserved; leave unset. A new workspace always uses its billing account's plan. Any value other than the billing account's current plan id is rejected with 403 pricing_model_not_allowed. |
+| `$pricingModelId` | `?string` | no | Reserved for regular accounts: leave unset. A new workspace always uses its billing account's plan; any value other than the billing account's current plan id is rejected with 403 pricing_model_not_allowed. Partner accounts: deprecated, send plan instead; accepted only when it is the pricing_model_id of one of the two entries of GET /partner/prices, else 422 plan_not_bookable. |
+| `$plan` | `?string` | no | Partner accounts: the workspace's plan, 'full_suite' (the account's own Full Suite tier), 'api_only' or 'contract:<pricing_model_id>' (a contract listed by GET /partner/prices). Applies immediately. Omitted: 'full_suite' if the account has one, else 'api_only'. 422 full_suite_not_booked when the account only has API Only; 422 plan_not_bookable when it disagrees with pricing_model_id. Regular accounts: leave unset (a value other than the account plan's group gets 403 pricing_model_not_allowed). |
+| `$legalEntity` | `?string` | no | Who the workspace is for: 'own' or 'end_customer' (one of your customers; Partner & ISV programme + accepted agreement). Omitted: 'own' for regular accounts. |
+| `$endCustomer` | `array<string, mixed>\|null` | no | Customer company data (required with legal_entity 'end_customer'). |
 | `$aiFeaturesEnabled` | `?bool` | no |  |
 | `$multiAgentMode` | `?bool` | no |  |
 | `$autoSummarizeOnClose` | `?string` | no |  |
@@ -157,7 +160,7 @@ Get My Retention. `GET /tenants/me/retention`
 
 Get the current data retention policy and values for the caller's tenant.
 
-Message retention: the stored message_retention_days (0 = unlimited), the plan's presets (allowed_options), floor (30 on API Only, else 90) and ceiling, whether the plan is API-only, and the effective_days the nightly purge enforces.
+Message retention: the stored message_retention_days (0 = unlimited), the plan's presets (allowed_options), floor (1 on API Only, else 90) and ceiling, whether the plan is API-only, and the effective_days the nightly purge enforces.
 
 ```php
 $result = $sendseven->tenants()->retention();
@@ -185,6 +188,7 @@ $result = $sendseven->tenants()->updateRetention();
 |---|---|---|---|
 | `$messageRetentionDays` | `?int` | no |  |
 | `$contactRetentionDays` | `?int` | no |  |
+| `$confirmMessageRetentionDays` | `?int` | no |  |
 
 Returns `RetentionPolicy`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Tenants/update_my_retention_api_v1_tenants_me_retention_put)
 
@@ -194,7 +198,7 @@ Preview My Retention. `POST /tenants/me/retention/preview`
 
 Preview what saving the proposed retention values would delete.
 
-Same body as PUT /tenants/me/retention (an omitted field keeps its current value) and the same validation (400 on an invalid value). Counts the messages, inactive contacts and conversations the nightly purge would delete under the proposed values. Read-only: nothing is saved or deleted. counts_capped = true means the counts stopped at a limit and are lower bounds. contact_deletion_starts_at (ISO-8601 UTC) is set when the proposed contact rule is stricter than the active one: it waits 7 days and starts deleting then (counts show what it deletes once it starts). message_deletion_starts_at is the same for the proposed message rule.
+Same body as PUT /tenants/me/retention (an omitted field keeps its current value) and the same validation (400 on an invalid value). Counts the messages, inactive contacts and conversations the nightly purge would delete under the proposed values. Read-only: nothing is saved or deleted. counts_capped = true means the counts stopped at a limit and are lower bounds. contact_deletion_starts_at (ISO-8601 UTC) is set when the proposed contact rule is stricter than the active one: it waits 7 days and starts deleting then (counts show what it deletes once it starts). message_deletion_starts_at is the same for the proposed message rule; for 1 day (API Only, no wait) it is the next nightly run (about 04:00 UTC).
 
 ```php
 $result = $sendseven->tenants()->previewMyRetention();
@@ -206,6 +210,7 @@ $result = $sendseven->tenants()->previewMyRetention();
 |---|---|---|---|
 | `$messageRetentionDays` | `?int` | no |  |
 | `$contactRetentionDays` | `?int` | no |  |
+| `$confirmMessageRetentionDays` | `?int` | no |  |
 | `$idempotencyKey` | `?string` | no | Repeat a request safely: SendSeven answers a repeat with the first result. One is generated when omitted. |
 
 Returns `RetentionPreview`. [SendSeven reference](https://api.sendseven.com/api/v1/docs#/Tenants/preview_my_retention_api_v1_tenants_me_retention_preview_post)

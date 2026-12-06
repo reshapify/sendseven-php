@@ -387,8 +387,9 @@ final readonly class Channels
      * On an RCS channel only name and is_active may change here; an identifier or config change
      * answers 403 rcs_managed_by_sendseven (SendSeven manages RCS agents and their credentials).
      *
-     * A channel with is_import_placeholder=true (imported history, not connected yet) answers 409
-     * channel_not_connected.
+     * In a partner end-customer workspace, changing config or identifier of a WhatsApp, Messenger or
+     * Instagram channel needs a fresh end-customer confirmation; without one the call answers 403
+     * end_customer_channel_confirmation_required. Changing only name or is_active is never affected.
      *
      * Scopes: channels:update.
      *

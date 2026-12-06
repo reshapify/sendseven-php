@@ -33,6 +33,7 @@ final readonly class WhatsAppTemplate extends Data
      * @param  ?string  $wabaId  WhatsApp Business Account ID (templates are WABA-scoped)
      * @param  string  $templateId  WhatsApp's template ID
      * @param  ?string  $qualityScore  Quality score: GREEN, YELLOW, RED, UNKNOWN
+     * @param  ?string  $rejectedReason  Why WhatsApp (Meta) rejected the template, as Meta's reason code, e.g. `INCORRECT_CATEGORY`, `INVALID_FORMAT`, `TAG_CONTENT_MISMATCH`, `ABUSIVE_CONTENT`, `SCAM`, `PROMOTIONAL` or `INVALID_FIELD` (Meta may add codes). `null` unless `status` is `rejected`, and `null` when Meta gave no reason.
      * @param  TemplateParameterFormat|string|null  $parameterFormat  How variable placeholders are resolved when sending. `positional` uses numbered placeholders `{{1}}`, `{{2}}`; `named` uses identifier placeholders like `{{first_name}}`. Determines the accepted shape of `variable_values` on POST /send.
      * @param  ?string  $defaultHeaderMediaUrl  Default header media URL for IMAGE/VIDEO/DOCUMENT templates. Used as a fallback when callers do not supply `header_media_url` on send. Set at template creation time and editable via the template editor. `null` when there is no usable default (see `default_header_media_status`).
      * @param  ?string  $defaultHeaderMediaStatus  State of the default header media for IMAGE/VIDEO/DOCUMENT templates (`null` for TEXT/NONE headers). `ok`: a default is stored and used when a send omits `header_media_url`. `missing`: no default; every send must pass `header_media_url`. `expired`: the template only had WhatsApp's temporary sample link, which is not kept; it is treated as no default, so upload a header media (PATCH `default_header_media_url`) or pass `header_media_url`.
@@ -67,6 +68,7 @@ final readonly class WhatsAppTemplate extends Data
         public string $templateId,
         public TemplateStatus|string $status,
         public ?string $qualityScore,
+        public ?string $rejectedReason,
         public TemplateParameterFormat|string|null $parameterFormat,
         public ?string $defaultHeaderMediaUrl,
         public ?string $defaultHeaderMediaStatus,
@@ -114,6 +116,7 @@ final readonly class WhatsAppTemplate extends Data
             templateId: $attributes->string('template_id'),
             status: $attributes->enum('status', TemplateStatus::class),
             qualityScore: $attributes->nullableString('quality_score'),
+            rejectedReason: $attributes->nullableString('rejected_reason'),
             parameterFormat: $attributes->nullableEnum('parameter_format', TemplateParameterFormat::class),
             defaultHeaderMediaUrl: $attributes->nullableString('default_header_media_url'),
             defaultHeaderMediaStatus: $attributes->nullableString('default_header_media_status'),

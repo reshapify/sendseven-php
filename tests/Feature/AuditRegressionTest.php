@@ -320,3 +320,37 @@ it('exposes prose-documented Billing and Team Chat Bot resources', function (): 
     expect($fake->client->billing()->getTenantUsage(scope: 'account', period: 1))->toBe(['scope' => 'account', 'tenants' => []])
         ->and($fake->client->teamChat()->postChannelMessage('general', 'Deploy succeeded', botName: 'Deploy Bot'))->toBe(['id' => 'tc_1', 'is_bot' => true]);
 });
+
+it('supports Partner & ISV endpoints, binary contract PDFs, message deletion, token self-inspection, and tenant legal_entity fields', function (): void {
+    $fake = SendSeven::fake([
+        'GET /partner/contract/pdf' => new Response(200, '%PDF-1.7-contract', ['Content-Type' => 'application/pdf']),
+        'GET /partner/contract/signed-upload' => new Response(200, '%PDF-1.7-signed', ['Content-Type' => 'application/pdf']),
+        'GET /api-tokens/me' => ['id' => 'tok_1', 'name' => 'Prod', 'scopes' => ['messages:send'], 'tenant_id' => 't_1'],
+        'DELETE /messages/msg_1' => ['id' => 'msg_1', 'deleted' => true],
+        'POST /tenants' => ['id' => 't_2', 'name' => 'Acme', 'slug' => 'acme', 'legal_entity' => 'end_customer', 'is_test' => false],
+    ]);
+
+    $pdf = $fake->client->partnerIsv()->getContractPdf('en');
+    $signed = $fake->client->partnerIsv()->downloadSignedContract();
+    $me = $fake->client->apiTokens()->getCurrent();
+    $deleted = $fake->client->messages()->delete('msg_1');
+    $tenant = $fake->client->tenants()->create(
+        name: 'Acme',
+        billingAccountId: 'ba_1',
+        plan: 'api_only',
+        legalEntity: 'end_customer',
+        endCustomer: ['company_legal_name' => 'Acme LLC', 'company_country' => 'US'],
+    );
+
+    expect($pdf->body)->toBe('%PDF-1.7-contract')
+        ->and($signed->body)->toBe('%PDF-1.7-signed')
+        ->and($me->id)->toBe('tok_1')
+        ->and($deleted->raw()['deleted'] ?? null)->toBeTrue()
+        ->and($tenant->legalEntity)->toBe('end_customer')
+        ->and($tenant->isTest)->toBeFalse();
+
+    $fake->assertSent('POST /tenants', fn (Request $r): bool => ($r->body['legal_entity'] ?? null) === 'end_customer'
+        && ($r->body['plan'] ?? null) === 'api_only'
+        && is_array($r->body['end_customer'] ?? null)
+        && ($r->body['end_customer']['company_legal_name'] ?? null) === 'Acme LLC');
+});

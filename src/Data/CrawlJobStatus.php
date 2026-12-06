@@ -45,6 +45,8 @@ final readonly class CrawlJobStatus extends Data
      * @param  ?string  $alternativeLanguage  Onboarding scan: the more complete language that was NOT imported (the workspace language was recommended and imported instead)
      * @param  ?int  $alternativePageDifference  How many more pages alternative_language has than the imported language
      * @param  ?bool  $filtersAutoApplied  True when the exclude rules / language were applied automatically from the language recommendation (onboarding website scan), not chosen by a user
+     * @param  ?string  $approvalRequestId  Crawl approval request this job was released from (null for crawls of verified domains that started right away)
+     * @param  ?int  $skippedOutOfScope  Pages and redirects not followed because they lead to a host outside the domain this crawl was allowed to read
      * @param  ?string  $startedAt  ISO datetime when job started
      * @param  ?string  $completedAt  ISO datetime when job completed
      * @param  ?string  $updatedAt  ISO datetime of last update
@@ -77,6 +79,8 @@ final readonly class CrawlJobStatus extends Data
         public ?string $alternativeLanguage,
         public ?int $alternativePageDifference,
         public ?bool $filtersAutoApplied,
+        public ?string $approvalRequestId,
+        public ?int $skippedOutOfScope,
         public ?string $startedAt,
         public ?string $completedAt,
         public ?string $updatedAt,
@@ -119,6 +123,8 @@ final readonly class CrawlJobStatus extends Data
             alternativeLanguage: $attributes->nullableString('alternative_language'),
             alternativePageDifference: $attributes->nullableInt('alternative_page_difference'),
             filtersAutoApplied: $attributes->nullableBool('filters_auto_applied'),
+            approvalRequestId: $attributes->nullableString('approval_request_id'),
+            skippedOutOfScope: $attributes->nullableInt('skipped_out_of_scope'),
             startedAt: $attributes->nullableString('started_at'),
             completedAt: $attributes->nullableString('completed_at'),
             updatedAt: $attributes->nullableString('updated_at'),

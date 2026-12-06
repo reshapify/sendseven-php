@@ -17,6 +17,7 @@ use Reshapify\SendSeven\Support\Attributes;
 final readonly class ConnectionTest extends Data
 {
     /**
+     * @param  ?string  $errorCode  Failure reason when success=false: host_not_allowed, port_not_allowed, could_not_connect, auth_failed, tls_failed, timed_out, server_busy, server_error
      * @param  array<array-key, mixed>  $smtp
      * @param  array<array-key, mixed>  $imap
      * @param  array<array-key, mixed>  $raw
@@ -26,6 +27,7 @@ final readonly class ConnectionTest extends Data
         public bool $success,
         public string $status,
         public string $message,
+        public ?string $errorCode,
         public array $smtp,
         public array $imap,
         array $raw = [],
@@ -45,6 +47,7 @@ final readonly class ConnectionTest extends Data
             success: $attributes->bool('success'),
             status: $attributes->string('status'),
             message: $attributes->string('message'),
+            errorCode: $attributes->nullableString('error_code'),
             smtp: $attributes->array('smtp'),
             imap: $attributes->array('imap'),
             raw: $data,

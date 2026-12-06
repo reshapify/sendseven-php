@@ -2,14 +2,14 @@
 
 # API reference
 
-Every SendSeven endpoint (956), generated from SendSeven's OpenAPI spec (version 20261129.1545) with our verified corrections in `openapi/patches`.
+Every SendSeven endpoint (997), generated from SendSeven's OpenAPI spec (version 20261202.1211) with our verified corrections in `openapi/patches`.
 
 | Resource | Accessor | Endpoints |
 |---|---|---|
 | [AI Agents](ai-agents.md) | `$sendseven->aiAgents()` | 49 |
 | [AI Answers](ai-answers.md) | `$sendseven->aiAnswers()` | 4 |
 | [AI Skills](ai-skills.md) | `$sendseven->aiSkills()` | 11 |
-| [API Tokens](api-tokens.md) | `$sendseven->apiTokens()` | 7 |
+| [API Tokens](api-tokens.md) | `$sendseven->apiTokens()` | 8 |
 | [Agent Suggestions](agent-suggestions.md) | `$sendseven->agentSuggestions()` | 4 |
 | [Alerts](alerts.md) | `$sendseven->alerts()` | 10 |
 | [Analytics](analytics.md) | `$sendseven->analytics()` | 16 |
@@ -56,15 +56,17 @@ Every SendSeven endpoint (956), generated from SendSeven's OpenAPI spec (version
 | [KB Corrections](kb-corrections.md) | `$sendseven->kbCorrections()` | 8 |
 | [KB Folders](kb-folders.md) | `$sendseven->kbFolders()` | 10 |
 | [KB Health](kb-health.md) | `$sendseven->kbHealth()` | 1 |
+| [KB Verified Domains](kb-verified-domains.md) | `$sendseven->kbVerifiedDomains()` | 8 |
 | [Knowledge Base](knowledge-base.md) | `$sendseven->knowledgeBase()` | 27 |
 | [Link Tracking](link-tracking.md) | `$sendseven->linkTracking()` | 11 |
 | [Link Tracking Settings](link-tracking-settings.md) | `$sendseven->linkTrackingSettings()` | 4 |
 | [Lists](lists.md) | `$sendseven->lists()` | 14 |
 | [Live Chat](live-chat.md) | `$sendseven->liveChat()` | 5 |
 | [Media Gallery](media-gallery.md) | `$sendseven->mediaGallery()` | 8 |
-| [Messages](messages.md) | `$sendseven->messages()` | 13 |
+| [Messages](messages.md) | `$sendseven->messages()` | 14 |
 | [Notes](notes.md) | `$sendseven->notes()` | 7 |
 | [OAuth2 Apps](oauth2-apps.md) | `$sendseven->oAuth2Apps()` | 8 |
+| [Partner & ISV](partner-isv.md) | `$sendseven->partnerIsv()` | 31 |
 | [RCS Wallet](rcs-wallet.md) | `$sendseven->rcsWallet()` | 2 |
 | [Reporting](reporting.md) | `$sendseven->reporting()` | 13 |
 | [Roles & Permissions](roles-permissions.md) | `$sendseven->rolesPermissions()` | 17 |
